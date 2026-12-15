@@ -96,6 +96,21 @@ export function audit(css, sources) {
   return { duplicates, missing };
 }
 
+if (process.argv.includes("--self-test")) {
+  const bad = audit(".card {}\n.card {}\n.btn {}", [{ path: "a.tsx", text: '<div className="card missing" />' }]);
+  if (bad.duplicates.join(",") !== ".card" || bad.missing.join(",") !== "a.tsx: missing") {
+    console.error(bad);
+    process.exit(1);
+  }
+  const used = [...usedClasses("className={`row ${open ? \"on\" : \"\"}`}")];
+  if (!used.includes("on") || used.includes("open")) {
+    console.error(used);
+    process.exit(1);
+  }
+  console.log("css self-test ok");
+  process.exit(0);
+}
+
 if (process.argv[1] && process.argv[1].endsWith("check-css.mjs")) {
   const css = readFileSync("app/globals.css", "utf8");
   const sources = ROOTS.flatMap((dir) => filesIn(dir)).map((path) => ({ path, text: readFileSync(path, "utf8") }));
