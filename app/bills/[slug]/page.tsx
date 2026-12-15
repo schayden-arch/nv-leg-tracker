@@ -26,6 +26,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
     newsFeed({ billId: bill.id }),
   ]);
   const step = Math.max(0, STATUS_ORDER.indexOf(bill.status));
+  const committee = data.committees.find((item) => item.is_current) || data.committees[0];
   return (
     <>
       <header className="bill-hero card glass">
@@ -49,7 +50,10 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
         <div className="detail-main">
           <section className="card">
             <h2>Summary</h2>
-            <p>{bill.summary || "No summary yet."}</p>
+            <p>{bill.plain_english_summary || "No summary yet."}</p>
+            {bill.pro_business_lens ? <p>{bill.pro_business_lens}</p> : null}
+            {bill.fiscal_detail ? <p className="muted">{bill.fiscal_detail}</p> : null}
+            {committee ? <p className="muted">Committee · {committee.name}</p> : null}
             <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           </section>
@@ -64,6 +68,34 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
           </section>
           <section className="card">
             <NewsFeed initial={feed} billId={bill.id} title="Coverage of this bill" />
+          </section>
+          <section className="card">
+            <h2>Hearings</h2>
+            {data.hearings.length === 0 ? <p className="muted">No hearings yet.</p> : (
+              <ul className="list">
+                {data.hearings.map((hearing) => (
+                  <li key={hearing.id}>
+                    <strong>{formatWhen(hearing.starts_at)}</strong>
+                    <span>{hearing.committee}{hearing.type ? ` · ${hearing.type}` : ""}</span>
+                    {hearing.outcome ? <small>{hearing.outcome}{hearing.vote_count ? ` · ${hearing.vote_count}` : ""}</small> : null}
+                    {hearing.note ? <small>{hearing.note}</small> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="card">
+            <h2>Votes</h2>
+            {data.votes.length === 0 ? <p className="muted">No votes yet.</p> : data.votes.map((vote) => (
+              <article key={vote.id} style={{ marginBottom: 12 }}>
+                <strong>{vote.outcome || "Vote"}</strong>
+                <p className="muted">{formatWhen(vote.taken_at)} · Yea {vote.yea ?? 0} · Nay {vote.nay ?? 0}{vote.excused ? ` · Excused ${vote.excused}` : ""}{vote.absent ? ` · Absent ${vote.absent}` : ""}</p>
+                {vote.scan_notes ? <p>{vote.scan_notes}</p> : null}
+                {Array.isArray(vote.members) && vote.members.length ? (
+                  <ul className="list">{vote.members.map((member: { name: string; vote: string }) => <li key={`${member.name}-${member.vote}`}><span>{member.name}</span><small>{member.vote}</small></li>)}</ul>
+                ) : null}
+              </article>
+            ))}
           </section>
           <section className="card">
             <h2>History</h2>
