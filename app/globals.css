@@ -899,6 +899,8 @@ textarea.input { min-height: 96px; resize: vertical; width: 100%; }
   word-break: normal;
 }
 .bill-cards { display: none; flex-direction: column; gap: var(--gap); }
+.v-pad { height: var(--span); }
+table.data tr.v-pad td { padding: 0; border: 0; height: var(--span); }
 .charts-toggle { display: none; }
 @media (max-width: 700px) {
   :root { --card-pad: 16px; }

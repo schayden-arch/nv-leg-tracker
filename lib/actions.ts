@@ -7,6 +7,7 @@ import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref } from "@/lib/format";
+import { sessionTimeline } from "@/lib/queries";
 import { ALERT_KINDS } from "@/lib/alerts";
 import { testimonyChecklist } from "@/lib/hearing";
 
@@ -38,6 +39,13 @@ async function logHuman(
       `${label}: ${field} updated by hand`,
     ],
   );
+}
+
+export async function loadTimeline() {
+  return run(async () => {
+    await requirePerson();
+    return { events: await sessionTimeline() };
+  });
 }
 
 export async function saveStance(formData: FormData) {

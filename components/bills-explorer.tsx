@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
@@ -14,6 +14,8 @@ import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
+import { loadTimeline } from "@/lib/actions";
+import { FILTER_DEBOUNCE_MS, visibleWindow } from "@/lib/window-rows";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
 type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
@@ -50,7 +52,7 @@ export function BillsExplorer({
   views: Array<{ id: string; name: string; viewType: string; config: SavedConfig }>;
   initial: BillFilters;
   query: { view: ExplorerView; sort: SortKey; dir: SortDir; group: GroupKey };
-  events: TimelineEvent[];
+  events: TimelineEvent[] | null;
 }) {
   const router = useRouter();
   const [filters, setFilters] = useState<BillFilters>(initial);
@@ -69,6 +71,8 @@ export function BillsExplorer({
   const [patches, setPatches] = useState<Record<string, Partial<ExplorerBill>>>({});
   const [taskTitle, setTaskTitle] = useState("");
   const [openCols, setOpenCols] = useState<Record<string, boolean>>({});
+  const [draft, setDraft] = useState(initial.q);
+  const [timeline, setTimeline] = useState<TimelineEvent[] | null>(events);
   const labels = useMemo(() => Object.fromEntries([...sponsors.map((item) => [item.id, item.name]), ...committees.map((item) => [item.id, item.name]), ["None", "No committee"]]), [sponsors, committees]);
   const live = useMemo(() => bills.map((bill) => (patches[bill.id] ? { ...bill, ...patches[bill.id] } : bill)), [bills, patches]);
 
@@ -90,6 +94,28 @@ export function BillsExplorer({
     if (!Array.isArray(current)) return;
     update({ ...filters, [key]: current.includes(value) ? current.filter((item) => item !== value) : [...current, value] });
   }
+  const filtersRef = useRef(filters);
+  const commitRef = useRef(update);
+  filtersRef.current = filters;
+  commitRef.current = update;
+  useEffect(() => { setDraft(filters.q); }, [filters.q]);
+  useEffect(() => {
+    const handle = window.setTimeout(() => {
+      const current = filtersRef.current;
+      if (draft === current.q) return;
+      commitRef.current({ ...current, q: draft });
+    }, FILTER_DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+  }, [draft]);
+  useEffect(() => {
+    if (view !== "timeline" || timeline) return;
+    let cancel = false;
+    void loadTimeline().then((result) => {
+      if (!cancel && result.ok) setTimeline(result.events);
+    });
+    return () => { cancel = true; };
+  }, [view, timeline]);
+
   function chooseView(next: ExplorerView) {
     const nextGroup = next === "kanban" && group !== "position" && group !== "priority" && group !== "stage" ? "position" : group;
     setView(next);
@@ -142,7 +168,7 @@ export function BillsExplorer({
       <div className="filterbar" data-slots={filterBarSlots(phone ? PHONE_MAX : 1440).join(" ")}>
         <label className="search-trigger">
           <Search size={15} />
-          <input className="input" placeholder="Filter this list" value={filters.q} onChange={(event) => update({ ...filters, q: event.target.value })} aria-label="Filter this list" />
+          <input className="input" placeholder="Filter this list" value={draft} onChange={(event) => setDraft(event.target.value)} aria-label="Filter this list" />
         </label>
         <div className="bar-extra">
           <FilterMenu name="status" label="Status" count={filters.status.length} open={menu} setOpen={setMenu}>
@@ -278,7 +304,7 @@ export function BillsExplorer({
         />
       ) : null}
       {view === "calendar" ? <BillCalendar rows={rows} month={month} setMonth={setMonth} /> : null}
-      {view === "timeline" ? <BillTimeline rows={rows} events={events} /> : null}
+      {view === "timeline" ? (timeline ? <BillTimeline rows={rows} events={timeline} /> : <p className="faint">Loading the session timeline</p>) : null}
     </div>
   );
 }
@@ -298,13 +324,52 @@ function FilterMenu({ name, label, count, open, setOpen, end = false, children }
   );
 }
 
+const CARD_ROW = 148;
+const TABLE_ROW = 46;
+
+function useSlice(count: number, rowPx: number, node: RefObject<HTMLElement | null>) {
+  const [range, setRange] = useState(() => visibleWindow(count, 0, 0, 900, rowPx));
+  useEffect(() => {
+    const measure = () => {
+      const el = node.current;
+      if (!el || getComputedStyle(el).display === "none") return;
+      const listTop = el.getBoundingClientRect().top + window.scrollY;
+      const next = visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx);
+      setRange((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [count, rowPx, node]);
+  return range;
+}
+
 function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle, onToggleAll }: { rows: ExplorerBill[]; group: GroupKey; labels: Record<string, string>; sort: SortKey; dir: SortDir; selected: string[]; onSort: (sort: SortKey) => void; onToggle: (id: string) => void; onToggleAll: () => void }) {
   const groups = groupBills(rows, group, labels);
+  const lines = useMemo(() => {
+    const out: Array<{ kind: "group"; key: string; label: string; n: number } | { kind: "bill"; bill: ExplorerBill }> = [];
+    for (const bucket of groups) {
+      if (group !== "none") out.push({ kind: "group", key: bucket.key, label: bucket.label, n: bucket.rows.length });
+      for (const bill of bucket.rows) out.push({ kind: "bill", bill });
+    }
+    return out;
+  }, [groups, group]);
+  const cardsRef = useRef<HTMLUListElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const cards = useSlice(rows.length, CARD_ROW, cardsRef);
+  const table = useSlice(lines.length, TABLE_ROW, tableRef);
+  const cardRows = rows.slice(cards.start, cards.end);
+  const tableLines = lines.slice(table.start, table.end);
   const head = (key: SortKey, label: string) => <th><button type="button" className="sort" onClick={() => onSort(key)}>{label}{sort === key ? (dir === "asc" ? " ↑" : " ↓") : ""}</button></th>;
   return (
     <>
-      <ul className="bill-cards">
-        {rows.map((bill) => {
+      <ul className="bill-cards" ref={cardsRef}>
+        {cards.start > 0 ? <li className="v-pad" style={{ ["--span" as string]: `${cards.start * CARD_ROW}px` }} /> : null}
+        {cardRows.map((bill) => {
           const card = phoneBillCard({
             number: billLabel({ bill_number: bill.num, bdr_number: bill.bdr }),
             title: bill.title || "",
@@ -322,8 +387,9 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
             </li>
           );
         })}
+        {cards.end < rows.length ? <li className="v-pad" style={{ ["--span" as string]: `${(rows.length - cards.end) * CARD_ROW}px` }} /> : null}
       </ul>
-      <div className="card flush data-scroll table-pin">
+      <div className="card flush data-scroll table-pin" ref={tableRef}>
         <table className="data explorer">
           <colgroup>
             <col className="col-check" /><col className="col-num" /><col className="col-title" /><col className="col-status" /><col className="col-sponsor" /><col className="col-committee" /><col className="col-hearing" /><col className="col-changed" /><col className="col-priority" /><col className="col-position" />
@@ -335,23 +401,24 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
             </tr>
           </thead>
           <tbody>
-            {groups.flatMap((bucket) => [
-              group !== "none" ? <tr key={`g-${bucket.key}`} className="group-row"><td colSpan={10}>{bucket.label} · {bucket.rows.length}</td></tr> : null,
-              ...bucket.rows.map((bill) => (
-                <tr key={bill.id}>
-                  <td className="check-cell"><input type="checkbox" aria-label={`Select ${billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}`} checked={selected.includes(bill.id)} onChange={() => onToggle(bill.id)} /></td>
-                  <td className="num"><a className="row-link" href={href(bill)}>{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a></td>
-                  <td>{bill.title || "Untitled"}</td>
-                  <td><StatusPill status={bill.status} /></td>
-                  <td>{bill.sponsor ? <span className="row"><Avatar id={bill.sponsorId} name={bill.sponsor} party={bill.party} hasPhoto={bill.photo} size="sm" /><span>{bill.sponsor}</span></span> : <span className="faint">—</span>}</td>
-                  <td>{bill.committee || "—"}</td>
-                  <td>{formatDay(nextHearing(bill))}</td>
-                  <td>{formatDay(bill.changed)}</td>
-                  <td><PriorityPill value={bill.priority} /></td>
-                  <td><PositionPill value={bill.position} /></td>
-                </tr>
-              )),
-            ])}
+            {table.start > 0 ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.start * TABLE_ROW}px` }} /></tr> : null}
+            {tableLines.map((line) => line.kind === "group" ? (
+              <tr key={`g-${line.key}`} className="group-row"><td colSpan={10}>{line.label} · {line.n}</td></tr>
+            ) : (
+              <tr key={line.bill.id}>
+                <td className="check-cell"><input type="checkbox" aria-label={`Select ${billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}`} checked={selected.includes(line.bill.id)} onChange={() => onToggle(line.bill.id)} /></td>
+                <td className="num"><a className="row-link" href={href(line.bill)}>{billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}</a></td>
+                <td>{line.bill.title || "Untitled"}</td>
+                <td><StatusPill status={line.bill.status} /></td>
+                <td>{line.bill.sponsor ? <span className="row"><Avatar id={line.bill.sponsorId} name={line.bill.sponsor} party={line.bill.party} hasPhoto={line.bill.photo} size="sm" /><span>{line.bill.sponsor}</span></span> : <span className="faint">—</span>}</td>
+                <td>{line.bill.committee || "—"}</td>
+                <td>{formatDay(nextHearing(line.bill))}</td>
+                <td>{formatDay(line.bill.changed)}</td>
+                <td><PriorityPill value={line.bill.priority} /></td>
+                <td><PositionPill value={line.bill.position} /></td>
+              </tr>
+            ))}
+            {table.end < lines.length ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${(lines.length - table.end) * TABLE_ROW}px` }} /></tr> : null}
           </tbody>
         </table>
       </div>
