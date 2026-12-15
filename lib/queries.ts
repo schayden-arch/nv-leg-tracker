@@ -660,7 +660,7 @@ export async function getBill(slug: string) {
       [id],
     ),
     db.query(
-      `select v.id, v.outcome, v.yea, v.nay, v.excused, v.absent, v.vote_count, v.taken_at, v.notes,
+      `select v.id, v.outcome, v.yea, v.nay, v.excused, v.absent, v.vote_count, v.taken_at, v.scan_notes,
               coalesce(json_agg(json_build_object('name', l.name, 'vote', mv.vote) order by l.name)
                 filter (where mv.id is not null), '[]') as members
        from votes v
@@ -681,7 +681,7 @@ export async function getBill(slug: string) {
       [id],
     ),
     db.query(
-      `select id, title, url, source, signal_date::text, matched, notes
+      `select id, title, url, source, signal_date::text, matched, scan_notes
        from signals where bill_id = $1 order by signal_date desc nulls last`,
       [id],
     ),

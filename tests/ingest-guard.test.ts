@@ -95,4 +95,119 @@ describe("ingest protection", () => {
     const human = await news.POST(call("/api/ingest/news", { url: "https://example.com/x", tasks: [{ title: "no" }] }));
     expect(human.status).toBe(400);
   });
+
+  it("rejects notes on every ingest route and keeps scanner notes on scan_notes", async () => {
+    const signals = await import("@/app/api/ingest/signals/route");
+    const hearings = await import("@/app/api/ingest/hearings/route");
+    const posts = await import("@/app/api/ingest/social-posts/route");
+    const { getPool } = await import("@/lib/db");
+    const db = getPool();
+    const before = await db.query("select (select count(*)::int from signals) as signals, (select count(*)::int from hearings) as hearings");
+    for (const [route, body] of [
+      [signals, { url: "https://example.com/signal-private", notes: "private" }],
+      [hearings, { committee: "Assembly Commerce and Labor", startsAt: "2027-02-05T16:30:00-08:00", notes: "private", agenda: [{ bdrNumber: "99-1" }] }],
+      [hearings, { committee: "Assembly Commerce and Labor", startsAt: "2027-02-05T17:00:00-08:00", votes: [{ bdrNumber: "99-1", notes: "private" }] }],
+      [posts, { url: "https://x.com/example/status/private", authorType: "reporter", text: "AB104", notes: "private" }],
+    ] as const) {
+      const denied = await route.POST(call("/api/ingest", body));
+      expect(denied.status).toBe(400);
+    }
+    const after = await db.query("select (select count(*)::int from signals) as signals, (select count(*)::int from hearings) as hearings");
+    expect(after.rows[0]).toEqual(before.rows[0]);
+    const saved = await signals.POST(call("/api/ingest/signals", { url: "https://example.com/signal-scan", scanNotes: "BDR missing", source: "News" }));
+    expect(saved.status).toBe(200);
+    const note = await db.query("select scan_notes from signals where url = 'https://example.com/signal-scan'");
+    expect(note.rows[0].scan_notes).toBe("BDR missing");
+  });
+
+  it("updates an existing story from a summary, and keeps one row per canonical url", async () => {
+    const news = await import("@/app/api/ingest/news/route");
+    const { getPool } = await import("@/lib/db");
+    const created = await news.POST(call("/api/ingest/news", {
+      url: "https://example.com/partial",
+      title: "Nevada Legislature calendar",
+      aiSummary: "The first summary.",
+    }));
+    expect(created.status).toBe(200);
+    const partial = await news.POST(call("/api/ingest/news", {
+      url: "https://example.com/partial",
+      aiSummary: "A short update from the scan.",
+    }));
+    expect(partial.status).toBe(200);
+    const row = await getPool().query("select title, ai_summary from news_items where url = 'https://example.com/partial'");
+    expect(row.rows[0].title).toBe("Nevada Legislature calendar");
+    expect(row.rows[0].ai_summary).toBe("A short update from the scan.");
+
+    const first = await news.POST(call("/api/ingest/news", {
+      url: "https://example.com/canon-a",
+      canonicalUrl: "https://example.com/canon",
+      title: "Nevada Legislature sets a date",
+    }));
+    const second = await news.POST(call("/api/ingest/news", {
+      url: "https://example.com/canon-b",
+      canonicalUrl: "https://example.com/canon",
+      title: "The legislature meets in Nevada again",
+    }));
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    const count = await getPool().query("select count(*)::int as n from news_items where canonical_url = 'https://example.com/canon'");
+    expect(count.rows[0].n).toBe(1);
+  });
+
+  it("saves a hearing when one member name is unknown", async () => {
+    const hearings = await import("@/app/api/ingest/hearings/route");
+    const { getPool } = await import("@/lib/db");
+    const db = getPool();
+    const jane = await db.query("insert into legislators (name) values ('Jane Q. Public') returning id");
+    await db.query("insert into legislator_aliases (legislator_id, alias) values ($1, 'J. Q. Public')", [jane.rows[0].id]);
+    const saved = await hearings.POST(call("/api/ingest/hearings", {
+      committee: "Assembly Commerce and Labor",
+      startsAt: "2027-02-05T16:30:00-08:00",
+      scanNotes: "Scanner agenda",
+      agenda: [{ bdrNumber: "99-1", note: "First item" }],
+      votes: [{
+        bdrNumber: "99-1",
+        yea: 1,
+        nay: 0,
+        members: [
+          { legislator: "Jane Q. Public", vote: "yea" },
+          { legislator: "Not A Member", vote: "nay" },
+        ],
+      }],
+    }));
+    expect(saved.status).toBe(200);
+    const body = await saved.json();
+    expect(body.warnings).toContain("unknown member: Not A Member");
+    const hearing = await db.query(
+      `select h.id, h.scan_notes,
+              (select count(*)::int from agenda_items a where a.hearing_id = h.id) as agenda,
+              (select count(*)::int from member_votes mv join votes v on v.id = mv.vote_id where v.hearing_id = h.id) as members
+       from hearings h
+       join committees c on c.id = h.committee_id
+       where c.name = 'Assembly Commerce and Labor' and h.starts_at = '2027-02-05T16:30:00-08:00'`,
+    );
+    expect(hearing.rows[0].scan_notes).toBe("Scanner agenda");
+    expect(hearing.rows[0].agenda).toBe(1);
+    expect(hearing.rows[0].members).toBe(1);
+
+    const alias = await hearings.POST(call("/api/ingest/hearings", {
+      committee: "Assembly Commerce and Labor",
+      startsAt: "2027-02-05T18:30:00-08:00",
+      votes: [{ bdrNumber: "99-1", members: [{ legislator: "J. Q. Public", vote: "yea" }] }],
+    }));
+    expect(alias.status).toBe(200);
+    expect((await alias.json()).warnings).toEqual([]);
+  });
+
+  it("rejects a batch of 201 items", async () => {
+    const signals = await import("@/app/api/ingest/signals/route");
+    const { getPool } = await import("@/lib/db");
+    const before = await getPool().query("select count(*)::int as n from signals");
+    const items = Array.from({ length: 201 }, (_, index) => ({ url: `https://example.com/batch-${index}` }));
+    const denied = await signals.POST(call("/api/ingest/signals", { items }));
+    expect(denied.status).toBe(400);
+    expect((await denied.json()).error).toBe("batch is limited to 200 items");
+    const after = await getPool().query("select count(*)::int as n from signals");
+    expect(after.rows[0].n).toBe(before.rows[0].n);
+  });
 });

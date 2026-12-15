@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
 import { withTx } from "@/lib/db";
 import { humanFieldsIn } from "@/lib/human";
+import { matchLegislator } from "@/lib/names";
 import { isLegislativeCoverage } from "@/lib/news/relevance";
 import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
 const STATUSES = new Set([
@@ -362,6 +363,7 @@ async function linkBill(client: pg.PoolClient, row: Row) {
 }
 
 async function ingestOneSignal(row: Row) {
+  rejectHuman(row);
   const url = text(row, "url");
   if (!url) throw new Error("url is required");
   return withTx(async (client) => {
@@ -369,7 +371,7 @@ async function ingestOneSignal(row: Row) {
     const billId = await linkBill(client, row);
     if (!existing) {
       const inserted = await client.query(
-        `insert into signals (url, title, source, signal_date, matched, notes, bill_id)
+        `insert into signals (url, title, source, signal_date, matched, scan_notes, bill_id)
          values ($1,$2,$3,$4,$5,$6,$7) returning id`,
         [
           url,
@@ -377,7 +379,7 @@ async function ingestOneSignal(row: Row) {
           has(row, "source") ? oneOf(row, "source", SOURCES) : null,
           has(row, "date") ? day(row, "date") : null,
           has(row, "matched") ? bool(row, "matched") : false,
-          has(row, "notes") ? text(row, "notes") : null,
+          has(row, "scanNotes") ? text(row, "scanNotes") : null,
           billId ?? null,
         ],
       );
@@ -390,7 +392,7 @@ async function ingestOneSignal(row: Row) {
     if (has(row, "source")) patch.source = row.source == null ? null : oneOf(row, "source", SOURCES);
     if (has(row, "date")) patch.signal_date = day(row, "date");
     if (has(row, "matched")) patch.matched = bool(row, "matched");
-    if (has(row, "notes")) patch.notes = text(row, "notes");
+    if (has(row, "scanNotes")) patch.scan_notes = text(row, "scanNotes");
     if (billId !== undefined) patch.bill_id = billId;
     const changed = Object.keys(patch).filter((key) => String(existing[key] ?? "") !== String(patch[key] ?? ""));
     if (changed.length) {
@@ -517,16 +519,35 @@ async function ensureCommittee(client: pg.PoolClient, name: string) {
   return inserted.rows[0].id as string;
 }
 
-async function findLegislatorByName(client: pg.PoolClient, name: string) {
-  const exact = await client.query("select id from legislators where lower(name) = lower($1)", [name]);
-  if (exact.rows.length === 1) return exact.rows[0].id as string;
-  const last = name.trim().split(/\s+/).pop();
-  const loose = await client.query("select id from legislators where lower(name) like '%' || lower($1)", [last]);
-  if (loose.rows.length === 1) return loose.rows[0].id as string;
-  throw new Error(`legislator not found: ${name}`);
+async function findLegislatorByName(client: pg.PoolClient, name: string): Promise<string | null> {
+  const people = await client.query<{ id: string; name: string; aliases: string[] | null }>(
+    `select l.id, l.name,
+            coalesce(json_agg(a.alias) filter (where a.alias is not null), '[]'::json) as aliases
+     from legislators l
+     left join legislator_aliases a on a.legislator_id = l.id
+     group by l.id, l.name`,
+  );
+  return matchLegislator(name, people.rows.map((person) => ({
+    id: person.id,
+    name: person.name,
+    aliases: Array.isArray(person.aliases) ? person.aliases : [],
+  })));
 }
 
 async function ingestOneHearing(row: Row) {
+  rejectHuman(row);
+  if (Array.isArray(row.agenda)) {
+    for (const item of row.agenda) rejectHuman(record(item));
+  }
+  if (Array.isArray(row.votes)) {
+    for (const item of row.votes) {
+      const vote = record(item);
+      rejectHuman(vote);
+      if (Array.isArray(vote.members)) {
+        for (const member of vote.members) rejectHuman(record(member));
+      }
+    }
+  }
   const committeeName = text(row, "committee");
   if (!committeeName) throw new Error("committee is required");
   const startsAt = when(row, "startsAt");
@@ -540,7 +561,7 @@ async function ingestOneHearing(row: Row) {
     if (has(row, "event")) patch.event = text(row, "event");
     if (has(row, "outcome")) patch.outcome = text(row, "outcome");
     if (has(row, "voteCount")) patch.vote_count = text(row, "voteCount");
-    if (has(row, "notes")) patch.notes = text(row, "notes");
+    if (has(row, "scanNotes")) patch.scan_notes = text(row, "scanNotes");
     let id: string;
     let action: string;
     const changed: string[] = [];
@@ -554,9 +575,9 @@ async function ingestOneHearing(row: Row) {
     }).format(new Date(startsAt))}`;
     if (!existing) {
       const inserted = await client.query(
-        `insert into hearings (committee_id, starts_at, type, event, outcome, vote_count, notes)
+        `insert into hearings (committee_id, starts_at, type, event, outcome, vote_count, scan_notes)
          values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-        [committeeId, startsAt, patch.type ?? null, patch.event ?? null, patch.outcome ?? null, patch.vote_count ?? null, patch.notes ?? null],
+        [committeeId, startsAt, patch.type ?? null, patch.event ?? null, patch.outcome ?? null, patch.vote_count ?? null, patch.scan_notes ?? null],
       );
       id = inserted.rows[0].id as string;
       action = "created";
@@ -596,6 +617,7 @@ async function ingestOneHearing(row: Row) {
       changed.push("agenda");
       if (action === "unchanged") action = "updated";
     }
+    const warnings: string[] = [];
     if (has(row, "votes")) {
       if (!Array.isArray(row.votes)) throw new Error("votes must be an array");
       for (const item of row.votes) {
@@ -614,9 +636,9 @@ async function ingestOneHearing(row: Row) {
         if (has(vote, "excused")) votePatch.excused = integer(vote.excused, "excused");
         if (has(vote, "absent")) votePatch.absent = integer(vote.absent, "absent");
         if (has(vote, "voteCount")) votePatch.vote_count = text(vote, "voteCount");
-        if (has(vote, "notes")) votePatch.notes = text(vote, "notes");
+        if (has(vote, "scanNotes")) votePatch.scan_notes = text(vote, "scanNotes");
         const saved = await client.query(
-          `insert into votes (bill_id, hearing_id, taken_at, outcome, yea, nay, excused, absent, vote_count, notes)
+          `insert into votes (bill_id, hearing_id, taken_at, outcome, yea, nay, excused, absent, vote_count, scan_notes)
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
            on conflict (hearing_id, bill_id) do update set
              taken_at = coalesce($3, votes.taken_at),
@@ -626,7 +648,7 @@ async function ingestOneHearing(row: Row) {
              excused = coalesce($7, votes.excused),
              absent = coalesce($8, votes.absent),
              vote_count = coalesce($9, votes.vote_count),
-             notes = coalesce($10, votes.notes)
+             scan_notes = coalesce($10, votes.scan_notes)
            returning id`,
           [
             bill.id,
@@ -638,7 +660,7 @@ async function ingestOneHearing(row: Row) {
             votePatch.excused ?? null,
             votePatch.absent ?? null,
             votePatch.vote_count ?? null,
-            votePatch.notes ?? null,
+            votePatch.scan_notes ?? null,
           ],
         );
         const voteId = saved.rows[0].id as string;
@@ -652,6 +674,10 @@ async function ingestOneHearing(row: Row) {
             const choice = text(person, "vote");
             if (!choice || !MEMBER_VOTES.has(choice)) throw new Error("member vote is not allowed");
             const legislatorId = await findLegislatorByName(client, name);
+            if (!legislatorId) {
+              warnings.push(`unknown member: ${name}`);
+              continue;
+            }
             await client.query(
               `insert into member_votes (vote_id, legislator_id, vote) values ($1,$2,$3)`,
               [voteId, legislatorId, choice],
@@ -662,7 +688,7 @@ async function ingestOneHearing(row: Row) {
       changed.push("votes");
       if (action === "unchanged") action = "updated";
     }
-    return { ok: true, id, action, changed };
+    return { ok: true, id, action, changed, warnings };
   });
 }
 
@@ -674,16 +700,42 @@ async function ingestOneNews(row: Row) {
     throw new Error("sentiment must be support, oppose, neutral, or mixed");
   }
   const sourceType = has(row, "sourceType") && row.sourceType != null ? oneOf(row, "sourceType", NEWS_TYPES) : "news";
-  const linkedBills = (Array.isArray(row.billNumbers) ? row.billNumbers : []).length + (Array.isArray(row.bdrNumbers) ? row.bdrNumbers : []).length;
-  const haystack = ["title", "excerpt", "aiSummary"].map((key) => (typeof row[key] === "string" ? row[key] : "")).join(" ");
-  if (!isLegislativeCoverage(haystack, { linked: linkedBills > 0 })) {
-    throw new Error("not Nevada legislative or political coverage");
-  }
-  const domain = hostOf((has(row, "canonicalUrl") ? text(row, "canonicalUrl") : null) || url);
+  const canonical = has(row, "canonicalUrl") ? text(row, "canonicalUrl") : null;
+  const domain = hostOf(canonical || url);
   const blocked = noAiDomain(domain);
   return withTx(async (client) => {
-    const existing = (await client.query("select * from news_items where url = $1", [url])).rows[0];
+    const byUrl = (await client.query("select * from news_items where url = $1", [url])).rows[0];
+    const byCanon = canonical
+      ? (await client.query("select * from news_items where canonical_url = $1", [canonical])).rows[0]
+      : undefined;
+    let existing = byCanon || byUrl;
+    if (byCanon && byUrl && byCanon.id !== byUrl.id) {
+      await client.query(
+        `insert into news_item_bills (news_item_id, bill_id, match)
+         select $1, bill_id, match from news_item_bills where news_item_id = $2
+         on conflict (news_item_id, bill_id) do nothing`,
+        [byCanon.id, byUrl.id],
+      );
+      await client.query("delete from news_items where id = $1", [byUrl.id]);
+      existing = (await client.query("select * from news_items where id = $1", [byCanon.id])).rows[0];
+    }
+    const payloadLinks = (Array.isArray(row.billNumbers) ? row.billNumbers : []).length + (Array.isArray(row.bdrNumbers) ? row.bdrNumbers : []).length;
+    const storedLinks = existing
+      ? (await client.query("select 1 from news_item_bills where news_item_id = $1 limit 1", [existing.id])).rowCount ?? 0
+      : 0;
+    const title = has(row, "title") ? text(row, "title") : ((existing?.title as string | null) ?? "");
+    const excerpt = has(row, "excerpt") ? text(row, "excerpt") : ((existing?.excerpt as string | null) ?? "");
+    const summary = has(row, "aiSummary") ? text(row, "aiSummary") : ((existing?.ai_summary as string | null) ?? "");
+    const haystack = [title, excerpt, summary].filter(Boolean).join(" ");
+    if (!isLegislativeCoverage(haystack, { linked: payloadLinks + storedLinks > 0 })) {
+      throw new Error("not Nevada legislative or political coverage");
+    }
+    if (existing && existing.url !== url) {
+      const taken = await client.query("select id from news_items where url = $1 and id <> $2", [url, existing.id]);
+      if ((taken.rowCount ?? 0) > 0) throw new Error("that story is already stored");
+    }
     const patch: Record<string, unknown> = {};
+    if (existing && existing.url !== url) patch.url = url;
     if (has(row, "source")) patch.source_name = text(row, "source");
     if (has(row, "canonicalUrl")) patch.canonical_url = text(row, "canonicalUrl");
     if (has(row, "author")) patch.author = text(row, "author");
@@ -762,14 +814,21 @@ async function ingestOneNews(row: Row) {
   });
 }
 
+function cleanError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "failed";
+  if (/duplicate key|violates|syntax error|relation "|column "/i.test(message)) return "could not store that item";
+  return message;
+}
+
 async function runBatch(body: unknown, ingest: (row: Row) => Promise<Row>) {
   const { items, single } = itemsOf(body);
+  if (items.length > 200) throw new Error("batch is limited to 200 items");
   const results = [];
   for (const item of items) {
     try {
       results.push(await ingest(item));
     } catch (error) {
-      results.push({ ok: false, error: error instanceof Error ? error.message : "failed" });
+      results.push({ ok: false, error: cleanError(error) });
     }
   }
   if (single) return results[0];

@@ -343,7 +343,7 @@ try {
     const existing = await client.query("select id from signals where url = $1 or airtable_id = $2", [urlValue, record.id]);
     if (!existing.rows[0]) {
       const inserted = await client.query(
-        `insert into signals (airtable_id, url, title, source, signal_date, matched, notes, bill_id)
+        `insert into signals (airtable_id, url, title, source, signal_date, matched, scan_notes, bill_id)
          values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
         [
           record.id, urlValue, fields.Signal ?? null, opt(fields.Source), fields.Date ?? null,
@@ -355,7 +355,7 @@ try {
       await client.query(
         `update signals set
            airtable_id = $2, url = $3, title = $4, source = $5, signal_date = $6,
-           matched = $7, notes = $8, bill_id = $9, updated_at = now()
+           matched = $7, scan_notes = $8, bill_id = $9, updated_at = now()
          where id = $1`,
         [
           existing.rows[0].id, record.id, urlValue, fields.Signal ?? null, opt(fields.Source),

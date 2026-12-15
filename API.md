@@ -31,7 +31,7 @@ Send one object, or many:
 { "items": [ { "...": "..." }, { "...": "..." } ] }
 ```
 
-A single object returns one result. If that one item fails, the HTTP status is 400. A batch returns 200 even when some items fail:
+A single object returns one result. If that one item fails, the HTTP status is 400. A batch returns 200 even when some items fail. A batch of more than 200 items returns 400 and writes nothing:
 
 ```json
 {
@@ -113,12 +113,12 @@ Upsert by `url`.
   "source": "News",
   "date": "2026-12-11",
   "matched": false,
-  "notes": "BDR number not in the story.",
+  "scanNotes": "BDR number not in the story.",
   "bdrNumber": "23 704"
 }
 ```
 
-`source` is X, News, Press Release, or Other. `bdrNumber` or `billNumber` links a bill. Omit both to leave the link alone. Send JSON `null` for both to clear it. `matched` stays false until the scan is sure.
+`source` is X, News, Press Release, or Other. `scanNotes` is the scanner's own note. `notes` is human-only and is rejected. `bdrNumber` or `billNumber` links a bill. Omit both to leave the link alone. Send JSON `null` for both to clear it. `matched` stays false until the scan is sure.
 
 ## Social posts
 
@@ -160,7 +160,7 @@ Upsert by committee name plus `startsAt`. Same committee and same timestamp is t
   "type": "Hearing",
   "event": "Sample hearing posted by the scan",
   "outcome": null,
-  "notes": "Not an official NELIS agenda.",
+  "scanNotes": "Not an official NELIS agenda.",
   "agenda": [
     { "billNumber": "AB104", "bdrNumber": "54 21", "sortOrder": 1 }
   ],
@@ -181,7 +181,7 @@ Upsert by committee name plus `startsAt`. Same committee and same timestamp is t
 
 `type` is Hearing, Work Session, or Floor Vote. Member `vote` is yea, nay, excused, absent, or not_voting. `agenda` replaces the agenda when the key is present. `members` replaces that vote's member rows when the key is present. Other vote fields update only when sent.
 
-An unknown committee name is created. An unknown bill number fails that hearing item.
+An unknown committee name is created. An unknown bill number fails that hearing item. An unknown member name does not. The hearing, its agenda, and the members who match are saved, and the result includes `unknown member: ` plus the name. Matching is the exact name, or the same name after punctuation and a suffix such as Jr are removed, or a row in `legislator_aliases`. A last-name fragment is not enough. `scanNotes` on a hearing or a vote is the scanner's note. `notes` is rejected.
 
 ## POST /api/ingest/news
 
@@ -203,7 +203,11 @@ Upserts one story into the same ranked feed as the RSS fetch. Keyed by `url`. On
 }
 ```
 
-`sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A story that is not Nevada legislative or political coverage is rejected, unless `billNumbers` or `bdrNumbers` ties it to a tracked bill. Sports, crime, entertainment, and national-only items are not stored. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
+`sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A story that is not Nevada legislative or political coverage is rejected, unless `billNumbers` or `bdrNumbers` ties it to a tracked bill, or the story already on file is already linked or already relevant. A later post may send only `url` and `aiSummary`. Sports, crime, entertainment, and national-only items are not stored. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Two posts with the same `canonicalUrl` become one row. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
+
+## POST /api/jobs/export
+
+Same JSON as `GET /api/export`. The header is `Authorization: Bearer $INGEST_TOKEN`. The file is the human data: stances, notes, tasks, projects, pages, views, watchlists, legislator notes, and file names. File bytes are not included.
 
 ## POST /api/jobs/fetch-news
 
