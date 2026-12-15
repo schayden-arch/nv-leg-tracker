@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { clampDay, groupFeed } from "../lib/changes";
@@ -7,7 +8,7 @@ import { changeSentence } from "../lib/format";
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_changes";
+const url = databaseUrl("nvleg_changes");
 
 describe("what changed", () => {
   it("turns log fields into sentences and never opens on a future day", () => {
@@ -26,9 +27,8 @@ describe("what changed", () => {
     expect(readFileSync("app/page.tsx", "utf8")).not.toContain("markLastSeen");
   });
 
-  beforeAll(() => {
-    execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_changes", { stdio: "pipe" });
-    execSync("sudo -n -u postgres createdb -O nvleg nvleg_changes", { stdio: "pipe" });
+  beforeAll(async () => {
+    await recreateDatabase("nvleg_changes");
     process.env.DATABASE_URL = url;
     execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
   }, 60000);
@@ -36,7 +36,7 @@ describe("what changed", () => {
   afterAll(async () => {
     const { getPool } = await import("@/lib/db");
     await getPool().end();
-    execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_changes", { stdio: "pipe" });
+    await dropDatabase("nvleg_changes");
   });
 
   it("keeps the feed to watched bills since the last visit", async () => {

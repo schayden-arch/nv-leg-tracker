@@ -56,7 +56,7 @@ export function PersonPhoto({ id, name, hasPhoto, priority }: { id: string; name
           alt={`Official photo of ${name}`}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
-          style={{ opacity: loaded ? 1 : 0, transition: "opacity 240ms ease" }}
+          className={loaded ? "photo-ready" : "photo-pending"}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
         />

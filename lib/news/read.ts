@@ -1,7 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { collapseWire } from "@/lib/news/dedupe";
-import { importanceScore, independentBoost, rankScore, type MatchKind } from "@/lib/news/rank";
+import { independentBoost, rankScore, type MatchKind } from "@/lib/news/rank";
 import { CONFIG } from "@/lib/news/sources";
 
 export type FeedCard = {
@@ -118,8 +118,4 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
     });
   }
   return collapseWire(cards).sort(byRank).slice(0, limit);
-}
-
-export function importanceOf(weight: number, match: MatchKind): number {
-  return importanceScore({ sourceWeight: weight, match, engagement: null });
 }

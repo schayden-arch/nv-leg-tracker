@@ -200,7 +200,7 @@ function ShellBody({
               exit={{ x: -320, opacity: 0 }}
               transition={{ type: "spring", stiffness: 420, damping: 38 }}
             >
-              <div className="row" style={{ position: "relative" }}>
+              <div className="row pos-rel">
                 <Brand />
                 <button className="btn btn-ghost icon-btn spacer-left" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
               </div>

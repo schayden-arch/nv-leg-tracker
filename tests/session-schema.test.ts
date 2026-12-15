@@ -1,24 +1,19 @@
-import { execSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 
 const name = "nvleg_session";
-
-function recreate() {
-  execSync(`sudo -n -u postgres dropdb --if-exists --force ${name}`, { stdio: "pipe" });
-  execSync(`sudo -n -u postgres createdb -O nvleg ${name}`, { stdio: "pipe" });
-}
 
 async function apply(client: pg.Client, file: string) {
   await client.query(await readFile(`migrations/${file}`, "utf8"));
 }
 
 describe("session schema", () => {
-  const client = new pg.Client({ connectionString: `postgres://nvleg:nvleg@localhost:5432/${name}` });
+  const client = new pg.Client({ connectionString: databaseUrl(name) });
 
   beforeAll(async () => {
-    recreate();
+    await recreateDatabase(name);
     await client.connect();
     for (const file of ["001_init.sql", "002_legislator_photos.sql", "003_workspace_news.sql", "004_scan_notes.sql"]) {
       await apply(client, file);
@@ -27,7 +22,7 @@ describe("session schema", () => {
 
   afterAll(async () => {
     await client.end();
-    execSync(`sudo -n -u postgres dropdb --if-exists --force ${name}`, { stdio: "pipe" });
+    await dropDatabase(name);
   });
 
   it("keeps bill, document, and attachment counts and uses the new indexes", async () => {

@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -6,11 +6,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const name = "nvleg_bottom";
 
 describe("bottom line notes", () => {
-  const client = new pg.Client({ connectionString: `postgres://nvleg:nvleg@localhost:5432/${name}` });
+  const client = new pg.Client({ connectionString: databaseUrl(name) });
 
   beforeAll(async () => {
-    execSync(`sudo -n -u postgres dropdb --if-exists --force ${name}`, { stdio: "pipe" });
-    execSync(`sudo -n -u postgres createdb -O nvleg ${name}`, { stdio: "pipe" });
+    await recreateDatabase(name);
     await client.connect();
     for (const file of ["001_init.sql", "002_legislator_photos.sql", "003_workspace_news.sql", "004_scan_notes.sql", "005_session.sql"]) {
       await client.query(await readFile(`migrations/${file}`, "utf8"));
@@ -19,7 +18,7 @@ describe("bottom line notes", () => {
 
   afterAll(async () => {
     await client.end();
-    execSync(`sudo -n -u postgres dropdb --if-exists --force ${name}`, { stdio: "pipe" });
+    await dropDatabase(name);
   });
 
   it("moves a short note into the rich note and clears the stance field", async () => {

@@ -1,18 +1,6 @@
-export const STATUS_ORDER = [
-  "BDR",
-  "Prefiled",
-  "Introduced",
-  "In Committee",
-  "Passed Committee",
-  "Passed House of Origin",
-  "In Second House",
-  "Passed Both",
-  "Enrolled",
-  "Signed",
-  "Vetoed",
-  "Died",
-  "Withdrawn",
-] as const;
+import { STATUS_ORDER } from "@/lib/constants";
+
+export { STATUS_ORDER };
 
 export const SESSION = {
   stateOfTheState: "2027-01-13",

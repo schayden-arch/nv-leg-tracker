@@ -1,11 +1,12 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { collapseWire, dedupeKey, publishDay } from "@/lib/news/dedupe";
 import type { NewsSource } from "@/lib/news/sources";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_dedupe";
+const url = databaseUrl("nvleg_dedupe");
 
 const google: NewsSource = {
   id: "google",
@@ -32,9 +33,8 @@ const direct: NewsSource = {
   scope: "global",
 };
 
-beforeAll(() => {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_dedupe", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_dedupe", { stdio: "pipe" });
+beforeAll(async () => {
+  await recreateDatabase("nvleg_dedupe");
   process.env.DATABASE_URL = url;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 }, 60000);
@@ -42,7 +42,7 @@ beforeAll(() => {
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_dedupe", { stdio: "pipe" });
+  await dropDatabase("nvleg_dedupe");
 });
 
 describe("news dedupe and ranking", () => {

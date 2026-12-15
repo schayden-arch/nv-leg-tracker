@@ -1,17 +1,20 @@
 "use server";
 
 import { run } from "@/lib/action-result";
+import { POSITIONS as POSITION_VALUES, PRIORITIES as PRIORITY_VALUES } from "@/lib/constants";
 
 import { revalidatePath } from "next/cache";
 import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
-import { getPool } from "@/lib/db";
+import { getPool, withTx } from "@/lib/db";
+import type pg from "pg";
 import { billHref } from "@/lib/format";
+import { sessionTimeline } from "@/lib/queries";
 import { ALERT_KINDS } from "@/lib/alerts";
 import { testimonyChecklist } from "@/lib/hearing";
 
-const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
-const PRIORITIES = new Set(["High", "Medium", "Low", "None", ""]);
+const POSITIONS = new Set<string>([...POSITION_VALUES, ""]);
+const PRIORITIES = new Set<string>([...PRIORITY_VALUES, ""]);
 
 function blank(value: FormDataEntryValue | null): string | null {
   const text = String(value ?? "").trim();
@@ -19,6 +22,7 @@ function blank(value: FormDataEntryValue | null): string | null {
 }
 
 async function logHuman(
+  client: pg.PoolClient,
   billId: string,
   label: string,
   field: string,
@@ -26,7 +30,7 @@ async function logHuman(
   newValue: unknown,
 ) {
   if ((oldValue ?? null) === (newValue ?? null)) return;
-  await getPool().query(
+  await client.query(
     `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
      values ('human', 'bill', $1, $2, 'update', $3, to_jsonb($4::text), to_jsonb($5::text), $6)`,
     [
@@ -40,6 +44,13 @@ async function logHuman(
   );
 }
 
+export async function loadTimeline() {
+  return run(async () => {
+    await requirePerson();
+    return { events: await sessionTimeline() };
+  });
+}
+
 export async function saveStance(formData: FormData) {
   return run(async () => {
   await requirePerson();
@@ -50,30 +61,33 @@ export async function saveStance(formData: FormData) {
   if ((position && !POSITIONS.has(position)) || (priority && !PRIORITIES.has(priority))) {
     throw new IdentityError(403, "forbidden");
   }
-  const db = getPool();
-  const current = await db.query(
-    `select b.bill_number, b.bdr_number, s.position, s.priority, s.notes
-     from bills b left join bill_stances s on s.bill_id = b.id
-     where b.id = $1`,
-    [billId],
-  );
-  const row = current.rows[0];
+  const row = await withTx(async (client) => {
+    const current = await client.query(
+      `select b.bill_number, b.bdr_number, s.position, s.priority, s.notes
+       from bills b left join bill_stances s on s.bill_id = b.id
+       where b.id = $1`,
+      [billId],
+    );
+    const found = current.rows[0];
+    if (!found) return null;
+    await client.query(
+      `insert into bill_stances (bill_id, position, priority, notes, human_edited, updated_at)
+       values ($1, $2, $3, $4, true, now())
+       on conflict (bill_id) do update set
+         position = excluded.position,
+         priority = excluded.priority,
+         notes = excluded.notes,
+         human_edited = true,
+         updated_at = now()`,
+      [billId, position, priority, notes],
+    );
+    const label = found.bill_number || found.bdr_number;
+    await logHuman(client, billId, label, "position", found.position, position);
+    await logHuman(client, billId, label, "priority", found.priority, priority);
+    await logHuman(client, billId, label, "notes", found.notes, notes);
+    return found;
+  });
   if (!row) return;
-  await db.query(
-    `insert into bill_stances (bill_id, position, priority, notes, human_edited, updated_at)
-     values ($1, $2, $3, $4, true, now())
-     on conflict (bill_id) do update set
-       position = excluded.position,
-       priority = excluded.priority,
-       notes = excluded.notes,
-       human_edited = true,
-       updated_at = now()`,
-    [billId, position, priority, notes],
-  );
-  const label = row.bill_number || row.bdr_number;
-  await logHuman(billId, label, "position", row.position, position);
-  await logHuman(billId, label, "priority", row.priority, priority);
-  await logHuman(billId, label, "notes", row.notes, notes);
   revalidatePath(billHref(row));
   revalidatePath("/");
   revalidatePath("/bills");
@@ -101,30 +115,35 @@ export async function setStanceField(billId: string, field: "position" | "priori
   await requirePerson();
   const next = value && (field === "position" ? POSITIONS : PRIORITIES).has(value) ? value : null;
   if (value && !next) return;
-  const db = getPool();
-  const current = await db.query(
-    `select b.bill_number, b.bdr_number, s.position, s.priority
-     from bills b left join bill_stances s on s.bill_id = b.id where b.id = $1`,
-    [billId],
-  );
-  const row = current.rows[0];
+  const row = await withTx(async (client) => {
+    const current = await client.query(
+      `select b.bill_number, b.bdr_number, s.position, s.priority
+       from bills b left join bill_stances s on s.bill_id = b.id where b.id = $1`,
+      [billId],
+    );
+    const found = current.rows[0];
+    if (!found) return null;
+    if (field === "position") {
+      await client.query(
+        `insert into bill_stances (bill_id, position, human_edited, updated_at) values ($1, $2, true, now())
+         on conflict (bill_id) do update set position = excluded.position, human_edited = true, updated_at = now()`,
+        [billId, next],
+      );
+    } else {
+      await client.query(
+        `insert into bill_stances (bill_id, priority, human_edited, updated_at) values ($1, $2, true, now())
+         on conflict (bill_id) do update set priority = excluded.priority, human_edited = true, updated_at = now()`,
+        [billId, next],
+      );
+    }
+    await logHuman(client, billId, found.bill_number || found.bdr_number, field, found[field], next);
+    return found;
+  });
   if (!row) return;
-  if (field === "position") {
-    await db.query(
-      `insert into bill_stances (bill_id, position, human_edited, updated_at) values ($1, $2, true, now())
-       on conflict (bill_id) do update set position = excluded.position, human_edited = true, updated_at = now()`,
-      [billId, next],
-    );
-  } else {
-    await db.query(
-      `insert into bill_stances (bill_id, priority, human_edited, updated_at) values ($1, $2, true, now())
-       on conflict (bill_id) do update set priority = excluded.priority, human_edited = true, updated_at = now()`,
-      [billId, next],
-    );
-  }
-  await logHuman(billId, row.bill_number || row.bdr_number, field, row[field], next);
   revalidatePath(billHref(row));
+  revalidatePath("/");
   revalidatePath("/bills");
+  revalidatePath("/changes");
   });
 }
 
@@ -205,17 +224,27 @@ export async function ensureTestimony(hearingId: string) {
   return run(async () => {
   await requirePerson();
   const checklist = JSON.stringify(testimonyChecklist());
-  await getPool().query(
-    `insert into tasks (title, type, status, bill_id, hearing_id, checklist)
-     select 'Testimony · ' || coalesce(b.bill_number, 'BDR ' || b.bdr_number), 'Testimony', 'To Do', b.id, a.hearing_id, $2::jsonb
-     from agenda_items a
-     join bills b on b.id = a.bill_id
-     where a.hearing_id = $1
-       and not exists (
-         select 1 from tasks t where t.hearing_id = a.hearing_id and t.bill_id = b.id and t.type = 'Testimony'
-       )`,
+  const bills = await getPool().query(
+    `with inserted as (
+       insert into tasks (title, type, status, bill_id, hearing_id, checklist)
+       select 'Testimony · ' || coalesce(b.bill_number, 'BDR ' || b.bdr_number), 'Testimony', 'To Do', b.id, a.hearing_id, $2::jsonb
+       from agenda_items a
+       join bills b on b.id = a.bill_id
+       where a.hearing_id = $1
+         and not exists (
+           select 1 from tasks t where t.hearing_id = a.hearing_id and t.bill_id = b.id and t.type = 'Testimony'
+         )
+       returning bill_id
+     )
+     select distinct b.bill_number, b.bdr_number
+     from bills b
+     join agenda_items a on a.bill_id = b.id
+     where a.hearing_id = $1`,
     [hearingId, checklist],
   );
+  revalidatePath(`/hearings/${hearingId}`);
+  revalidatePath("/tasks");
+  for (const bill of bills.rows) revalidatePath(billHref(bill));
   });
 }
 
@@ -240,21 +269,23 @@ export async function createList(name: string, billId: string) {
   await requirePerson();
   const label = name.trim();
   if (!label || !billId) throw new Error("Name the list");
-  const db = getPool();
-  const saved = await db.query(
-    `insert into watchlists (name) values ($1)
-     on conflict (name) do update set name = watchlists.name
-     returning id`,
-    [label],
-  );
-  await db.query(
-    "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
-    [saved.rows[0].id, billId],
-  );
-  const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
+  const saved = await withTx(async (client) => {
+    const created = await client.query(
+      `insert into watchlists (name) values ($1)
+       on conflict (name) do update set name = watchlists.name
+       returning id`,
+      [label],
+    );
+    await client.query(
+      "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
+      [created.rows[0].id, billId],
+    );
+    return created.rows[0];
+  });
+  const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [billId]);
   if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
   revalidatePath("/bills");
-  return { id: saved.rows[0].id as string };
+  return { id: saved.id as string };
   });
 }
 

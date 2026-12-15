@@ -35,8 +35,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </div>
         </section>
       </div>
-      <section style={{ marginTop: 18 }}>
-        <h2 style={{ fontSize: 16, margin: "0 0 10px" }}>Tasks in this project</h2>
+      <section className="section-follow">
+        <h2 className="section-title">Tasks in this project</h2>
         <TaskBoard tasks={mine} projectId={id} bills={bills} projects={projects.map((item) => ({ id: item.id, name: item.name }))} />
       </section>
     </>

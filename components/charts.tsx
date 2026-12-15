@@ -34,7 +34,7 @@ export function GlassTooltip({
       <strong>{heading}</strong>
       {payload.filter((row) => row.value !== undefined).map((row, index) => (
         <div key={`${row.dataKey}-${index}`} className="t-row">
-          <i style={{ background: (row.payload?.fill as string) || row.color || "var(--accent)" }} />
+          <i style={{ ["--c" as string]: (row.payload?.fill as string) || row.color || "var(--accent)" }} />
           {String(row.name ?? row.dataKey ?? "")}
           <b>{format ? format(row.value) : typeof row.value === "number" ? row.value.toLocaleString() : row.value}</b>
         </div>
@@ -74,11 +74,11 @@ export function StatusFunnel({
             onClick={() => onSelect?.(row.status)}
             title={`${row.status}: ${row.n.toLocaleString()} — click to filter`}
           >
-            <span className="f-label"><i style={{ background: statusColor(row.status) }} />{row.status}</span>
+            <span className="f-label"><i style={{ ["--c" as string]: statusColor(row.status) }} />{row.status}</span>
             <span className="f-track">
               <motion.span
                 className="f-bar"
-                style={{ background: statusColor(row.status) }}
+                style={{ ["--c" as string]: statusColor(row.status) }}
                 initial={{ width: 0 }}
                 animate={{ width: `${(row.n / max) * 100}%` }}
                 transition={{ duration: 0.6, delay: index * 0.025, ease: [0.2, 0.7, 0.2, 1] }}
@@ -89,34 +89,6 @@ export function StatusFunnel({
         );
       })}
     </div>
-  );
-}
-
-export function StatusBars({
-  data,
-  selected = [],
-  onSelect,
-  height = 300,
-}: {
-  data: Array<{ status: string; n: number }>;
-  selected?: string[];
-  onSelect?: (status: string) => void;
-  height?: number;
-}) {
-  if (data.every((row) => row.n === 0)) return <EmptyState icon={BarChart3} title="No bills in this cut" />;
-  return (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 36, bottom: 0, left: 0 }} barCategoryGap={4}>
-        <XAxis type="number" hide />
-        <YAxis type="category" dataKey="status" width={150} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#2a3142" }} />
-        <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
-        <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} label={{ position: "right", fontSize: 11.5, fill: "#5d6576" }} onClick={(entry) => onSelect?.(String((entry as { status?: string }).status ?? (entry as { payload?: { status: string } }).payload?.status))} style={{ cursor: onSelect ? "pointer" : "default" }}>
-          {data.map((row) => (
-            <Cell key={row.status} fill={statusColor(row.status)} fillOpacity={selected.length && !selected.includes(row.status) ? 0.3 : 1} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
   );
 }
 
@@ -137,7 +109,7 @@ export function PartyDonut({
   if (total === 0) return <EmptyState icon={BarChart3} title="Nothing to chart" />;
   return (
     <div>
-      <div className="donut-wrap" style={{ height }}>
+      <div className={height <= 160 ? "donut-wrap short" : "donut-wrap"}>
         <ResponsiveContainer width="100%" height={height}>
           <PieChart>
             <Tooltip content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter" : undefined} format={(v) => `${Number(v).toLocaleString()} (${Math.round((Number(v) / total) * 100)}%)`} />} />
@@ -167,12 +139,20 @@ export function PartyDonut({
       <div className="chart-legend">
         {data.map((row) => (
           <button key={row.party} type="button" className={selected.includes(row.party) ? "on" : ""} onClick={() => onSelect?.(row.party)}>
-            <i style={{ background: PARTY_COLORS[row.party] || "#94a3b8" }} />
+            <i style={{ ["--c" as string]: PARTY_COLORS[row.party] || "#94a3b8" }} />
             {row.party} <b>{row.n.toLocaleString()}</b>
           </button>
         ))}
       </div>
     </div>
+  );
+}
+
+function IssueTick({ x = 0, y = 0, payload }: { x?: string | number; y?: string | number; payload?: { value?: string } }) {
+  return (
+    <text x={x} y={y} dy={4} textAnchor="end" fill="#2a3142" fontSize={11}>
+      {payload?.value}
+    </text>
   );
 }
 
@@ -193,7 +173,7 @@ export function IssueBars({
     <ResponsiveContainer width="100%" height={h}>
       <BarChart data={data} layout="vertical" margin={{ top: 0, right: 34, bottom: 0, left: 0 }} barCategoryGap={5}>
         <XAxis type="number" hide />
-        <YAxis type="category" dataKey="tag" width={138} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#2a3142" }} />
+        <YAxis type="category" dataKey="tag" width={138} tickLine={false} axisLine={false} tick={IssueTick} interval={0} />
         <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
         <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} label={{ position: "right", fontSize: 11.5, fill: "#5d6576" }} onClick={(entry) => onSelect?.(String((entry as { tag?: string }).tag ?? (entry as { payload?: { tag: string } }).payload?.tag))} style={{ cursor: onSelect ? "pointer" : "default" }}>
           {data.map((row) => (
@@ -224,7 +204,7 @@ export function SponsorBarList({
           <span className="b-label">
             <Avatar id={row.id} name={row.name} party={row.party} hasPhoto={row.photo} size="xs" />
             <span className="truncate">{row.name}</span>
-            {row.detail ? <span className="faint" style={{ fontSize: 11.5 }}>{row.detail}</span> : null}
+            {row.detail ? <span className="faint b-detail">{row.detail}</span> : null}
           </span>
           <span className="b-n">{row.n}</span>
         </button>
@@ -276,7 +256,7 @@ export function SentimentDonut({ data, height = 160 }: { data: Array<{ sentiment
   if (total === 0) return <EmptyState icon={MessageCircle} title="No sentiment yet">Sentiment comes with each post from the outside scan.</EmptyState>;
   return (
     <div>
-      <div className="donut-wrap" style={{ height }}>
+      <div className={height <= 160 ? "donut-wrap short" : "donut-wrap"}>
         <ResponsiveContainer width="100%" height={height}>
           <PieChart>
             <Tooltip content={(props) => <GlassTooltip {...(props as object)} />} />
@@ -289,7 +269,7 @@ export function SentimentDonut({ data, height = 160 }: { data: Array<{ sentiment
       </div>
       <div className="chart-legend">
         {data.map((row) => (
-          <button key={row.sentiment} type="button"><i style={{ background: SENTIMENT_COLORS[row.sentiment] || "#94a3b8" }} />{row.sentiment} <b>{row.n}</b></button>
+          <button key={row.sentiment} type="button"><i style={{ ["--c" as string]: SENTIMENT_COLORS[row.sentiment] || "#94a3b8" }} />{row.sentiment} <b>{row.n}</b></button>
         ))}
       </div>
     </div>

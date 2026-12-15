@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { controlsAboveFold, filterBarSlots, FOLD_HEIGHT, phoneBillCard, PHONE_MAX, sessionTrackMode, TAP_MIN } from "@/lib/mobile";
+import { cardPositionLine, controlsAboveFold, filterBarSlots, FOLD_HEIGHT, phoneBillCard, PHONE_MAX, positionLabel, sessionTrackMode, TAP_MIN } from "@/lib/mobile";
 
 describe("phone layout", () => {
   it("keeps the sticky filter bar to search and Filters on a phone", () => {
@@ -22,7 +22,12 @@ describe("phone layout", () => {
       nextHearing: "Feb 2, 2027",
       position: "Support",
     });
-    expect(phoneBillCard({ number: "BDR 52-596", title: "", status: "BDR", nextHearing: "—", position: null }).position).toBe("None");
+    expect(phoneBillCard({ number: "BDR 52-596", title: "", status: "BDR", nextHearing: "—", position: null }).position).toBeNull();
+    expect(cardPositionLine(null)).toBeNull();
+    expect(cardPositionLine("")).toBeNull();
+    expect(cardPositionLine("Support")).toBe("Position: Support");
+    expect(positionLabel(null)).toBe("Position: not set");
+    expect(positionLabel("Oppose")).toBe("Position: Oppose");
   });
 
   it("turns the road to sine die into a vertical list and keeps controls above the fold", () => {

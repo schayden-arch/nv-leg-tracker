@@ -16,7 +16,7 @@ export default async function CommitteesPage() {
             <div className="kicker">{committee.house || "Joint"}</div>
             <h2>{committee.name}</h2>
             {committee.chair_info ? (
-              <span className="row" style={{ gap: 8 }}>
+              <span className="row">
                 <Avatar id={committee.chair_info.id} name={committee.chair_info.name} party={committee.chair_info.party} hasPhoto={committee.chair_info.photo} size="sm" />
                 <span className="main-text"><strong>{committee.chair_info.name}</strong><small>Chair · {committee.members} members · {committee.bills} bills</small></span>
               </span>

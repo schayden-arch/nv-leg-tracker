@@ -166,10 +166,6 @@ export function itemWeight(source: NewsSource, publisher: string | null, config:
   return source.weight;
 }
 
-export function sourceById(id: string, config: SourceConfig = CONFIG): NewsSource | undefined {
-  return config.sources.find((source) => source.id === id);
-}
-
 export function bdrLabel(bdr: string | null | undefined): string | null {
   const match = (bdr || "").trim().match(/^(\d{1,3})[\s-](\d{1,4})$/);
   return match ? `BDR ${match[1]}-${match[2]}` : null;

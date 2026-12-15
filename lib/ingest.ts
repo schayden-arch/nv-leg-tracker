@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
+import { STATUSES as STATUSES_LIST } from "@/lib/constants";
 import { withTx } from "@/lib/db";
 import { humanFieldsIn } from "@/lib/human";
 import { matchLegislator } from "@/lib/names";
@@ -8,11 +9,7 @@ import { billHref } from "@/lib/format";
 import { dedupeKey } from "@/lib/news/dedupe";
 import { isLegislativeCoverage, isNevadaPoliticsFeed } from "@/lib/news/relevance";
 import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
-const STATUSES = new Set([
-  "BDR", "Prefiled", "Introduced", "In Committee", "Passed Committee",
-  "Passed House of Origin", "In Second House", "Passed Both", "Enrolled",
-  "Signed", "Vetoed", "Died", "Withdrawn",
-]);
+const STATUSES = new Set<string>(STATUSES_LIST);
 const HOUSES = new Set(["Assembly", "Senate", "Other"]);
 const REQUESTER_TYPES = new Set(["Legislator", "Committee", "Governor", "Agency", "Local Government", "Other"]);
 const FISCAL = new Set(["Yes", "No", "Unknown"]);

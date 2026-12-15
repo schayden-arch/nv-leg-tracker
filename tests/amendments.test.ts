@@ -1,12 +1,12 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_amend";
+const url = databaseUrl("nvleg_amend");
 const token = "vitest-only-ingest-token";
 
-beforeAll(() => {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_amend", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_amend", { stdio: "pipe" });
+beforeAll(async () => {
+  await recreateDatabase("nvleg_amend");
   process.env.DATABASE_URL = url;
   process.env.INGEST_TOKEN = token;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
@@ -15,7 +15,7 @@ beforeAll(() => {
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_amend", { stdio: "pipe" });
+  await dropDatabase("nvleg_amend");
 });
 
 describe("amendments and versions", () => {

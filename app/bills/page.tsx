@@ -8,11 +8,13 @@ import { listViews } from "@/lib/workspace";
 export default async function BillsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePage();
   const params = await searchParams;
-  const [bills, options, views, events] = await Promise.all([explorerBills(), filterOptions(), listViews("bills"), sessionTimeline()]);
+  const query = parseExplorerView(params);
+  const [bills, options, views] = await Promise.all([explorerBills(), filterOptions(), listViews("bills")]);
+  const events = query.view === "timeline" ? await sessionTimeline() : null;
   return (
     <>
       <PageHead eyebrow="84th Session" title="Bills" sub={`${bills.length.toLocaleString()} requests and bills. Filters stay on this page.`} />
-      <BillsExplorer bills={bills} tags={options.tags} sponsors={options.sponsors} committees={options.committees} watchlists={options.watchlists} views={views} initial={parseFilters(params)} query={parseExplorerView(params)} events={events} />
+      <BillsExplorer bills={bills} tags={options.tags} sponsors={options.sponsors} committees={options.committees} watchlists={options.watchlists} views={views} initial={parseFilters(params)} query={query} events={events} />
     </>
   );
 }

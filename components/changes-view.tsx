@@ -80,10 +80,10 @@ export function ChangesView({
           <span className="sub">Status, hearings, votes, news, and notes. Request dates and the bulk import are left out.</span>
         </div>
         <div className="card-body">
-          <div className="row wrap" style={{ marginBottom: 8 }}>
+          <div className="row wrap mb-2">
             {KINDS.map((item) => (
               <button key={item.key} type="button" className={`chip ${on.includes(item.key) ? "on" : ""}`} onClick={() => toggle(item.key)}>
-                <i style={{ width: 8, height: 8, borderRadius: 3, background: item.color, display: "inline-block" }} /> {item.name}
+                <i className="swatch" style={{ ["--c" as string]: item.color }} /> {item.name}
               </button>
             ))}
           </div>
@@ -111,13 +111,13 @@ export function ChangesView({
                     <span className="pill" style={{ ["--c" as string]: tone?.color }}>{tone?.name}</span>
                     <span>
                       <strong>{row.title}</strong>
-                      {row.detail ? <small style={{ display: "block" }}>{row.detail}</small> : null}
+                      {row.detail ? <small className="detail-line">{row.detail}</small> : null}
                     </span>
                     <small>{formatWhen(row.happenedAt)}</small>
                   </>
                 );
                 return row.href ? (
-                  <li key={row.id}><a href={row.href} style={{ display: "contents", color: "inherit" }}>{body}</a></li>
+                  <li key={row.id}><a href={row.href} className="contents-link">{body}</a></li>
                 ) : (
                   <li key={row.id}>{body}</li>
                 );

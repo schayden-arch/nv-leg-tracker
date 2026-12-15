@@ -1,17 +1,14 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_guard";
+const url = databaseUrl("nvleg_guard");
 const token = "vitest-only-ingest-token";
 
-function recreate() {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_guard", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_guard", { stdio: "pipe" });
-}
 
 beforeAll(async () => {
-  recreate();
-  process.env.DATABASE_URL = url;
+  await recreateDatabase("nvleg_guard");
+    process.env.DATABASE_URL = url;
   process.env.INGEST_TOKEN = token;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 }, 60000);
@@ -21,7 +18,7 @@ afterAll(async () => {
     const { getPool } = await import("@/lib/db");
     await getPool().end();
   }
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_guard", { stdio: "pipe" });
+  await dropDatabase("nvleg_guard");
 });
 
 function call(path: string, body: unknown) {
