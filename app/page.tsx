@@ -7,11 +7,12 @@ import { Hero } from "@/components/hero";
 import { SessionTrack } from "@/components/session-track";
 import { Card, EmptyState, PriorityPill, StatusPill, Stat } from "@/components/ui";
 import { SESSION, STATUS_ORDER, billHref, billLabel, countdownLabel, daysUntil, formatDay, formatWhen } from "@/lib/format";
-import { dashboard, insights } from "@/lib/queries";
+import { dashboard, insights, listTrackedChanges, readLastSeen } from "@/lib/queries";
 
 export default async function HomePage() {
   await requirePage();
-  const [data, more] = await Promise.all([dashboard(), insights()]);
+  const since = await readLastSeen();
+  const [data, more, feed] = await Promise.all([dashboard(), insights(), listTrackedChanges(since, false)]);
   const counts = new Map(data.status.map((row) => [row.status, row.n]));
   const funnel = STATUS_ORDER.map((status) => ({ status, n: counts.get(status) ?? 0 }));
   const toConvene = daysUntil(SESSION.convenes);
@@ -115,15 +116,15 @@ export default async function HomePage() {
 
       <div className="section">
         <Card title="Latest changes" href="/changes" linkLabel="What changed" flush>
-          {more.recent.length === 0 ? (
-            <EmptyState icon={Megaphone} title="Quiet so far">Only the seed import has run. Scan updates and your own edits will show here.</EmptyState>
+          {feed.length === 0 ? (
+            <EmptyState icon={Megaphone} title="Quiet so far">Updates on bills you are watching will show here.</EmptyState>
           ) : (
             <ul className="list">
-              {more.recent.map((row) => (
+              {feed.slice(0, 8).map((row) => (
                 <li key={row.id} className="list-row">
-                  <span className={`source ${row.source}`}>{row.source}</span>
-                  <span className="main-text"><strong className="truncate">{row.entity_label || row.entity_type}</strong><small className="truncate">{row.summary || `${row.action}${row.field ? ` · ${row.field}` : ""}`}</small></span>
-                  <span className="end">{formatWhen(row.happened_at)}</span>
+                  <Link href={row.href}><span className="id">{row.label}</span></Link>
+                  <span className="main-text"><strong className="truncate">{row.sentence}</strong></span>
+                  <span className="end">{formatWhen(row.happenedAt)}</span>
                 </li>
               ))}
             </ul>

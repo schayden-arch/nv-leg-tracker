@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DayBars } from "@/components/charts";
 import { EmptyState } from "@/components/ui";
+import { clampDay } from "@/lib/changes";
 import { formatWhen } from "@/lib/format";
-import type { ActivityDay, ActivityItem } from "@/lib/queries";
+import type { ActivityDay, ActivityItem, ChangeFeedItem } from "@/lib/queries";
 
 const KINDS = [
   { key: "status", name: "Status", color: "#6236ff" },
@@ -17,7 +19,21 @@ const KINDS = [
 
 type Kind = (typeof KINDS)[number]["key"];
 
-export function ChangesView({ days, selected, rows }: { days: ActivityDay[]; selected: string | null; rows: ActivityItem[] }) {
+export function ChangesView({
+  days,
+  selected,
+  rows,
+  feed,
+  all,
+  today,
+}: {
+  days: ActivityDay[];
+  selected: string | null;
+  rows: ActivityItem[];
+  feed: Array<{ billId: string; label: string; title: string | null; href: string; items: ChangeFeedItem[] }>;
+  all: boolean;
+  today: string;
+}) {
   const router = useRouter();
   const [on, setOn] = useState<Kind[]>(KINDS.map((item) => item.key));
   const keys = KINDS.filter((item) => on.includes(item.key));
@@ -35,6 +51,29 @@ export function ChangesView({ days, selected, rows }: { days: ActivityDay[]; sel
   }
   return (
     <div className="stack">
+      <section className="card">
+        <div className="card-head">
+          <h2>{all ? "Everything" : "Since your last visit"}</h2>
+          <Link href={all ? "/changes" : "/changes?all=1"}>{all ? "Since my last visit" : "Show everything"}</Link>
+        </div>
+        <div className="card-body">
+          {feed.length === 0 ? (
+            <EmptyState title="No changes in this window">Bills you are watching will show their updates here.</EmptyState>
+          ) : feed.map((group) => (
+            <div key={group.billId} className="change-group">
+              <Link href={group.href}><strong>{group.label}</strong></Link>
+              <span className="muted"> {group.title}</span>
+              <ul className="list">
+                {group.items.map((item) => (
+                  <li key={item.id} className="list-row">
+                    <span className="main-text"><strong>{item.sentence}</strong><small>{formatWhen(item.happenedAt)}</small></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="card glass">
         <div className="card-head">
           <h2>Activity</h2>
@@ -51,7 +90,7 @@ export function ChangesView({ days, selected, rows }: { days: ActivityDay[]; sel
           {days.length === 0 || keys.length === 0 ? (
             <EmptyState title="No activity in this cut">Status changes, hearings, votes, news, and notes will stack here by day.</EmptyState>
           ) : (
-            <DayBars data={data} keys={keys.map((item) => ({ ...item }))} selected={selected} onSelect={(day) => router.push(`/changes?day=${day}`)} height={240} />
+            <DayBars data={data} keys={keys.map((item) => ({ ...item }))} selected={selected} onSelect={(day) => router.push(`/changes?day=${clampDay(day, today)}${all ? "&all=1" : ""}`)} height={240} />
           )}
         </div>
       </section>

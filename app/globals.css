@@ -591,6 +591,7 @@ button.cal-day { width: 100%; border-top: 0; border-left: 0; background: transpa
 .cal-more { font-size: 11px; color: var(--faint); }
 .cal-block { margin-top: 8px; }
 .day-agenda h2 { margin-bottom: 8px; }
+.change-group { margin-bottom: 12px; }
 .cal-day:nth-child(7n) { border-right: 0; }
 .cal-day .d { font-size: 12px; font-weight: 600; color: var(--muted); width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
 .cal-day.today .d { background: var(--accent); color: #fff; }

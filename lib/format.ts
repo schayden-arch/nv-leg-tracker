@@ -109,6 +109,26 @@ export function committeeSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+const FIELD_SENTENCE: Record<string, string> = {
+  title: "Title updated",
+  plain_english_summary: "Summary updated",
+  text_posted: "Text posted",
+  status: "Status updated",
+  position: "Position updated",
+  priority: "Priority updated",
+};
+
+export function changeSentence(field: string | null | undefined, summary: string | null | undefined): string {
+  const key = (field || "").trim().toLowerCase();
+  if (FIELD_SENTENCE[key]) return FIELD_SENTENCE[key];
+  if (key.includes("fiscal")) return "Fiscal note updated";
+  if (key.includes("committee")) return "Committee referral updated";
+  if (key.includes("sponsor")) return "Sponsor updated";
+  const text = (summary || "").trim();
+  if (!text || /^https?:\/\//i.test(text) || /^[a-z0-9_.]+$/.test(text)) return "Updated";
+  return text;
+}
+
 export function countdownLabel(days: number): string {
   if (days > 1) return `${days} days`;
   if (days === 1) return "Tomorrow";

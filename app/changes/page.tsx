@@ -1,18 +1,26 @@
 import { requirePage } from "@/lib/auth";
 import { ChangesView } from "@/components/changes-view";
 import { PageHead } from "@/components/ui";
-import { changeDays, changesForDay } from "@/lib/queries";
+import { clampDay, groupFeed } from "@/lib/changes";
+import { pacificToday } from "@/lib/format";
+import { changeDays, changesForDay, listTrackedChanges, markLastSeen, readLastSeen } from "@/lib/queries";
 
-export default async function ChangesPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+export default async function ChangesPage({ searchParams }: { searchParams: Promise<{ day?: string; all?: string }> }) {
   await requirePage();
-  const { day } = await searchParams;
-  const days = await changeDays();
-  const selected = day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : days.at(-1)?.day || null;
-  const rows = selected ? await changesForDay(selected) : [];
+  const params = await searchParams;
+  const today = pacificToday();
+  const selected = clampDay(params.day, today);
+  const since = await readLastSeen();
+  const [days, rows, feed] = await Promise.all([
+    changeDays(),
+    changesForDay(selected),
+    listTrackedChanges(since, params.all === "1"),
+  ]);
+  await markLastSeen();
   return (
     <>
-      <PageHead eyebrow="Audit" title="What changed" sub="Movement that matters: status, hearings, floor votes, news, and notes. The one-time import is not on this chart." />
-      <ChangesView days={days} selected={selected} rows={rows} />
+      <PageHead eyebrow="Audit" title="What changed" sub="Since your last visit, for bills you have a position, a priority, or a list. The chart never opens on a future day." />
+      <ChangesView days={days} selected={selected} rows={rows} feed={groupFeed(feed)} all={params.all === "1"} today={today} />
     </>
   );
 }

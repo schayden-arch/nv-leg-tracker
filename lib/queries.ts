@@ -1,6 +1,6 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { billHref, billLabel, committeeSlug } from "@/lib/format";
+import { billHref, billLabel, changeSentence, committeeSlug } from "@/lib/format";
 
 export type BillRow = {
   id: string;
@@ -452,7 +452,7 @@ export async function changesForDay(day: string): Promise<ActivityItem[]> {
       id: `vote-${row.id}`,
       kind: "vote",
       happenedAt: new Date(row.happened_at).toISOString(),
-      title: label ? `${label} · ${row.outcome || "Floor vote"}` : row.title || "Floor vote",
+      title: label ? `${billLabel({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" })} · ${row.outcome || "Floor vote"}` : row.title || "Floor vote",
       detail: row.title,
       href: label ? billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" }) : null,
     });
@@ -480,6 +480,61 @@ export async function changesForDay(day: string): Promise<ActivityItem[]> {
   }
   items.sort((a, b) => b.happenedAt.localeCompare(a.happenedAt));
   return items;
+}
+
+export type ChangeFeedItem = {
+  id: string;
+  billId: string;
+  label: string;
+  title: string | null;
+  href: string;
+  sentence: string;
+  happenedAt: string;
+};
+
+export async function readLastSeen(): Promise<string | null> {
+  await requirePerson();
+  const result = await getPool().query("select value->>'at' as at from app_state where key = 'last_seen_at'");
+  return result.rows[0]?.at || null;
+}
+
+export async function markLastSeen(): Promise<void> {
+  await requirePerson();
+  await getPool().query(
+    `insert into app_state (key, value, updated_at) values ('last_seen_at', jsonb_build_object('at', now()), now())
+     on conflict (key) do update set value = excluded.value, updated_at = now()`,
+  );
+}
+
+export async function listTrackedChanges(since: string | null, all: boolean): Promise<ChangeFeedItem[]> {
+  await requirePerson();
+  const result = await getPool().query(
+    `select c.id::text, c.happened_at, c.field, c.summary, b.id as bill_id, b.bill_number, b.bdr_number, b.title
+     from change_log c
+     join bills b on b.id = c.entity_id
+     left join bill_stances s on s.bill_id = b.id
+     where c.entity_type = 'bill'
+       and c.action <> 'import'
+       and ($1::timestamptz is null or c.happened_at > $1::timestamptz)
+       and (
+         $2::boolean
+         or s.priority is not null
+         or s.position is not null
+         or exists (select 1 from watchlist_bills w where w.bill_id = b.id)
+       )
+     order by c.happened_at desc
+     limit 80`,
+    [since, all],
+  );
+  return result.rows.map((row) => ({
+    id: String(row.id),
+    billId: row.bill_id,
+    label: billLabel(row),
+    title: row.title,
+    href: billHref(row),
+    sentence: changeSentence(row.field, row.summary),
+    happenedAt: new Date(row.happened_at).toISOString(),
+  }));
 }
 
 export async function dashboard() {
