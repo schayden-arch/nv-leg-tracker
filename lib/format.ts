@@ -80,6 +80,22 @@ export function formatWhen(value: string | Date | null | undefined): string {
   }).format(date);
 }
 
+export const TERMINAL_STATUSES = ["Died", "Vetoed", "Withdrawn"] as const;
+
+export function billLabel(bill: { bill_number: string | null; bdr_number: string | null }): string {
+  if (bill.bill_number) return bill.bill_number;
+  if (bill.bdr_number) return `BDR ${bill.bdr_number}`;
+  return "BDR";
+}
+
+export function stepperState(status: string, history: string[]) {
+  const terminal = (TERMINAL_STATUSES as readonly string[]).includes(status) ? status : null;
+  const reached = history.filter((item) => STATUS_ORDER.includes(item as (typeof STATUS_ORDER)[number]) && !(TERMINAL_STATUSES as readonly string[]).includes(item));
+  const current = terminal ? reached.at(-1) : status;
+  const furthest = current ? STATUS_ORDER.indexOf(current as (typeof STATUS_ORDER)[number]) : -1;
+  return { steps: STATUS_ORDER.slice(0, 10), furthest, terminal };
+}
+
 export function billSlug(bill: { bill_number: string | null; bdr_number: string }): string {
   if (bill.bill_number) return bill.bill_number;
   return `bdr-${bill.bdr_number.replace(/ /g, "~")}`;

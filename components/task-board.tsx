@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
 import { EmptyState } from "@/components/ui";
+import { billLabel } from "@/lib/format";
 import { addCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
 import type { TaskRow } from "@/lib/workspace";
 
@@ -109,7 +110,7 @@ function TaskCard({ task, projects }: { task: TaskRow; projects: Array<{ id: str
         </div>
       </form>
       {task.reminderLocal ? <p className="faint">Reminder {task.reminderLocal.replace("T", " ")} Pacific</p> : null}
-      {task.billNumber || task.bdr ? <p className="task-bill">{task.billNumber || task.bdr}</p> : null}
+      {task.billNumber || task.bdr ? <p className="task-bill">{billLabel({ bill_number: task.billNumber, bdr_number: task.bdr })}</p> : null}
       {task.checklist.length > 0 ? (
         <ul className="task-checks">
           {task.checklist.map((check, index) => (

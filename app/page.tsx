@@ -6,7 +6,7 @@ import { DashboardFunnel, DashboardIssues, DashboardParty, DashboardSponsors } f
 import { Hero } from "@/components/hero";
 import { SessionTrack } from "@/components/session-track";
 import { Card, EmptyState, PriorityPill, StatusPill, Stat } from "@/components/ui";
-import { SESSION, STATUS_ORDER, billHref, countdownLabel, daysUntil, formatDay, formatWhen } from "@/lib/format";
+import { SESSION, STATUS_ORDER, billHref, billLabel, countdownLabel, daysUntil, formatDay, formatWhen } from "@/lib/format";
 import { dashboard, insights } from "@/lib/queries";
 
 export default async function HomePage() {
@@ -64,7 +64,7 @@ export default async function HomePage() {
               {data.priority.map((bill) => (
                 <li key={bill.id}>
                   <Link className="list-row" href={billHref(bill)}>
-                    <span className="id">{bill.bill_number || bill.bdr_number}</span>
+                    <span className="id">{billLabel(bill)}</span>
                     <span className="main-text"><strong className="truncate">{bill.title}</strong></span>
                     <span className="end"><PriorityPill value={bill.priority} /></span>
                   </Link>

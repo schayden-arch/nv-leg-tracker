@@ -8,7 +8,7 @@ import { IssueBars, PartyDonut, StatusFunnel } from "@/components/charts";
 import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
 import { applyFilters, countBy, emptyFilters, filtersToQuery, groupBills, NO_SPONSOR, parseFilters, sortBills, UNSET, type BillFilters, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
-import { billHref, formatDay, STATUS_ORDER } from "@/lib/format";
+import { billHref, billLabel, formatDay, STATUS_ORDER } from "@/lib/format";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
@@ -178,7 +178,7 @@ function BillTable({ rows, group, labels, sort, dir, onSort }: { rows: ExplorerB
             group !== "none" ? <tr key={`g-${bucket.key}`}><td colSpan={7} className="group-row">{bucket.label} · {bucket.rows.length}</td></tr> : null,
             ...bucket.rows.map((bill) => (
               <tr key={bill.id} onClick={() => { window.location.href = href(bill); }} style={{ cursor: "pointer" }}>
-                <td className="num">{bill.num || bill.bdr}</td>
+                <td className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</td>
                 <td className="truncate" style={{ maxWidth: 360 }}>{bill.title || "Untitled"}</td>
                 <td><StatusPill status={bill.status} /></td>
                 <td>{bill.sponsor ? <span className="row" style={{ gap: 6 }}><Avatar id={bill.sponsorId} name={bill.sponsor} party={bill.party} hasPhoto={bill.photo} size="sm" /><span className="truncate">{bill.sponsor}</span></span> : <span className="faint">—</span>}</td>
@@ -213,7 +213,7 @@ function BillBoard({ rows, group, onGroup }: { rows: ExplorerBill[]; group: "sta
               <header><StatusDot status={group === "status" ? column : "BDR"} /><strong>{column}</strong><span className="count">{all.length}</span></header>
               {all.slice(0, 30).map((bill) => (
                 <a key={bill.id} href={href(bill)} className="board-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", bill.id)}>
-                  <span className="num">{bill.num || bill.bdr}</span>
+                  <span className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</span>
                   <span className="truncate">{bill.title || "Untitled"}</span>
                 </a>
               ))}
@@ -253,7 +253,7 @@ function BillCalendar({ rows, month, setMonth }: { rows: ExplorerBill[]; month: 
           return (
             <div key={key} className={`cal-day ${day.getMonth() === index ? "" : "muted-day"}`}>
               <span className="cal-num">{day.getDate()}</span>
-              {events.slice(0, 3).map((bill) => <a key={bill.id} className="cal-ev" href={href(bill)} style={{ ["--c" as string]: STATUS_COLORS[bill.status] }}>{bill.num || bill.bdr}</a>)}
+              {events.slice(0, 3).map((bill) => <a key={bill.id} className="cal-ev" href={href(bill)} style={{ ["--c" as string]: STATUS_COLORS[bill.status] }}>{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>)}
               {events.length > 3 ? <span className="faint" style={{ fontSize: 10 }}>+{events.length - 3}</span> : null}
             </div>
           );

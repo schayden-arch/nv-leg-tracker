@@ -1,6 +1,6 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { billHref, committeeSlug } from "@/lib/format";
+import { billHref, billLabel, committeeSlug } from "@/lib/format";
 
 export type BillRow = {
   id: string;
@@ -190,7 +190,7 @@ export async function search(q: string) {
   return {
     bills: bills.rows.map((row) => ({
       href: `/bills/${row.bill_number || `bdr-${String(row.bdr_number).replace(/ /g, "~")}`}`,
-      number: row.bill_number || row.bdr_number,
+      number: billLabel(row),
       title: row.title,
       status: row.status,
     })),
@@ -292,7 +292,7 @@ export async function sessionTimeline(): Promise<TimelineEvent[]> {
       id: `hearing-${row.id}-${row.bill_id || "agenda"}`,
       kind: row.type === "Floor Vote" ? "vote" : "hearing",
       day: row.day,
-      title: numbered ? `${numbered} · ${row.committee}` : row.event || row.committee,
+      title: numbered ? `${billLabel(row)} · ${row.committee}` : row.event || row.committee,
       detail: [row.type, row.title].filter(Boolean).join(" · ") || null,
       href: numbered ? billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" }) : `/committees/${committeeSlug(row.committee)}`,
       billId: row.bill_id,
@@ -303,7 +303,7 @@ export async function sessionTimeline(): Promise<TimelineEvent[]> {
       id: `status-${row.id}`,
       kind: "status",
       day: row.day,
-      title: `${row.bill_number || row.bdr_number} · ${row.status}`,
+      title: `${billLabel(row)} · ${row.status}`,
       detail: row.title,
       href: billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }),
       billId: row.bill_id,
@@ -314,7 +314,7 @@ export async function sessionTimeline(): Promise<TimelineEvent[]> {
       id: `vote-${row.id}`,
       kind: "vote",
       day: row.day,
-      title: `${row.bill_number || row.bdr_number} · ${row.outcome || "Floor vote"}`,
+      title: `${billLabel(row)} · ${row.outcome || "Floor vote"}`,
       detail: row.title,
       href: billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }),
       billId: row.bill_id,
@@ -429,7 +429,7 @@ export async function changesForDay(day: string): Promise<ActivityItem[]> {
       id: `status-${row.id}`,
       kind: "status",
       happenedAt: new Date(row.changed_at).toISOString(),
-      title: `${row.bill_number || row.bdr_number} moved to ${row.status}`,
+      title: `${billLabel(row)} moved to ${row.status}`,
       detail: row.title,
       href: billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }),
     });
@@ -626,7 +626,9 @@ export async function getBill(slug: string) {
      from bills b
      left join bill_stances s on s.bill_id = b.id
      left join fiscal_notes fn on fn.bill_id = b.id and fn.is_current
-     where ${byNumber ? "b.bill_number = $1" : "b.bdr_number = $1"}`,
+     where ${byNumber ? "lower(b.bill_number) = lower($1)" : "lower(b.bdr_number) = lower($1)"}
+     order by case when ${byNumber ? "b.bill_number = $1" : "b.bdr_number = $1"} then 0 else 1 end
+     limit 1`,
     [key],
   );
   const row = bill.rows[0];
@@ -654,7 +656,7 @@ export async function getBill(slug: string) {
       [id],
     ),
     db.query(
-      `select h.id, h.starts_at, h.type, h.outcome, h.vote_count, c.name as committee, a.note
+      `select h.id, h.starts_at, h.type, h.outcome, h.vote_count, c.name as committee, a.note, a.sort_order
        from agenda_items a
        join hearings h on h.id = a.hearing_id
        join committees c on c.id = h.committee_id
