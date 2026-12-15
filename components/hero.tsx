@@ -18,6 +18,7 @@ export function Hero({
   title,
   lead,
   compact,
+  desk,
   children,
   aside,
 }: {
@@ -26,12 +27,13 @@ export function Hero({
   title: string;
   lead?: React.ReactNode;
   compact?: boolean;
+  desk?: boolean;
   children?: React.ReactNode;
   aside?: React.ReactNode;
 }) {
   const meta = IMAGES[image];
   return (
-    <section className={`hero ${compact ? "compact" : ""}`}>
+    <section className={`hero ${desk ? "desk" : ""} ${compact ? "compact" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="hero-img" src={meta.src} srcSet={`${meta.srcSmall} 800w, ${meta.src} 1600w`} sizes="(max-width: 900px) 100vw, 1200px" alt="" fetchPriority="high" />
       <div className="hero-inner">

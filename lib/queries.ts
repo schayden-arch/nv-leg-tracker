@@ -543,6 +543,66 @@ export async function listTrackedChanges(since: string | null, all: boolean): Pr
   }));
 }
 
+const YOURS = `(s.priority is not null or s.position is not null or exists (select 1 from watchlist_bills w where w.bill_id = b.id))`;
+
+export async function todayDesk() {
+  await requirePerson();
+  const db = getPool();
+  const [hearings, tasks, deadlines] = await Promise.all([
+    db.query(
+      `select h.id, h.starts_at,
+              to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              c.name as committee,
+              b.id as bill_id, b.bill_number, b.bdr_number, b.title
+       from hearings h
+       join committees c on c.id = h.committee_id
+       join agenda_items a on a.hearing_id = h.id
+       join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       where to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') in (
+               to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD'),
+               to_char(((now() at time zone 'America/Los_Angeles')::date + 1), 'YYYY-MM-DD')
+             )
+         and ${YOURS}
+       order by h.starts_at, b.bill_number nulls last`,
+    ),
+    db.query(
+      `select id, title, due_date::text as due, status
+       from tasks
+       where due_date is not null
+         and due_date <= (now() at time zone 'America/Los_Angeles')::date
+         and status is distinct from 'Done'
+       order by due_date, title
+       limit 12`,
+    ),
+    db.query(
+      `select name, deadline_date::text as deadline_date, description
+       from deadlines
+       where deadline_date between (now() at time zone 'America/Los_Angeles')::date
+             and (now() at time zone 'America/Los_Angeles')::date + 7
+       order by deadline_date`,
+    ),
+  ]);
+  const grouped = new Map<string, { id: string; startsAt: string; day: string; committee: string; href: string; bills: Array<{ label: string; title: string | null }> }>();
+  for (const row of hearings.rows) {
+    const current = grouped.get(row.id) || {
+      id: row.id as string,
+      startsAt: new Date(row.starts_at).toISOString(),
+      day: String(row.day),
+      committee: row.committee as string,
+      href: `/hearings/${row.id}`,
+      bills: [],
+    };
+    current.bills.push({ label: billLabel(row), title: row.title });
+    grouped.set(row.id, current);
+  }
+  return {
+    hearings: [...grouped.values()],
+    tasks: tasks.rows as Array<{ id: string; title: string; due: string; status: string | null }>,
+    deadlines: deadlines.rows as Array<{ name: string; deadline_date: string; description: string | null }>,
+  };
+}
+
 export async function dashboard() {
   await requirePerson();
   const db = getPool();
