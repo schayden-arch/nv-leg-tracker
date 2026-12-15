@@ -19,10 +19,12 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(data.title || "Bill Desk", {
     body: data.body || "",
     icon: "/icons/icon-192.png",
+    data: { href: data.href || "/inbox" },
   }));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow("/tasks"));
+  const href = event.notification.data && event.notification.data.href ? event.notification.data.href : "/inbox";
+  event.waitUntil(self.clients.openWindow(href));
 });

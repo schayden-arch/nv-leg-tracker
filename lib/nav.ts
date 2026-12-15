@@ -9,6 +9,7 @@ export const NAV: NavGroup[] = [
       { href: "/bills", label: "Bills", icon: "scroll" },
       { href: "/calendar", label: "Calendar", icon: "calendar" },
       { href: "/changes", label: "What changed", icon: "history" },
+      { href: "/inbox", label: "Inbox", icon: "bell" },
     ],
   },
   {
@@ -35,6 +36,7 @@ export function titleFor(pathname: string): { parent?: string; title: string } {
     bills: "Bills",
     calendar: "Calendar",
     changes: "What changed",
+    inbox: "Inbox",
     legislators: "Legislators",
     committees: "Committees",
     tasks: "My tasks",

@@ -5,6 +5,7 @@ import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref } from "@/lib/format";
+import { ALERT_KINDS } from "@/lib/alerts";
 import { testimonyChecklist } from "@/lib/hearing";
 
 const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
@@ -138,6 +139,23 @@ export async function setExpectedVote(hearingId: string, billId: string, legisla
     );
   }
   revalidatePath(`/hearings/${hearingId}`);
+}
+
+export async function markAlertRead(id: string) {
+  await requirePerson();
+  await getPool().query("update alerts set read_at = now() where id = $1 and read_at is null", [id]);
+  revalidatePath("/inbox");
+}
+
+export async function setAlertPref(kind: string, enabled: boolean) {
+  await requirePerson();
+  if (!(ALERT_KINDS as readonly string[]).includes(kind)) return;
+  await getPool().query(
+    `insert into alert_prefs (kind, enabled) values ($1, $2)
+     on conflict (kind) do update set enabled = excluded.enabled`,
+    [kind, enabled],
+  );
+  revalidatePath("/inbox");
 }
 
 export async function saveLegislator(id: string, relationship: string, staffContact: string, notes: string) {

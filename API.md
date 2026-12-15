@@ -205,6 +205,10 @@ Upserts one story into the same ranked feed as the RSS fetch. Keyed by `url`. On
 
 `sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A story that is not Nevada legislative or political coverage is rejected, unless `billNumbers` or `bdrNumbers` ties it to a tracked bill, or the story already on file is already linked or already relevant. A later post may send only `url` and `aiSummary`. Sports, crime, entertainment, and national-only items are not stored. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Two posts with the same `canonicalUrl` become one row. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
 
+## POST /api/jobs/alerts
+
+Sends push for alerts that have not been pushed. The header is `Authorization: Bearer $INGEST_TOKEN`. An alert is written during ingest when a watched bill (priority, position, or a list) gets a hearing, a status change, a vote, an amendment, a new version, or a fiscal-note change. Each type can be turned off in the inbox.
+
 ## POST /api/jobs/reminders
 
 Sends reminders that are due. The header is `Authorization: Bearer $INGEST_TOKEN`. Call it from a scheduler so a reminder still fires when the desk is closed. A reminder time is Pacific local time. Moving `reminder_at` clears the sent flag so the new time can fire.

@@ -27,7 +27,7 @@ async function extraPaths() {
   return paths;
 }
 
-const paths = ["/", "/bills", "/bills/AB104", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", ...(await extraPaths())];
+const paths = ["/", "/bills", "/bills/AB104", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", ...(await extraPaths())];
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
