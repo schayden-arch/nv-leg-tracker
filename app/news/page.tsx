@@ -6,7 +6,7 @@ export default async function NewsPage() {
   const items = await newsFeed({ limit: 80 });
   return (
     <>
-      <PageHead eyebrow="Free sources" title="News" sub="The Nevada Independent is weighted highest. Summaries come from the scan. This app shows the excerpt when there is no summary." />
+      <PageHead eyebrow="Free sources" title="News" sub="Nevada government and the bills on this desk. The Nevada Independent leads. Sports, crime, and national stories stay out. Summaries come from the scan; otherwise you see the excerpt." />
       <section className="card"><NewsFeed initial={items} title="Latest ranked coverage" /></section>
     </>
   );

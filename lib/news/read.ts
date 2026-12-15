@@ -1,5 +1,6 @@
 import { getPool } from "@/lib/db";
 import { importanceScore, rankScore, type MatchKind } from "@/lib/news/rank";
+import { isLegislativeCoverage, isNevadaIndependent } from "@/lib/news/relevance";
 import { CONFIG } from "@/lib/news/sources";
 
 export type FeedCard = {
@@ -25,9 +26,14 @@ function rankOf(row: { publishedAt: string | null; weight: number; match: MatchK
   return rankScore({ publishedAt: row.publishedAt, sourceWeight: row.weight, match: row.match, engagement: row.engagement });
 }
 
+function byRank(a: FeedCard, b: FeedCard): number {
+  return b.rank - a.rank || (b.publishedAt || "").localeCompare(a.publishedAt || "");
+}
+
 export async function newsFeed(options: { billId?: string; limit?: number } = {}): Promise<FeedCard[]> {
   const db = getPool();
   const limit = options.limit ?? 60;
+  const names = (await db.query<{ name: string }>("select name from legislators where name not ilike 'vacant%'")).rows.map((row) => row.name);
   const news = options.billId
     ? await db.query(
         `select n.id, n.url, n.source_name, n.source_domain, n.source_type, n.author, n.published_at, n.title, n.excerpt,
@@ -35,7 +41,7 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
          from news_items n
          join news_item_bills l on l.news_item_id = n.id and l.bill_id = $1
          order by n.published_at desc nulls last
-         limit 200`,
+         limit 400`,
         [options.billId],
       )
     : await db.query(
@@ -43,7 +49,7 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
                 n.ai_summary, n.sentiment, n.source_weight, n.engagement, n.match_kind as match
          from news_items n
          order by n.published_at desc nulls last
-         limit 200`,
+         limit 400`,
       );
   const posts = options.billId
     ? await db.query(
@@ -97,8 +103,17 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
       rank: rankOf({ publishedAt, weight: CONFIG.settings.ingestDefaultWeight, match: options.billId ? "bill_number" : null, engagement }),
     });
   }
-  cards.sort((a, b) => b.rank - a.rank || (b.publishedAt || "").localeCompare(a.publishedAt || ""));
-  return cards.slice(0, limit);
+  const kept = cards.filter((card) => {
+    const linked = card.match === "bill_number" || card.match === "bdr_number";
+    return isLegislativeCoverage(`${card.title || ""} ${card.excerpt || ""} ${card.summary || ""}`, { names, linked });
+  });
+  kept.sort(byRank);
+  if (options.billId) return kept.slice(0, limit);
+  const independent = kept.filter((card) => isNevadaIndependent(card.domain, card.sourceName));
+  const others = kept.filter((card) => !isNevadaIndependent(card.domain, card.sourceName));
+  const lead = independent.slice(0, 12);
+  const rest = [...independent.slice(12), ...others].sort(byRank);
+  return [...lead, ...rest].slice(0, limit);
 }
 
 export function importanceOf(weight: number, match: MatchKind): number {

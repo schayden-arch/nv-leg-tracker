@@ -203,8 +203,8 @@ Upserts one story into the same ranked feed as the RSS fetch. Keyed by `url`. On
 }
 ```
 
-`sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
+`sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A story that is not Nevada legislative or political coverage is rejected, unless `billNumbers` or `bdrNumbers` ties it to a tracked bill. Sports, crime, entertainment, and national-only items are not stored. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
 
 ## POST /api/jobs/fetch-news
 
-Same bearer token. There is no in-app scheduler, so an outside job calls this. `?perBill=0` fetches only the standing feeds. A run stops at its time budget and continues on the next call.
+Same bearer token. There is no in-app scheduler, so an outside job calls this. `?perBill=0` fetches only the standing feeds. A run stops at its time budget and continues on the next call. Items that are not Nevada legislative or political coverage are skipped. The Nevada Independent stays the highest-weighted source.

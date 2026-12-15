@@ -74,12 +74,24 @@ describe("ingest protection", () => {
     const blocked = await news.POST(call("/api/ingest/news", {
       url: "https://www.nevadaappeal.com/news/guard",
       canonicalUrl: "https://www.nevadaappeal.com/news/guard",
-      title: "Appeal headline",
+      title: "Nevada Legislature appeal headline",
       aiSummary: "This must not be stored.",
     }));
     expect(blocked.status).toBe(200);
     const body = await blocked.json();
     expect(body.summaryStored).toBe(false);
+    const sports = await news.POST(call("/api/ingest/news", {
+      url: "https://example.com/knights",
+      title: "Golden Knights forward out indefinitely",
+    }));
+    expect(sports.status).toBe(400);
+    const national = await news.POST(call("/api/ingest/news", {
+      url: "https://example.com/comey",
+      title: "Judge dismisses case against James Comey",
+    }));
+    expect(national.status).toBe(400);
+    const stored = await getPool().query("select count(*)::int as n from news_items where url in ('https://example.com/knights', 'https://example.com/comey')");
+    expect(stored.rows[0].n).toBe(0);
     const human = await news.POST(call("/api/ingest/news", { url: "https://example.com/x", tasks: [{ title: "no" }] }));
     expect(human.status).toBe(400);
   });

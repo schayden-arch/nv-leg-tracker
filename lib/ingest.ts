@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
 import { withTx } from "@/lib/db";
 import { humanFieldsIn } from "@/lib/human";
+import { isLegislativeCoverage } from "@/lib/news/relevance";
 import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
 const STATUSES = new Set([
   "BDR", "Prefiled", "Introduced", "In Committee", "Passed Committee",
@@ -673,6 +674,11 @@ async function ingestOneNews(row: Row) {
     throw new Error("sentiment must be support, oppose, neutral, or mixed");
   }
   const sourceType = has(row, "sourceType") && row.sourceType != null ? oneOf(row, "sourceType", NEWS_TYPES) : "news";
+  const linkedBills = (Array.isArray(row.billNumbers) ? row.billNumbers : []).length + (Array.isArray(row.bdrNumbers) ? row.bdrNumbers : []).length;
+  const haystack = ["title", "excerpt", "aiSummary"].map((key) => (typeof row[key] === "string" ? row[key] : "")).join(" ");
+  if (!isLegislativeCoverage(haystack, { linked: linkedBills > 0 })) {
+    throw new Error("not Nevada legislative or political coverage");
+  }
   const domain = hostOf((has(row, "canonicalUrl") ? text(row, "canonicalUrl") : null) || url);
   const blocked = noAiDomain(domain);
   return withTx(async (client) => {

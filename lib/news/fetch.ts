@@ -1,5 +1,6 @@
 import { getPool } from "@/lib/db";
 import { matchBills, type BillRef } from "@/lib/news/match";
+import { isLegislativeCoverage } from "@/lib/news/relevance";
 import { parseFeed } from "@/lib/news/rss";
 import { CONFIG, enabledSources, expandUrl, hostOf, itemWeight, noAiDomain, queryTerms, type NewsSource } from "@/lib/news/sources";
 
@@ -15,6 +16,11 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function bills(): Promise<BillRef[]> {
   const result = await getPool().query<BillRef>("select id, bill_number, bdr_number, title from bills");
   return result.rows;
+}
+
+async function legislatorNames(): Promise<string[]> {
+  const result = await getPool().query<{ name: string }>("select name from legislators where name not ilike 'vacant%'");
+  return result.rows.map((row) => row.name);
 }
 
 async function cursor(sourceId: string, query: string): Promise<Cursor> {
@@ -109,7 +115,7 @@ export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typ
   const started = Date.now();
   const budget = options.budgetMs ?? CONFIG.settings.timeBudgetSeconds * 1000;
   const fetchImpl = options.fetchImpl ?? fetch;
-  const catalog = await bills();
+  const [catalog, names] = await Promise.all([bills(), legislatorNames()]);
   const jobs: Array<{ source: NewsSource; query: string; url: string; focus: string | null }> = [];
   for (const source of enabledSources("global")) jobs.push({ source, query: "", url: source.url, focus: null });
   if (options.includePerBill !== false) {
@@ -158,6 +164,8 @@ export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typ
         let links = matchBills(haystack, catalog, item.publishedAt, CONFIG.settings.billMatchSince);
         if (job.focus) links = links.filter((link) => link.id === job.focus);
         if (job.source.scope === "per_bill" && links.length === 0) continue;
+        const anchored = links.some((link) => link.match === "bill_number" || link.match === "bdr_number");
+        if (!isLegislativeCoverage(haystack, { names, linked: anchored })) continue;
         entry.linked += await storeItem(job.source, item, links);
       }
       await saveCursor(job.source.id, job.query, {
