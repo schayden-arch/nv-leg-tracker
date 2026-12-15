@@ -2,6 +2,7 @@ import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoteEditor } from "@/components/editor";
+import { PageHeader } from "@/components/project-desk";
 import { RecordCrumb } from "@/components/record-crumb";
 import { getDocument, getPage } from "@/lib/workspace";
 
@@ -17,7 +18,7 @@ export default async function PageView({ params }: { params: Promise<{ id: strin
       <header className="page-head">
         <div>
           <p className="kicker">{page.project_id ? <Link href={`/projects/${page.project_id}`}>{page.project_name}</Link> : "Page"}</p>
-          <h1>{page.title}</h1>
+          <PageHeader id={page.id} title={page.title} projectId={page.project_id} archived={Boolean(page.archived_at)} />
         </div>
       </header>
       <section className="card">

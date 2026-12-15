@@ -285,14 +285,18 @@ export async function saveProject(formData: FormData) {
   return run(async () => {
   await requirePerson();
   const name = text(formData.get("name"));
-  if (!name) return;
+  if (!name) throw new Error("Name the project");
   const summary = text(formData.get("summary"));
   const status = text(formData.get("status")) || "Active";
-  if (!["Active", "Paused", "Done"].includes(status)) return;
+  if (!["Active", "Paused", "Done"].includes(status)) throw new Error("Unknown status");
   const id = text(formData.get("id"));
   const db = getPool();
   if (id) {
-    await db.query("update projects set name=$2, summary=$3, status=$4, updated_at=now() where id=$1", [id, name, summary, status]);
+    const saved = await db.query(
+      "update projects set name=$2, summary=$3, status=$4, updated_at=now() where id=$1 and deleted_at is null returning id",
+      [id, name, summary, status],
+    );
+    if (!saved.rows[0]) throw new Error("That project is not on this desk");
     revalidatePath(`/projects/${id}`);
   } else {
     await db.query("insert into projects (name, summary, status) values ($1,$2,$3)", [name, summary, status]);
@@ -301,14 +305,142 @@ export async function saveProject(formData: FormData) {
   });
 }
 
+export async function setProjectArchived(id: string, archived: boolean) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    "update projects set archived_at = case when $2 then now() else null end, updated_at = now() where id = $1 and deleted_at is null returning id",
+    [id, archived],
+  );
+  if (!saved.rows[0]) throw new Error("That project is not on this desk");
+  revalidatePath(`/projects/${id}`);
+  revalidatePath("/projects");
+  });
+}
+
+export async function deleteProject(id: string) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    "update projects set deleted_at = now(), updated_at = now() where id = $1 and deleted_at is null returning id",
+    [id],
+  );
+  if (!saved.rows[0]) throw new Error("That project is not on this desk");
+  revalidatePath(`/projects/${id}`);
+  revalidatePath("/projects");
+  });
+}
+
+export async function restoreProject(id: string) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    "update projects set deleted_at = null, updated_at = now() where id = $1 returning id",
+    [id],
+  );
+  if (!saved.rows[0]) throw new Error("That project is not on this desk");
+  revalidatePath(`/projects/${id}`);
+  revalidatePath("/projects");
+  });
+}
+
+export async function addProjectBill(projectId: string, billId: string) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    `insert into project_bills (project_id, bill_id)
+     select p.id, b.id from projects p join bills b on b.id = $2
+     where p.id = $1 and p.deleted_at is null
+     on conflict do nothing
+     returning project_id`,
+    [projectId, billId],
+  );
+  if (!saved.rows[0]) {
+    const existing = await getPool().query(
+      `select 1 from project_bills pb
+       join projects p on p.id = pb.project_id
+       where pb.project_id = $1 and pb.bill_id = $2 and p.deleted_at is null`,
+      [projectId, billId],
+    );
+    if (!existing.rows[0]) throw new Error("That bill is not on this desk");
+  }
+  revalidatePath(`/projects/${projectId}`);
+  });
+}
+
+export async function removeProjectBill(projectId: string, billId: string) {
+  return run(async () => {
+  await requirePerson();
+  await getPool().query("delete from project_bills where project_id = $1 and bill_id = $2", [projectId, billId]);
+  revalidatePath(`/projects/${projectId}`);
+  });
+}
+
 export async function savePage(formData: FormData) {
   return run(async () => {
   await requirePerson();
   const title = text(formData.get("title"));
   const projectId = text(formData.get("projectId"));
-  if (!title) return;
+  if (!title) throw new Error("Name the page");
   await getPool().query("insert into pages (project_id, title) values ($1, $2)", [projectId, title]);
   revalidatePath("/projects");
   if (projectId) revalidatePath(`/projects/${projectId}`);
+  });
+}
+
+export async function renamePage(id: string, title: string) {
+  return run(async () => {
+  await requirePerson();
+  const name = title.trim();
+  if (!name) throw new Error("Name the page");
+  const saved = await getPool().query(
+    "update pages set title = $2, updated_at = now() where id = $1 and deleted_at is null returning project_id",
+    [id, name],
+  );
+  if (!saved.rows[0]) throw new Error("That page is not on this desk");
+  revalidatePath(`/pages/${id}`);
+  revalidatePath("/projects");
+  if (saved.rows[0].project_id) revalidatePath(`/projects/${saved.rows[0].project_id}`);
+  });
+}
+
+export async function setPageArchived(id: string, archived: boolean) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    "update pages set archived_at = case when $2 then now() else null end, updated_at = now() where id = $1 and deleted_at is null returning project_id",
+    [id, archived],
+  );
+  if (!saved.rows[0]) throw new Error("That page is not on this desk");
+  revalidatePath(`/pages/${id}`);
+  if (saved.rows[0].project_id) revalidatePath(`/projects/${saved.rows[0].project_id}`);
+  });
+}
+
+export async function deletePage(id: string) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    "update pages set deleted_at = now(), updated_at = now() where id = $1 and deleted_at is null returning project_id",
+    [id],
+  );
+  if (!saved.rows[0]) throw new Error("That page is not on this desk");
+  revalidatePath(`/pages/${id}`);
+  revalidatePath("/projects");
+  if (saved.rows[0].project_id) revalidatePath(`/projects/${saved.rows[0].project_id}`);
+  });
+}
+
+export async function restorePage(id: string) {
+  return run(async () => {
+  await requirePerson();
+  const saved = await getPool().query(
+    "update pages set deleted_at = null, updated_at = now() where id = $1 returning project_id",
+    [id],
+  );
+  if (!saved.rows[0]) throw new Error("That page is not on this desk");
+  revalidatePath(`/pages/${id}`);
+  revalidatePath("/projects");
+  if (saved.rows[0].project_id) revalidatePath(`/projects/${saved.rows[0].project_id}`);
   });
 }

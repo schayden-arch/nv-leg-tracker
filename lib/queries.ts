@@ -200,7 +200,9 @@ export async function search(q: string) {
        left join bills b on b.id = d.bill_id
        left join projects p on p.id = d.project_id
        left join pages pg on pg.id = d.page_id
-       where d.plain_text ilike $1 or d.search_vector @@ plainto_tsquery('english', $2)
+       where (d.plain_text ilike $1 or d.search_vector @@ plainto_tsquery('english', $2))
+         and p.deleted_at is null
+         and pg.deleted_at is null
        limit 5`,
       [like, term],
     ),
@@ -208,8 +210,8 @@ export async function search(q: string) {
       `select id, title from tasks where title ilike $1 or coalesce(notes, '') ilike $1 order by due_date nulls last limit 5`,
       [like],
     ),
-    db.query(`select id, name, summary from projects where name ilike $1 or coalesce(summary, '') ilike $1 order by name limit 5`, [like]),
-    db.query(`select id, title from pages where title ilike $1 order by title limit 5`, [like]),
+    db.query(`select id, name, summary from projects where deleted_at is null and (name ilike $1 or coalesce(summary, '') ilike $1) order by name limit 5`, [like]),
+    db.query(`select id, title from pages where deleted_at is null and title ilike $1 order by title limit 5`, [like]),
     db.query(
       `select title, url, source_name from news_items
        where title ilike $1 or coalesce(excerpt, '') ilike $1
@@ -483,6 +485,7 @@ export async function changesForDay(day: string): Promise<ActivityItem[]> {
        left join bills b on b.id = d.bill_id
        left join projects p on p.id = d.project_id
        where length(btrim(d.plain_text)) > 0
+         and p.deleted_at is null
          and (d.updated_at at time zone 'America/Los_Angeles')::date = $1::date
        order by d.updated_at desc limit 20`,
       [day],

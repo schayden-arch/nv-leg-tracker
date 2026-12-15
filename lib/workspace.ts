@@ -1,6 +1,6 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { billLabel } from "@/lib/format";
+import { billHref, billLabel } from "@/lib/format";
 import { ownerColumn } from "@/lib/owners";
 
 export async function getDocument(ownerType: string, ownerId: string) {
@@ -80,39 +80,58 @@ export async function listTasks(): Promise<TaskRow[]> {
   }));
 }
 
-export async function listBillChoices(): Promise<Array<{ id: string; label: string; title: string | null }>> {
+export async function listBillChoices(): Promise<Array<{ id: string; label: string; title: string | null; href: string }>> {
   await requirePerson();
   const result = await getPool().query(
     "select id, bill_number, bdr_number, title from bills order by bill_number nulls last, bdr_number limit 2000",
   );
-  return result.rows.map((row) => ({ id: row.id as string, label: billLabel(row), title: row.title as string | null }));
+  return result.rows.map((row) => ({ id: row.id as string, label: billLabel(row), title: row.title as string | null, href: billHref(row) }));
 }
 
 export async function listProjects() {
   await requirePerson();
   const result = await getPool().query(
-    `select p.id, p.name, p.summary, p.status, p.updated_at,
+    `select p.id, p.name, p.summary, p.status, p.archived_at, p.updated_at,
             (select count(*)::int from tasks t where t.project_id = p.id and t.status is distinct from 'Done') as open_tasks,
-            (select count(*)::int from pages g where g.project_id = p.id) as pages
-     from projects p order by p.updated_at desc`,
+            (select count(*)::int from pages g where g.project_id = p.id and g.deleted_at is null) as pages,
+            (select count(*)::int from project_bills pb where pb.project_id = p.id) as bills
+     from projects p
+     where p.deleted_at is null
+     order by p.updated_at desc`,
   );
   return result.rows;
 }
 
 export async function getProject(id: string) {
   await requirePerson();
-  const result = await getPool().query("select * from projects where id = $1", [id]);
+  const result = await getPool().query("select * from projects where id = $1 and deleted_at is null", [id]);
   const project = result.rows[0];
   if (!project) return null;
-  const pages = await getPool().query("select id, title, updated_at from pages where project_id = $1 order by title", [id]);
-  return { project, pages: pages.rows };
+  const pages = await getPool().query(
+    "select id, title, updated_at, archived_at from pages where project_id = $1 and deleted_at is null order by title",
+    [id],
+  );
+  const bills = await getPool().query(
+    `select b.id, b.bill_number, b.bdr_number, b.title
+     from project_bills pb
+     join bills b on b.id = pb.bill_id
+     where pb.project_id = $1
+     order by b.bill_number nulls last, b.bdr_number`,
+    [id],
+  );
+  return {
+    project,
+    pages: pages.rows,
+    bills: bills.rows.map((row) => ({ id: row.id as string, label: billLabel(row), title: row.title as string | null, href: billHref(row) })),
+  };
 }
 
 export async function getPage(id: string) {
   await requirePerson();
   const result = await getPool().query(
-    `select g.id, g.title, g.project_id, p.name as project_name
-     from pages g left join projects p on p.id = g.project_id where g.id = $1`,
+    `select g.id, g.title, g.project_id, g.archived_at, p.name as project_name
+     from pages g left join projects p on p.id = g.project_id
+     where g.id = $1 and g.deleted_at is null and p.deleted_at is null`,
     [id],
   );
   return result.rows[0] || null;

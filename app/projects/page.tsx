@@ -10,14 +10,14 @@ export default async function ProjectsPage() {
   const projects = await listProjects();
   return (
     <>
-      <PageHead eyebrow="Workspace" title="Projects" sub="Work that is bigger than one bill. Each project holds a note, pages, and tasks." />
+      <PageHead eyebrow="Workspace" title="Projects" sub="Work that is bigger than one bill. Each project holds bills, a note, pages, and tasks." />
       <div className="project-grid">
         {projects.map((project) => (
           <Link key={project.id} href={`/projects/${project.id}`} className="project-card glass">
-            <span className="pill">{project.status}</span>
+            <span className="row wrap">{project.archived_at ? <span className="pill">Archived</span> : null}<span className="pill">{project.status}</span></span>
             <h2>{project.name}</h2>
             <p>{project.summary || "No summary yet."}</p>
-            <footer><b>{project.open_tasks}</b> open tasks · <b>{project.pages}</b> pages</footer>
+            <footer><b>{project.bills}</b> bills · <b>{project.open_tasks}</b> open tasks · <b>{project.pages}</b> pages</footer>
           </Link>
         ))}
         <NewProject />
