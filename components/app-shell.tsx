@@ -99,6 +99,26 @@ export function AppShell({
   const crumbs = titleFor(pathname);
 
   useEffect(() => {
+    let cancel = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/offline/packet");
+        if (!response.ok || cancel) return;
+        const packet = await response.json();
+        const cache = await caches.open("bill-desk-packet");
+        const origin = location.origin;
+        await cache.put(new Request(`${origin}/api/offline/packet`), new Response(JSON.stringify(packet), { headers: { "content-type": "application/json" } }));
+        for (const page of packet.pages || []) {
+          await cache.put(new Request(`${origin}${page.path}`), new Response(page.html, { headers: { "content-type": "text/html; charset=utf-8" } }));
+        }
+      } catch {
+        // Saving the hearing day is best effort. The desk still works online.
+      }
+    })();
+    return () => { cancel = true; };
+  }, []);
+
+  useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       const typing = target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));

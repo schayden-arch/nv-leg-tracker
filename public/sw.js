@@ -11,7 +11,17 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.mode !== "navigate") return;
-  event.respondWith(fetch(event.request).catch(() => caches.match("/offline.html")));
+  event.respondWith((async () => {
+    try {
+      return await fetch(event.request);
+    } catch (error) {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      const packet = await caches.match("/offline");
+      if (packet) return packet;
+      return caches.match("/offline.html");
+    }
+  })());
 });
 
 self.addEventListener("push", (event) => {

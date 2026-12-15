@@ -24,6 +24,7 @@ const pages = [
   "@/app/tasks/page",
   "@/app/hearings/[id]/page",
   "@/app/inbox/page",
+  "@/app/offline/page",
 ];
 
 const previous = {
@@ -108,6 +109,7 @@ describe("production access", () => {
       async () => (await import("@/app/api/reminders/route")).GET(),
       async () => (await import("@/app/api/search/route")).GET(request),
       async () => (await import("@/app/api/calendar/route")).GET(),
+      async () => (await import("@/app/api/offline/packet/route")).GET(),
       async () => (await import("@/app/api/next-hearing/route")).GET(request),
       async () => (await import("@/app/api/ingest/bills/route")).POST(request),
       async () => (await import("@/app/api/ingest/amendments/route")).POST(request),
