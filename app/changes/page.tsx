@@ -9,8 +9,8 @@ export default async function ChangesPage({ searchParams }: { searchParams: Prom
   const rows = selected ? await changesForDay(selected) : [];
   return (
     <>
-      <PageHead eyebrow="Audit" title="What changed" sub="Every import, scan, and hand edit lands here." />
-      <ChangesView days={days} selected={selected} rows={rows.map((row) => ({ ...row, happened_at: new Date(row.happened_at).toISOString() }))} />
+      <PageHead eyebrow="Audit" title="What changed" sub="Movement that matters: status, hearings, floor votes, news, and notes. The one-time import is not on this chart." />
+      <ChangesView days={days} selected={selected} rows={rows} />
     </>
   );
 }

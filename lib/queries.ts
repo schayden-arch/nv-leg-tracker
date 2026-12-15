@@ -1,5 +1,5 @@
 import { getPool } from "@/lib/db";
-import { committeeSlug } from "@/lib/format";
+import { billHref, committeeSlug } from "@/lib/format";
 
 export type BillRow = {
   id: string;
@@ -225,30 +225,248 @@ export async function calendarAll() {
   };
 }
 
-export async function changeDays() {
-  const result = await getPool().query<{ day: string; human: number; ingest: number; import: number; other: number; total: number }>(
-    `select to_char(happened_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
-            count(*) filter (where source = 'human')::int as human,
-            count(*) filter (where source = 'ingest')::int as ingest,
-            count(*) filter (where source = 'import')::int as import,
-            count(*) filter (where source not in ('human', 'ingest', 'import'))::int as other,
-            count(*)::int as total
-     from change_log
-     group by 1 order by 1 desc limit 30`,
-  );
-  return result.rows.reverse();
+export type TimelineEvent = {
+  id: string;
+  kind: "deadline" | "hearing" | "vote" | "status";
+  day: string;
+  title: string;
+  detail: string | null;
+  href: string | null;
+  billId: string | null;
+};
+
+export async function sessionTimeline(): Promise<TimelineEvent[]> {
+  const db = getPool();
+  const [deadlines, hearings, statuses, votes] = await Promise.all([
+    db.query<{ id: string; day: string; title: string; detail: string | null }>(
+      `select id::text, deadline_date::text as day, name as title, description as detail
+       from deadlines
+       where deadline_date between '2027-02-01' and '2027-05-31'
+       order by deadline_date`,
+    ),
+    db.query<{ id: string; day: string; type: string | null; event: string | null; committee: string; bill_id: string | null; bill_number: string | null; bdr_number: string | null; title: string | null }>(
+      `select h.id::text, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              h.type, h.event, c.name as committee, b.id::text as bill_id, b.bill_number, b.bdr_number, b.title
+       from hearings h
+       join committees c on c.id = h.committee_id
+       left join agenda_items a on a.hearing_id = h.id
+       left join bills b on b.id = a.bill_id
+       where h.starts_at >= '2026-01-01'
+       order by h.starts_at`,
+    ),
+    db.query<{ id: string; day: string; status: string; bill_id: string; bill_number: string | null; bdr_number: string; title: string | null }>(
+      `select sh.id::text, to_char(sh.changed_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              sh.status, b.id::text as bill_id, b.bill_number, b.bdr_number, b.title
+       from status_history sh
+       join bills b on b.id = sh.bill_id
+       where sh.status <> 'BDR' and sh.changed_at >= '2026-01-01'
+       order by sh.changed_at desc`,
+    ),
+    db.query<{ id: string; day: string; outcome: string | null; bill_id: string; bill_number: string | null; bdr_number: string; title: string | null }>(
+      `select v.id::text, to_char(coalesce(v.taken_at, v.created_at) at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              v.outcome, b.id::text as bill_id, b.bill_number, b.bdr_number, b.title
+       from votes v
+       join bills b on b.id = v.bill_id
+       where coalesce(v.taken_at, v.created_at) >= '2026-01-01'`,
+    ),
+  ]);
+  const events: TimelineEvent[] = deadlines.rows.map((row) => ({
+    id: `deadline-${row.id}`,
+    kind: "deadline",
+    day: row.day.slice(0, 10),
+    title: row.title,
+    detail: row.detail,
+    href: "/calendar",
+    billId: null,
+  }));
+  for (const row of hearings.rows) {
+    const numbered = row.bill_number || row.bdr_number;
+    events.push({
+      id: `hearing-${row.id}-${row.bill_id || "agenda"}`,
+      kind: row.type === "Floor Vote" ? "vote" : "hearing",
+      day: row.day,
+      title: numbered ? `${numbered} · ${row.committee}` : row.event || row.committee,
+      detail: [row.type, row.title].filter(Boolean).join(" · ") || null,
+      href: numbered ? billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" }) : `/committees/${committeeSlug(row.committee)}`,
+      billId: row.bill_id,
+    });
+  }
+  for (const row of statuses.rows) {
+    events.push({
+      id: `status-${row.id}`,
+      kind: "status",
+      day: row.day,
+      title: `${row.bill_number || row.bdr_number} · ${row.status}`,
+      detail: row.title,
+      href: billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }),
+      billId: row.bill_id,
+    });
+  }
+  for (const row of votes.rows) {
+    events.push({
+      id: `vote-${row.id}`,
+      kind: "vote",
+      day: row.day,
+      title: `${row.bill_number || row.bdr_number} · ${row.outcome || "Floor vote"}`,
+      detail: row.title,
+      href: billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }),
+      billId: row.bill_id,
+    });
+  }
+  return events;
 }
 
-export async function changesForDay(day: string) {
-  const result = await getPool().query(
-    `select id::text, happened_at, source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary
-     from change_log
-     where (happened_at at time zone 'America/Los_Angeles')::date = $1::date
-     order by case when action = 'import' then 1 else 0 end, happened_at desc
-     limit 400`,
-    [day],
+export type ActivityDay = { day: string; status: number; hearing: number; vote: number; news: number; notes: number };
+
+export async function changeDays(): Promise<ActivityDay[]> {
+  const result = await getPool().query<ActivityDay>(
+    `with ev as (
+       select (changed_at at time zone 'America/Los_Angeles')::date as day, 'status'::text as kind
+       from status_history
+       where status <> 'BDR' and changed_at >= timestamptz '2026-01-01'
+       union all
+       select (starts_at at time zone 'America/Los_Angeles')::date,
+              case when type = 'Floor Vote' then 'vote' else 'hearing' end
+       from hearings
+       where starts_at >= timestamptz '2026-01-01'
+       union all
+       select (coalesce(taken_at, created_at) at time zone 'America/Los_Angeles')::date, 'vote'
+       from votes
+       where coalesce(taken_at, created_at) >= timestamptz '2026-01-01'
+       union all
+       select (published_at at time zone 'America/Los_Angeles')::date, 'news'
+       from news_items
+       where published_at >= timestamptz '2026-01-01'
+       union all
+       select (updated_at at time zone 'America/Los_Angeles')::date, 'notes'
+       from documents
+       where length(btrim(plain_text)) > 0
+     )
+     select to_char(day, 'YYYY-MM-DD') as day,
+            count(*) filter (where kind = 'status')::int as status,
+            count(*) filter (where kind = 'hearing')::int as hearing,
+            count(*) filter (where kind = 'vote')::int as vote,
+            count(*) filter (where kind = 'news')::int as news,
+            count(*) filter (where kind = 'notes')::int as notes
+     from ev
+     group by day
+     order by day`,
   );
-  return result.rows.map((row) => ({ ...row, happened_at: new Date(row.happened_at).toISOString() }));
+  return result.rows;
+}
+
+export type ActivityItem = {
+  id: string;
+  kind: "status" | "hearing" | "vote" | "news" | "notes";
+  happenedAt: string;
+  title: string;
+  detail: string | null;
+  href: string | null;
+};
+
+export async function changesForDay(day: string): Promise<ActivityItem[]> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+  const db = getPool();
+  const [status, hearings, votes, news, notes] = await Promise.all([
+    db.query(
+      `select sh.id::text, sh.changed_at, sh.status, b.bill_number, b.bdr_number, b.title
+       from status_history sh join bills b on b.id = sh.bill_id
+       where sh.status <> 'BDR' and (sh.changed_at at time zone 'America/Los_Angeles')::date = $1::date
+       order by sh.changed_at desc limit 60`,
+      [day],
+    ),
+    db.query(
+      `select h.id::text, h.starts_at, h.type, h.event, c.name as committee
+       from hearings h join committees c on c.id = h.committee_id
+       where h.type is distinct from 'Floor Vote'
+         and (h.starts_at at time zone 'America/Los_Angeles')::date = $1::date
+       order by h.starts_at desc limit 40`,
+      [day],
+    ),
+    db.query(
+      `select v.id::text, coalesce(v.taken_at, v.created_at) as happened_at, v.outcome, b.bill_number, b.bdr_number, b.title
+       from votes v join bills b on b.id = v.bill_id
+       where (coalesce(v.taken_at, v.created_at) at time zone 'America/Los_Angeles')::date = $1::date
+       union all
+       select h.id::text, h.starts_at, h.outcome, null, null, c.name
+       from hearings h join committees c on c.id = h.committee_id
+       where h.type = 'Floor Vote' and (h.starts_at at time zone 'America/Los_Angeles')::date = $1::date
+       order by 2 desc limit 40`,
+      [day],
+    ),
+    db.query(
+      `select id::text, published_at, title, source_name, url
+       from news_items
+       where (published_at at time zone 'America/Los_Angeles')::date = $1::date
+       order by published_at desc nulls last limit 40`,
+      [day],
+    ),
+    db.query(
+      `select d.id::text, d.updated_at, d.owner_type, d.plain_text, b.bill_number, b.bdr_number, p.name as project_name
+       from documents d
+       left join bills b on d.owner_type = 'bill' and b.id = d.owner_id
+       left join projects p on d.owner_type = 'project' and p.id = d.owner_id
+       where length(btrim(d.plain_text)) > 0
+         and (d.updated_at at time zone 'America/Los_Angeles')::date = $1::date
+       order by d.updated_at desc limit 20`,
+      [day],
+    ),
+  ]);
+  const items: ActivityItem[] = [];
+  for (const row of status.rows) {
+    items.push({
+      id: `status-${row.id}`,
+      kind: "status",
+      happenedAt: new Date(row.changed_at).toISOString(),
+      title: `${row.bill_number || row.bdr_number} moved to ${row.status}`,
+      detail: row.title,
+      href: billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }),
+    });
+  }
+  for (const row of hearings.rows) {
+    items.push({
+      id: `hearing-${row.id}`,
+      kind: "hearing",
+      happenedAt: new Date(row.starts_at).toISOString(),
+      title: row.event || row.committee,
+      detail: row.type,
+      href: `/committees/${committeeSlug(row.committee)}`,
+    });
+  }
+  for (const row of votes.rows) {
+    const label = row.bill_number || row.bdr_number;
+    items.push({
+      id: `vote-${row.id}`,
+      kind: "vote",
+      happenedAt: new Date(row.happened_at).toISOString(),
+      title: label ? `${label} · ${row.outcome || "Floor vote"}` : row.title || "Floor vote",
+      detail: row.title,
+      href: label ? billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" }) : null,
+    });
+  }
+  for (const row of news.rows) {
+    items.push({
+      id: `news-${row.id}`,
+      kind: "news",
+      happenedAt: row.published_at ? new Date(row.published_at).toISOString() : `${day}T12:00:00Z`,
+      title: row.title || "Untitled story",
+      detail: row.source_name,
+      href: row.url,
+    });
+  }
+  for (const row of notes.rows) {
+    const label = row.bill_number || row.bdr_number;
+    items.push({
+      id: `note-${row.id}`,
+      kind: "notes",
+      happenedAt: new Date(row.updated_at).toISOString(),
+      title: label ? `Note on ${label}` : row.project_name ? `Note on ${row.project_name}` : "Note",
+      detail: String(row.plain_text || "").slice(0, 160),
+      href: label ? billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number }) : row.owner_type === "project" ? "/projects" : null,
+    });
+  }
+  items.sort((a, b) => b.happenedAt.localeCompare(a.happenedAt));
+  return items;
 }
 
 export async function dashboard() {

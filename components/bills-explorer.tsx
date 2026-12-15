@@ -2,15 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, GanttChart, LayoutGrid, Search, Table2 } from "lucide-react";
+import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { IssueBars, PartyDonut, StatusFunnel } from "@/components/charts";
 import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
 import { applyFilters, countBy, emptyFilters, filtersToQuery, groupBills, NO_SPONSOR, parseFilters, sortBills, UNSET, type BillFilters, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
-import { billHref, formatWhen, STATUS_ORDER } from "@/lib/format";
+import { billHref, formatDay, STATUS_ORDER } from "@/lib/format";
 import { STATUS_COLORS } from "@/lib/palette";
-import type { ExplorerBill } from "@/lib/queries";
+import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
 type ViewName = "table" | "kanban" | "calendar" | "timeline";
@@ -32,6 +32,7 @@ export function BillsExplorer({
   watchlists,
   views,
   initial,
+  events,
 }: {
   bills: ExplorerBill[];
   tags: Array<{ id: number; name: string }>;
@@ -40,6 +41,7 @@ export function BillsExplorer({
   watchlists: Array<{ id: string; name: string; n: number }>;
   views: Array<{ id: string; name: string; viewType: string; config: SavedConfig }>;
   initial: BillFilters;
+  events: TimelineEvent[];
 }) {
   const router = useRouter();
   const [filters, setFilters] = useState<BillFilters>(initial);
@@ -127,7 +129,7 @@ export function BillsExplorer({
       {view === "table" && rows.length > 0 ? <BillTable rows={rows} group={group} labels={labels} sort={sort} dir={dir} onSort={(key) => { setDir(sort === key && dir === "asc" ? "desc" : "asc"); setSort(key); }} /> : null}
       {view === "kanban" ? <BillBoard rows={rows} group={group === "position" ? "position" : "status"} onGroup={(next) => setGroup(next)} /> : null}
       {view === "calendar" ? <BillCalendar rows={rows} month={month} setMonth={setMonth} /> : null}
-      {view === "timeline" ? <BillTimeline rows={rows} /> : null}
+      {view === "timeline" ? <BillTimeline rows={rows} events={events} /> : null}
       <details style={{ marginTop: 16 }}>
         <summary className="faint" style={{ cursor: "pointer" }}>More filters</summary>
         <div className="row wrap" style={{ marginTop: 10 }}>
@@ -261,26 +263,70 @@ function BillCalendar({ rows, month, setMonth }: { rows: ExplorerBill[]; month: 
   );
 }
 
-function BillTimeline({ rows }: { rows: ExplorerBill[] }) {
-  const buckets = new Map<string, ExplorerBill[]>();
-  for (const bill of rows) {
-    const key = (bill.changed || bill.requested || "").slice(0, 7) || "Undated";
-    buckets.set(key, [...(buckets.get(key) || []), bill]);
-  }
+function BillTimeline({ rows, events }: { rows: ExplorerBill[]; events: TimelineEvent[] }) {
+  const visible = new Set(rows.map((bill) => bill.id));
+  const shown = events.filter((event) => event.kind === "deadline" || !event.billId || visible.has(event.billId));
+  const deadlines = shown.filter((event) => event.kind === "deadline").sort((a, b) => a.day.localeCompare(b.day));
+  const lanes: Array<{ kind: TimelineEvent["kind"]; title: string; hint: string; icon: typeof Scale }> = [
+    { kind: "hearing", title: "Hearings", hint: "Committee hearings and work sessions", icon: CalendarDays },
+    { kind: "vote", title: "Floor votes", hint: "Recorded votes on the floor", icon: Scale },
+    { kind: "status", title: "Status changes", hint: "Prefiles and later movement. 2025 request dates are not plotted.", icon: GanttChart },
+  ];
   return (
-    <div className="board">
-      {[...buckets.keys()].sort().map((key) => (
-        <section key={key} className="board-col">
-          <header><strong>{key}</strong><span className="count">{buckets.get(key)?.length}</span></header>
-          {(buckets.get(key) || []).slice(0, 24).map((bill) => (
-            <a key={bill.id} className="board-card" href={href(bill)}>
-              <span className="num">{bill.num || bill.bdr}</span>
-              <span className="truncate">{bill.title || "Untitled"}</span>
-              <span className="faint" style={{ fontSize: 11 }}>{formatWhen(bill.changed || bill.requested)}</span>
-            </a>
-          ))}
-        </section>
-      ))}
+    <div className="timeline">
+      <section className="card glass">
+        <div className="card-head">
+          <h2>84th Session deadlines</h2>
+          <span className="sub">February 1 through May 31, 2027</span>
+        </div>
+        <div className="card-body">
+          {deadlines.length === 0 ? <EmptyState title="No session deadlines in this window" /> : (
+            <div className="tl-track">
+              {deadlines.map((event) => (
+                <a key={event.id} href={event.href || "/calendar"} className="milestone">
+                  <span>{formatDay(event.day)}</span>
+                  <strong>{event.title}</strong>
+                  <em>{event.detail}</em>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+      <div className="tl-lanes">
+        {lanes.map((lane) => {
+          const items = shown.filter((event) => event.kind === lane.kind);
+          const months = [...new Set(items.map((event) => event.day.slice(0, 7)))].sort().reverse();
+          return (
+            <section key={lane.kind} className="card glass tl-lane">
+              <div className="card-head">
+                <h2>{lane.title}</h2>
+                <span className="sub">{items.length.toLocaleString()}</span>
+              </div>
+              <div className="card-body">
+                <p className="faint" style={{ fontSize: 12 }}>{lane.hint}</p>
+                {items.length === 0 ? (
+                  <EmptyState icon={lane.icon} title={`No ${lane.title.toLowerCase()} yet`}>{lane.kind === "status" ? "Prefiles and floor movement show up here." : "These appear when the scan posts them."}</EmptyState>
+                ) : months.map((month) => {
+                  const group = items.filter((event) => event.day.startsWith(month));
+                  return (
+                    <div key={month} className="tl-month">
+                      <header><strong>{formatDay(`${month}-01`).replace(/ \d+,/, "")}</strong><span>{group.length}</span></header>
+                      {group.slice(0, 6).map((event) => (
+                        <a key={event.id} href={event.href || "/bills"} className="tl-event">
+                          <b>{event.title}</b>
+                          <small>{formatDay(event.day)}{event.detail ? ` · ${event.detail}` : ""}</small>
+                        </a>
+                      ))}
+                      {group.length > 6 ? <p className="faint" style={{ fontSize: 11.5 }}>{group.length - 6} more in {formatDay(`${month}-01`).replace(/ \d+,/, "")}</p> : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -39,13 +39,15 @@ export function PeopleGrid({ people }: { people: PersonCard[] }) {
       </div>
       <div className="people-grid">
         {shown.map((person) => (
-          <Link key={person.id} href={`/legislators/${person.id}`} className="person-card card">
-            <div className="person-photo"><PersonPhoto id={person.id} name={person.name} hasPhoto={person.photo} /></div>
-            <div>
-              <PartyBadge party={person.party} />
-              <strong>{person.name}</strong>
-              <em>{person.house} · District {person.district ?? "—"}</em>
-              <small>{person.leadership_role || person.chairs || `${person.sponsored} requests`}</small>
+          <Link key={person.id} href={`/legislators/${person.id}`} className={`person-card card${person.party ? ` party-${person.party}` : ""}`}>
+            <div className="person-photo"><PersonPhoto id={person.id} name={person.name} hasPhoto={person.photo} priority={person.district != null && person.district <= 8} /></div>
+            <div className="person-body">
+              <div className="person-name">
+                <PartyBadge party={person.party} />
+                <strong title={person.name}>{person.name}</strong>
+              </div>
+              <span className="meta" title={`${person.house || "Member"} · District ${person.district ?? "—"}`}>{person.house || "Member"} · District {person.district ?? "—"}</span>
+              <span className="role" title={person.leadership_role || person.chairs || `${person.sponsored} requests`}>{person.leadership_role || person.chairs || `${person.sponsored} requests`}</span>
             </div>
           </Link>
         ))}

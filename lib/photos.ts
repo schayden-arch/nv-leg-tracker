@@ -1,7 +1,7 @@
 import { getPool } from "@/lib/db";
 
 const ALLOWED_HOSTS = new Set(["www.leg.state.nv.us", "leg.state.nv.us", "archive.leg.state.nv.us"]);
-const MAX_SOURCE_BYTES = 6 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
 const DISCOVER_MS = 24 * 60 * 60 * 1000;
 
