@@ -411,10 +411,12 @@ export async function changesForDay(day: string): Promise<ActivityItem[]> {
       [day],
     ),
     db.query(
-      `select d.id::text, d.updated_at, d.owner_type, d.plain_text, b.bill_number, b.bdr_number, p.name as project_name
+      `select d.id::text, d.updated_at,
+              case when d.bill_id is not null then 'bill' when d.project_id is not null then 'project' else 'page' end as owner_type,
+              d.plain_text, b.bill_number, b.bdr_number, p.name as project_name
        from documents d
-       left join bills b on d.owner_type = 'bill' and b.id = d.owner_id
-       left join projects p on d.owner_type = 'project' and p.id = d.owner_id
+       left join bills b on b.id = d.bill_id
+       left join projects p on p.id = d.project_id
        where length(btrim(d.plain_text)) > 0
          and (d.updated_at at time zone 'America/Los_Angeles')::date = $1::date
        order by d.updated_at desc limit 20`,

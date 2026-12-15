@@ -28,7 +28,10 @@ describe("document versions", () => {
   it("keeps the latest note, snapshots at most every ten minutes, and restore writes a new version", async () => {
     const { saveDocument, restoreDocument } = await import("@/lib/workspace-actions");
     const { getPool } = await import("@/lib/db");
-    const ownerId = randomUUID();
+    const ownerId = (await getPool().query(
+      "insert into bills (bdr_number, status) values ($1, 'BDR') returning id",
+      [`note-${randomUUID().slice(0, 8)}`],
+    )).rows[0].id as string;
     const first = [{ type: "paragraph", content: [{ type: "text", text: "Call the sponsor" }] }];
     const formatted = [
       {
@@ -44,7 +47,7 @@ describe("document versions", () => {
     expect(toggled.version).toBeNull();
 
     const db = getPool();
-    const stored = await db.query("select blocks, plain_text from documents where owner_id = $1", [ownerId]);
+    const stored = await db.query("select blocks, plain_text from documents where bill_id = $1", [ownerId]);
     expect(stored.rows[0].plain_text).toBe("Call the sponsor");
     expect(JSON.stringify(stored.rows[0].blocks)).toContain('"checked":true');
 
@@ -57,11 +60,11 @@ describe("document versions", () => {
     const versions = await db.query(
       `select count(*)::int as n from document_versions v
        join documents d on d.id = v.document_id
-       where d.owner_id = $1`,
+       where d.bill_id = $1`,
       [ownerId],
     );
     expect(versions.rows[0].n).toBe(3);
-    const current = await db.query("select plain_text from documents where owner_id = $1", [ownerId]);
+    const current = await db.query("select plain_text from documents where bill_id = $1", [ownerId]);
     expect(current.rows[0].plain_text).toBe("Call the sponsor");
   });
 });

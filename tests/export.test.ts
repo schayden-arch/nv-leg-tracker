@@ -32,7 +32,7 @@ describe("desk export", () => {
     const billId = bill.rows[0].id as string;
     await db.query("insert into bill_stances (bill_id, position, priority, notes) values ($1, 'Watch', 'High', 'stance note')", [billId]);
     const doc = await db.query(
-      "insert into documents (owner_type, owner_id, blocks, plain_text) values ('bill', $1, '[]'::jsonb, 'old') returning id",
+      "insert into documents (bill_id, blocks, plain_text) values ($1, '[]'::jsonb, 'old') returning id",
       [billId],
     );
     await db.query("insert into document_versions (document_id, blocks, plain_text, saved_at) values ($1, '[]'::jsonb, 'old note', now() - interval '1 hour')", [doc.rows[0].id]);
@@ -45,7 +45,7 @@ describe("desk export", () => {
     await db.query("insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2)", [list.rows[0].id, billId]);
     await db.query("insert into legislators (name, relationship, staff_contact, notes) values ('Export Member', 'Ally', 'aide@example.test', 'member note')");
     await db.query(
-      "insert into attachments (owner_type, owner_id, filename, content_type, byte_size, bytes) values ('bill', $1, 'memo.txt', 'text/plain', 12, $2)",
+      "insert into attachments (bill_id, filename, content_type, byte_size, bytes) values ($1, 'memo.txt', 'text/plain', 12, $2)",
       [billId, Buffer.from("secret-bytes")],
     );
 

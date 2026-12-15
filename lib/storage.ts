@@ -1,4 +1,5 @@
 import { getPool } from "@/lib/db";
+import { ownerColumn } from "@/lib/owners";
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
@@ -61,11 +62,12 @@ const postgresStore: FileStore = {
     const contentType = sniff(input.bytes, input.contentType);
     if (!ALLOWED.has(contentType)) throw new Error("Upload a PDF, an image, or a text file.");
     const filename = cleanName(input.filename);
+    const column = ownerColumn(input.ownerType);
     const result = await getPool().query(
-      `insert into attachments (owner_type, owner_id, filename, content_type, byte_size, storage, bytes)
-       values ($1, $2, $3, $4, $5, 'postgres', $6)
+      `insert into attachments (${column}, filename, content_type, byte_size, storage, bytes)
+       values ($1, $2, $3, $4, 'postgres', $5)
        returning id, filename, content_type, byte_size, storage, created_at`,
-      [input.ownerType, input.ownerId, filename, contentType, input.bytes.length, input.bytes],
+      [input.ownerId, filename, contentType, input.bytes.length, input.bytes],
     );
     const row = result.rows[0];
     return { id: row.id, filename: row.filename, contentType: row.content_type, byteSize: row.byte_size, storage: "postgres", createdAt: row.created_at };
@@ -82,8 +84,8 @@ const postgresStore: FileStore = {
       storage: "postgres",
       createdAt: row.created_at,
       bytes: row.bytes as Buffer,
-      ownerType: row.owner_type,
-      ownerId: row.owner_id,
+      ownerType: row.bill_id ? "bill" : row.project_id ? "project" : "page",
+      ownerId: row.bill_id || row.project_id || row.page_id,
     };
   },
   async remove(id) {
@@ -91,10 +93,11 @@ const postgresStore: FileStore = {
     return (result.rowCount ?? 0) > 0;
   },
   async list(ownerType, ownerId) {
+    const column = ownerColumn(ownerType);
     const result = await getPool().query(
       `select id, filename, content_type, byte_size, storage, created_at
-       from attachments where owner_type = $1 and owner_id = $2 order by created_at desc`,
-      [ownerType, ownerId],
+       from attachments where ${column} = $1 order by created_at desc`,
+      [ownerId],
     );
     return result.rows.map((row) => ({
       id: row.id,

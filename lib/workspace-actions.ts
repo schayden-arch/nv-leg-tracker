@@ -5,6 +5,7 @@ import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { STATUS_ORDER, billHref, pacificTimestamp } from "@/lib/format";
 import { shouldSnapshot } from "@/lib/note-save";
+import { ownerColumn } from "@/lib/owners";
 import { fileStore } from "@/lib/storage";
 
 const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
@@ -36,19 +37,21 @@ async function writeVersion(documentId: string, json: string, body: string) {
 export async function saveDocument(ownerType: string, ownerId: string, blocks: unknown, plainText: string) {
   await requirePerson();
   if (!OWNERS.has(ownerType)) throw new Error("unknown document");
+  const column = ownerColumn(ownerType);
   const db = getPool();
   const json = JSON.stringify(Array.isArray(blocks) ? blocks : []);
   const body = plainText.slice(0, 20000);
-  const existing = await db.query("select id from documents where owner_type = $1 and owner_id = $2", [ownerType, ownerId]);
+  const existing = await db.query(`select id from documents where ${column} = $1`, [ownerId]);
   const last = existing.rows[0]
     ? await db.query("select saved_at from document_versions where document_id = $1 order by saved_at desc limit 1", [existing.rows[0].id])
     : { rows: [] as Array<{ saved_at: string }> };
   const saved = await db.query(
-    `insert into documents (owner_type, owner_id, blocks, plain_text, updated_at)
-     values ($1, $2, $3::jsonb, $4, now())
-     on conflict (owner_type, owner_id) do update set blocks = excluded.blocks, plain_text = excluded.plain_text, updated_at = now()
+    `insert into documents (${column}, blocks, plain_text, updated_at)
+     values ($1, $2::jsonb, $3, now())
+     on conflict (${column}) where ${column} is not null
+     do update set blocks = excluded.blocks, plain_text = excluded.plain_text, updated_at = now()
      returning id, updated_at`,
-    [ownerType, ownerId, json, body],
+    [ownerId, json, body],
   );
   const id = saved.rows[0].id as string;
   const lastMs = last.rows[0] ? new Date(last.rows[0].saved_at).getTime() : null;
@@ -59,23 +62,24 @@ export async function saveDocument(ownerType: string, ownerId: string, blocks: u
 export async function restoreDocument(ownerType: string, ownerId: string, versionId: string) {
   await requirePerson();
   if (!OWNERS.has(ownerType) || !/^\d+$/.test(versionId)) throw new Error("unknown version");
+  const column = ownerColumn(ownerType);
   const db = getPool();
   const version = await db.query(
     `select v.blocks, v.plain_text
      from document_versions v
      join documents d on d.id = v.document_id
-     where v.id = $1 and d.owner_type = $2 and d.owner_id = $3`,
-    [versionId, ownerType, ownerId],
+     where v.id = $1 and d.${column} = $2`,
+    [versionId, ownerId],
   );
   const row = version.rows[0];
   if (!row) throw new Error("unknown version");
   const json = JSON.stringify(row.blocks ?? []);
   const body = String(row.plain_text ?? "").slice(0, 20000);
   const saved = await db.query(
-    `update documents set blocks = $3::jsonb, plain_text = $4, updated_at = now()
-     where owner_type = $1 and owner_id = $2
+    `update documents set blocks = $2::jsonb, plain_text = $3, updated_at = now()
+     where ${column} = $1
      returning id, updated_at`,
-    [ownerType, ownerId, json, body],
+    [ownerId, json, body],
   );
   const created = await writeVersion(saved.rows[0].id as string, json, body);
   return {

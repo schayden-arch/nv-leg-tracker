@@ -1,14 +1,16 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { ownerColumn } from "@/lib/owners";
 
 export async function getDocument(ownerType: string, ownerId: string) {
   await requirePerson();
+  const column = ownerColumn(ownerType);
   const result = await getPool().query(
     `select d.id, d.blocks, d.plain_text, d.updated_at,
             (select json_agg(json_build_object('id', v.id::text, 'savedAt', v.saved_at) order by v.saved_at desc)
              from (select id, saved_at from document_versions where document_id = d.id order by saved_at desc limit 12) v) as versions
-     from documents d where d.owner_type = $1 and d.owner_id = $2`,
-    [ownerType, ownerId],
+     from documents d where d.${column} = $1`,
+    [ownerId],
   );
   const row = result.rows[0];
   if (!row) return { blocks: [], plainText: "", updatedAt: null as string | null, versions: [] as Array<{ id: string; savedAt: string }> };
