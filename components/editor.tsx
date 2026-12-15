@@ -14,6 +14,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { CheckSquare, Heading2, List, ListOrdered, Minus, Table as TableIcon } from "lucide-react";
 import { draftKey, noteFingerprint, retryDelay, safeMentionHref } from "@/lib/note-save";
+import { useSave } from "@/components/toaster";
 import { restoreDocument, saveDocument } from "@/lib/workspace-actions";
 
 type MentionItem = { id: string; label: string; href: string };
@@ -117,6 +118,7 @@ export function NoteEditor({
   updatedAt: string | null;
   versions: Version[];
 }) {
+  const save = useSave();
   const [state, setState] = useState<"saved" | "saving" | "retrying" | "idle">(updatedAt ? "saved" : "idle");
   const [when, setWhen] = useState(updatedAt);
   const [history, setHistory] = useState(versions);
@@ -145,7 +147,8 @@ export function NoteEditor({
   }
 
   async function persist(payload: { fingerprint: string; blocks: unknown; text: string }) {
-    const result = await saveDocument(ownerType, ownerId, payload.blocks, payload.text);
+    const result = await save("Note", () => saveDocument(ownerType, ownerId, payload.blocks, payload.text));
+    if (!result.ok) throw new Error(result.error);
     saved.current = payload.fingerprint;
     pending.current = pending.current?.fingerprint === payload.fingerprint ? null : pending.current;
     forget();
@@ -272,7 +275,8 @@ export function NoteEditor({
   }, [state, ownerType, ownerId]);
 
   async function restore(id: string) {
-    const result = await restoreDocument(ownerType, ownerId, id);
+    const result = await save("Note", () => restoreDocument(ownerType, ownerId, id));
+    if (!result.ok) return;
     const blocks = Array.isArray(result.blocks) ? result.blocks : [];
     editor?.commands.setContent({ type: "doc", content: blocks });
     saved.current = noteFingerprint(blocks);

@@ -1,8 +1,8 @@
 import { requirePage } from "@/lib/auth";
 import Link from "next/link";
-import { FolderKanban, Plus } from "lucide-react";
+import { FolderKanban } from "lucide-react";
+import { NewProject } from "@/components/new-project";
 import { EmptyState, PageHead } from "@/components/ui";
-import { saveProject } from "@/lib/workspace-actions";
 import { listProjects } from "@/lib/workspace";
 
 export default async function ProjectsPage() {
@@ -20,13 +20,7 @@ export default async function ProjectsPage() {
             <footer><b>{project.open_tasks}</b> open tasks · <b>{project.pages}</b> pages</footer>
           </Link>
         ))}
-        <form action={saveProject} className="project-card project-new glass-strong">
-          <Plus size={16} />
-          <strong>New project</strong>
-          <input name="name" placeholder="Name" required aria-label="Project name" />
-          <input name="summary" placeholder="One line about the work" aria-label="Summary" />
-          <button className="btn btn-primary" type="submit">Create</button>
-        </form>
+        <NewProject />
       </div>
       {projects.length === 0 ? <EmptyState icon={FolderKanban} title="No projects yet">Create one for session week, a committee, or a stack of related bills.</EmptyState> : null}
     </>

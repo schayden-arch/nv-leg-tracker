@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
 import { NoteEditor } from "@/components/editor";
 import { TaskBoard } from "@/components/task-board";
+import { RecordCrumb } from "@/components/record-crumb";
 import { EmptyState } from "@/components/ui";
+import { SaveForm } from "@/components/save-form";
 import { savePage, saveProject } from "@/lib/workspace-actions";
 import { getDocument, getProject, listBillChoices, listProjects, listTasks } from "@/lib/workspace";
 
@@ -18,8 +20,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = found.project;
   return (
     <>
+      <RecordCrumb title={project.name} />
       <p className="kicker" style={{ marginBottom: 8 }}><Link href="/projects">Projects</Link></p>
-      <form action={saveProject} className="project-hero glass-strong">
+      <SaveForm label="Project" action={saveProject} className="project-hero card">
         <input type="hidden" name="id" value={id} />
         <input className="hero-name" name="name" defaultValue={project.name} aria-label="Project name" required />
         <input className="hero-summary" name="summary" defaultValue={project.summary || ""} placeholder="What this project is for" aria-label="Summary" />
@@ -31,7 +34,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </select>
           <button className="btn btn-primary" type="submit">Save</button>
         </div>
-      </form>
+      </SaveForm>
       <div className="grid-2" style={{ marginTop: 16 }}>
         <section className="card glass">
           <div className="card-head"><h2>Project note</h2></div>
@@ -47,11 +50,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 {found.pages.map((page) => <li key={page.id}><Link href={`/pages/${page.id}`}>{page.title}</Link></li>)}
               </ul>
             )}
-            <form action={savePage} className="quick-add" style={{ marginTop: 12 }}>
+            <SaveForm label="Page" action={savePage} className="quick-add">
               <input type="hidden" name="projectId" value={id} />
               <input name="title" placeholder="New page" required aria-label="Page title" />
               <button className="btn" type="submit">Add</button>
-            </form>
+            </SaveForm>
           </div>
         </section>
       </div>

@@ -2,6 +2,7 @@ import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoteEditor } from "@/components/editor";
+import { RecordCrumb } from "@/components/record-crumb";
 import { getDocument, getPage } from "@/lib/workspace";
 
 export default async function PageView({ params }: { params: Promise<{ id: string }> }) {
@@ -12,6 +13,7 @@ export default async function PageView({ params }: { params: Promise<{ id: strin
   const doc = await getDocument("page", id);
   return (
     <>
+      <RecordCrumb title={page.title} parentLabel={page.project_name || undefined} parentHref={page.project_id ? `/projects/${page.project_id}` : undefined} />
       <header className="page-head">
         <div>
           <p className="kicker">{page.project_id ? <Link href={`/projects/${page.project_id}`}>{page.project_name}</Link> : "Page"}</p>

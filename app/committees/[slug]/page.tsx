@@ -2,6 +2,7 @@ import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
+import { RecordCrumb } from "@/components/record-crumb";
 import { StatusPill } from "@/components/ui";
 import { billHref, billLabel, formatWhen } from "@/lib/format";
 import { getCommittee } from "@/lib/queries";
@@ -13,6 +14,7 @@ export default async function CommitteePage({ params }: { params: Promise<{ slug
   if (!data) notFound();
   return (
     <>
+      <RecordCrumb title={data.committee.name} />
       <header className="page-head">
         <div>
           <p className="kicker">{data.committee.house || "Joint"}</p>

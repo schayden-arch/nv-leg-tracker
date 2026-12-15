@@ -6,6 +6,7 @@ import { Command } from "cmdk";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CornerDownLeft, FileText, Landmark, ListPlus, Newspaper, ScrollText, Search, SquareCheck, User } from "lucide-react";
 import type { NavGroup } from "@/lib/nav";
+import { useSave } from "@/components/toaster";
 import { addBillSlugToList } from "@/lib/actions";
 import { currentBillSlug } from "@/lib/shortcuts";
 import { StatusDot } from "@/components/status-dot";
@@ -26,6 +27,7 @@ const EMPTY: Result = { bills: [], legislators: [], committees: [], notes: [], t
 
 export function CommandPalette({ open, onOpenChange, groups, pathname }: { open: boolean; onOpenChange: (open: boolean) => void; groups: NavGroup[]; pathname: string }) {
   const router = useRouter();
+  const save = useSave();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result>(EMPTY);
   const [loading, setLoading] = useState(false);
@@ -107,7 +109,7 @@ function go(href: string) {
     if (!slug) return;
     const name = query.trim();
     if (!name) return;
-    await addBillSlugToList(slug, name);
+    await save("List", () => addBillSlugToList(slug, name));
     onOpenChange(false);
     router.refresh();
   }

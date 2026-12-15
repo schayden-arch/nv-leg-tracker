@@ -1,5 +1,7 @@
 "use server";
 
+import { run } from "@/lib/action-result";
+
 import { revalidatePath } from "next/cache";
 import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
@@ -39,6 +41,7 @@ async function logHuman(
 }
 
 export async function saveStance(formData: FormData) {
+  return run(async () => {
   await requirePerson();
   const billId = String(formData.get("billId") || "");
   const position = blank(formData.get("position"));
@@ -75,9 +78,11 @@ export async function saveStance(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/bills");
   revalidatePath("/changes");
+  });
 }
 
 export async function saveWatchlist(formData: FormData) {
+  return run(async () => {
   await requirePerson();
   const name = blank(formData.get("name"));
   const description = blank(formData.get("description"));
@@ -88,9 +93,11 @@ export async function saveWatchlist(formData: FormData) {
     [name, description],
   );
   revalidatePath("/bills");
+  });
 }
 
 export async function setStanceField(billId: string, field: "position" | "priority", value: string | null) {
+  return run(async () => {
   await requirePerson();
   const next = value && (field === "position" ? POSITIONS : PRIORITIES).has(value) ? value : null;
   if (value && !next) return;
@@ -118,6 +125,7 @@ export async function setStanceField(billId: string, field: "position" | "priori
   await logHuman(billId, row.bill_number || row.bdr_number, field, row[field], next);
   revalidatePath(billHref(row));
   revalidatePath("/bills");
+  });
 }
 
 const EXPECTED = new Set(["yea", "nay", "undecided", ""]);
@@ -125,6 +133,7 @@ const RELATIONSHIPS = new Set(["Ally", "Persuadable", "Opposed", "Unknown", ""])
 const INTERACTION_KINDS = new Set(["Call", "Meeting", "Email", "Note"]);
 
 export async function setExpectedVote(hearingId: string, billId: string, legislatorId: string, value: string) {
+  return run(async () => {
   await requirePerson();
   if (!EXPECTED.has(value)) return;
   const db = getPool();
@@ -139,15 +148,19 @@ export async function setExpectedVote(hearingId: string, billId: string, legisla
     );
   }
   revalidatePath(`/hearings/${hearingId}`);
+  });
 }
 
 export async function markAlertRead(id: string) {
+  return run(async () => {
   await requirePerson();
   await getPool().query("update alerts set read_at = now() where id = $1 and read_at is null", [id]);
   revalidatePath("/inbox");
+  });
 }
 
 export async function setAlertPref(kind: string, enabled: boolean) {
+  return run(async () => {
   await requirePerson();
   if (!(ALERT_KINDS as readonly string[]).includes(kind)) return;
   await getPool().query(
@@ -156,9 +169,11 @@ export async function setAlertPref(kind: string, enabled: boolean) {
     [kind, enabled],
   );
   revalidatePath("/inbox");
+  });
 }
 
 export async function saveLegislator(id: string, relationship: string, staffContact: string, notes: string) {
+  return run(async () => {
   await requirePerson();
   if (!RELATIONSHIPS.has(relationship)) return;
   await getPool().query(
@@ -169,9 +184,11 @@ export async function saveLegislator(id: string, relationship: string, staffCont
   );
   revalidatePath(`/legislators/${id}`);
   revalidatePath("/legislators");
+  });
 }
 
 export async function addInteraction(legislatorId: string, happenedOn: string, kind: string, summary: string, billId: string) {
+  return run(async () => {
   await requirePerson();
   const text = summary.trim();
   if (!text || !INTERACTION_KINDS.has(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(happenedOn)) return;
@@ -181,9 +198,11 @@ export async function addInteraction(legislatorId: string, happenedOn: string, k
     [legislatorId, billId || null, happenedOn, kind, text],
   );
   revalidatePath(`/legislators/${legislatorId}`);
+  });
 }
 
 export async function ensureTestimony(hearingId: string) {
+  return run(async () => {
   await requirePerson();
   const checklist = JSON.stringify(testimonyChecklist());
   await getPool().query(
@@ -197,9 +216,11 @@ export async function ensureTestimony(hearingId: string) {
        )`,
     [hearingId, checklist],
   );
+  });
 }
 
 export async function addBillSlugToList(slug: string, name: string) {
+  return run(async () => {
   await requirePerson();
   const key = slug.startsWith("bdr-") ? slug.slice(4).replace(/~/g, " ") : slug;
   const bill = await getPool().query(
@@ -207,14 +228,18 @@ export async function addBillSlugToList(slug: string, name: string) {
     [key],
   );
   const id = bill.rows[0]?.id as string | undefined;
-  if (!id) return null;
-  return createList(name, id);
+  if (!id) throw new Error("No bill with that number");
+  const created = await createList(name, id);
+  if (!created.ok) throw new Error(created.error);
+  return { id: created.id };
+  });
 }
 
 export async function createList(name: string, billId: string) {
+  return run(async () => {
   await requirePerson();
   const label = name.trim();
-  if (!label || !billId) return null;
+  if (!label || !billId) throw new Error("Name the list");
   const db = getPool();
   const saved = await db.query(
     `insert into watchlists (name) values ($1)
@@ -229,10 +254,12 @@ export async function createList(name: string, billId: string) {
   const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
   if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
   revalidatePath("/bills");
-  return saved.rows[0].id as string;
+  return { id: saved.rows[0].id as string };
+  });
 }
 
 export async function setWatch(billId: string, watchlistId: string, on: boolean) {
+  return run(async () => {
   await requirePerson();
   const db = getPool();
   if (on) {
@@ -246,9 +273,11 @@ export async function setWatch(billId: string, watchlistId: string, on: boolean)
   const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
   if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
   revalidatePath("/bills");
+  });
 }
 
 export async function toggleWatch(formData: FormData) {
+  return run(async () => {
   await requirePerson();
   const billId = String(formData.get("billId") || "");
   const watchlistId = String(formData.get("watchlistId") || "");
@@ -266,4 +295,5 @@ export async function toggleWatch(formData: FormData) {
   const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
   if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
   revalidatePath("/bills");
+  });
 }

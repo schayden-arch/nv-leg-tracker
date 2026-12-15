@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
@@ -10,6 +10,8 @@ import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components
 import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilters, filtersToQuery, groupBills, nextHearing, NO_SPONSOR, sortBills, UNSET, type BillFilters, type BoardGroup, type ExplorerView, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
 import { billHref, billLabel, formatDay, pacificToday, STATUS_ORDER } from "@/lib/format";
 import { filterBarSlots, phoneBillCard, PHONE_MAX, usePhone } from "@/lib/mobile";
+import { Popover } from "@/components/popover";
+import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
@@ -61,6 +63,7 @@ export function BillsExplorer({
   const [activeId, setActiveId] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
   const phone = usePhone();
+  const save = useSave();
   const [charts, setCharts] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [patches, setPatches] = useState<Record<string, Partial<ExplorerBill>>>({});
@@ -128,7 +131,7 @@ export function BillsExplorer({
         return next;
       });
     }
-    await bulkBills(selected, kind, value);
+    await save(kind === "task" ? "Task" : kind === "list" ? "List" : kind === "priority" ? "Priority" : "Position", () => bulkBills(selected, kind, value));
     setSelected([]);
     setTaskTitle("");
     router.refresh();
@@ -211,11 +214,11 @@ export function BillsExplorer({
         ))}
         {active ? (
           <>
-            <button type="button" className="btn btn-sm" onClick={async () => { await saveView("bills", active.name, view, { filters, view, sort, dir, group }); router.refresh(); }}>Update</button>
-            <button type="button" className="btn btn-sm" onClick={async () => { if (!window.confirm(`Delete the saved view ${active.name}?`)) return; await deleteView(active.id, "bills"); setActiveId(""); router.refresh(); }}>Delete</button>
+            <button type="button" className="btn btn-sm" onClick={async () => { await save("View", () => saveView("bills", active.name, view, { filters, view, sort, dir, group })); router.refresh(); }}>Update</button>
+            <button type="button" className="btn btn-sm" onClick={async () => { if (!window.confirm(`Delete the saved view ${active.name}?`)) return; await save("View", () => deleteView(active.id, "bills")); setActiveId(""); router.refresh(); }}>Delete</button>
           </>
         ) : null}
-        <form className="row" action={async (form) => { const value = String(form.get("name") || "").trim(); if (!value) return; await saveView("bills", value, view, { filters, view, sort, dir, group }); setName(""); router.refresh(); }}>
+        <form className="row" action={async (form) => { const value = String(form.get("name") || "").trim(); if (!value) return; await save("View", () => saveView("bills", value, view, { filters, view, sort, dir, group })); setName(""); router.refresh(); }}>
           <input className="input" name="name" placeholder="Save this view" value={name} onChange={(event) => setName(event.target.value)} aria-label="View name" />
           <button className="btn btn-sm" type="submit">Save</button>
         </form>
@@ -270,7 +273,7 @@ export function BillsExplorer({
           onShow={(column) => setOpenCols((current) => ({ ...current, [column]: true }))}
           onMove={async (id, field, value) => {
             setPatches((current) => ({ ...current, [id]: { ...current[id], [field]: value || null } }));
-            await setBillBoard(id, field, value);
+            await save(field === "position" ? "Position" : field === "priority" ? "Priority" : "Stage", () => setBillBoard(id, field, value));
           }}
         />
       ) : null}
@@ -286,10 +289,11 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 
 function FilterMenu({ name, label, count, open, setOpen, end = false, children }: { name: string; label: string; count: number; open: string | null; setOpen: (name: string | null) => void; end?: boolean; children: ReactNode }) {
   const on = open === name;
+  const box = useRef<HTMLDivElement>(null);
   return (
-    <div className={end ? "select-pop menu-end" : "select-pop"}>
+    <div ref={box} className={end ? "select-pop menu-end" : "select-pop"}>
       <button type="button" className="btn btn-sm" aria-expanded={on} onClick={() => setOpen(on ? null : name)}>{label}{count ? ` · ${count}` : ""}</button>
-      {on ? <div className="popover glass-strong">{children}</div> : null}
+      <Popover open={on} onClose={() => setOpen(null)} label={label} boundary={box}>{children}</Popover>
     </div>
   );
 }

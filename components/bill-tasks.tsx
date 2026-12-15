@@ -1,3 +1,4 @@
+import { SaveForm } from "@/components/save-form";
 import { billLabel, formatDay } from "@/lib/format";
 import { saveTask } from "@/lib/workspace-actions";
 import type { TaskRow } from "@/lib/workspace";
@@ -7,13 +8,13 @@ export function BillTasks({ billId, tasks }: { billId: string; tasks: TaskRow[] 
   return (
     <section className="card">
       <h2>Tasks</h2>
-      <form action={saveTask} className="quick-add">
+      <SaveForm label="Task" action={saveTask} className="quick-add">
         <input type="hidden" name="billId" value={billId} />
         <input type="hidden" name="status" value="To Do" />
         <input name="title" placeholder="Add a task for this bill" aria-label="Task" required />
         <input type="date" name="due" aria-label="Due date" />
         <button className="btn btn-primary" type="submit">Add</button>
-      </form>
+      </SaveForm>
       {mine.length === 0 ? <p className="muted">No tasks on this bill yet.</p> : (
         <ul className="list">
           {mine.map((task) => (

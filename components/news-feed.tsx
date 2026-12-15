@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Newspaper, RefreshCw } from "lucide-react";
+import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
 import { attachNewsToBill, dismissNewsLink, pinNewsLink } from "@/lib/news/actions";
 import { formatWhen } from "@/lib/format";
@@ -31,6 +32,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
   const [loading, setLoading] = useState(false);
   const [billNo, setBillNo] = useState<Record<string, string>>({});
   const [note, setNote] = useState<Record<string, string>>({});
+  const save = useSave();
 
   async function reload() {
     setLoading(true);
@@ -141,10 +143,14 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
                 {possible && billId ? (
                   <div className="news-actions">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
-                      void dismissNewsLink(item.recordId, billId).then(() => setItems((current) => current.filter((row) => row.id !== item.id)));
+                      void save("Match", () => dismissNewsLink(item.recordId, billId)).then((result) => {
+                        if (result.ok) setItems((current) => current.filter((row) => row.id !== item.id));
+                      });
                     }}>Not this bill</button>
                     <button type="button" className="btn btn-sm" onClick={() => {
-                      void pinNewsLink(item.recordId, billId).then(() => setItems((current) => current.map((row) => row.id === item.id ? { ...row, match: "pinned" } : row)));
+                      void save("Match", () => pinNewsLink(item.recordId, billId)).then((result) => {
+                        if (result.ok) setItems((current) => current.map((row) => row.id === item.id ? { ...row, match: "pinned" } : row));
+                      });
                     }}>Pin</button>
                   </div>
                 ) : null}
@@ -152,11 +158,13 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
                   <form className="news-actions" onSubmit={(event) => {
                     event.preventDefault();
                     const number = billNo[item.id] || "";
-                    void attachNewsToBill(item.recordId, number).then(() => {
+                    void save("Story", () => attachNewsToBill(item.recordId, number)).then((result) => {
+                      if (!result.ok) {
+                        setNote((current) => ({ ...current, [item.id]: result.error }));
+                        return;
+                      }
                       setNote((current) => ({ ...current, [item.id]: `Attached to ${number.replace(/\s+/g, "").toUpperCase()}` }));
                       setBillNo((current) => ({ ...current, [item.id]: "" }));
-                    }).catch((error: unknown) => {
-                      setNote((current) => ({ ...current, [item.id]: error instanceof Error ? error.message : "Could not attach" }));
                     });
                   }}>
                     <input className="input" value={billNo[item.id] || ""} onChange={(event) => setBillNo((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="AB104" aria-label={`Attach ${item.sourceName} to a bill`} />

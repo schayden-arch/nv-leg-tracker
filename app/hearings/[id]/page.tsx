@@ -2,6 +2,7 @@ import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExpectedVote, PrintButton, TestimonyList } from "@/components/hearing-prep";
+import { RecordCrumb } from "@/components/record-crumb";
 import { NoteEditor } from "@/components/editor";
 import { PositionPill, PriorityPill } from "@/components/ui";
 import { formatWhen } from "@/lib/format";
@@ -20,6 +21,7 @@ export default async function HearingPage({ params }: { params: Promise<{ id: st
   const needed = votesNeeded(data.roster.length);
   return (
     <>
+      <RecordCrumb title={data.hearing.committee} />
       <header className="page-head">
         <div>
           <p className="kicker">{data.hearing.type || "Hearing"}</p>

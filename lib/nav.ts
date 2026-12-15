@@ -29,6 +29,35 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+export type Crumb = { label: string; href?: string };
+
+const SECTIONS: Record<string, { label: string; href: string }> = {
+  bills: { label: "Bills", href: "/bills" },
+  calendar: { label: "Calendar", href: "/calendar" },
+  changes: { label: "What changed", href: "/changes" },
+  inbox: { label: "Inbox", href: "/inbox" },
+  legislators: { label: "Legislators", href: "/legislators" },
+  committees: { label: "Committees", href: "/committees" },
+  tasks: { label: "My tasks", href: "/tasks" },
+  projects: { label: "Projects", href: "/projects" },
+  pages: { label: "Projects", href: "/projects" },
+  news: { label: "News", href: "/news" },
+  hearings: { label: "Calendar", href: "/calendar" },
+  offline: { label: "Hearing day", href: "/offline" },
+};
+
+export function crumbsFor(pathname: string, record?: { title: string; parent?: { label: string; href?: string } }): Crumb[] {
+  if (pathname === "/") return [{ label: "Dashboard" }];
+  const [first, second] = pathname.split("/").filter(Boolean);
+  const section = SECTIONS[first] || { label: first || "Desk", href: `/${first || ""}` };
+  if (!second && !record) return [{ label: section.label }];
+  const fallback = titleFor(pathname).title;
+  const items: Crumb[] = [{ label: section.label, href: section.href }];
+  if (record?.parent?.label) items.push({ label: record.parent.label, href: record.parent.href });
+  items.push({ label: record?.title || fallback });
+  return items;
+}
+
 export function titleFor(pathname: string): { parent?: string; title: string } {
   if (pathname === "/") return { title: "Dashboard" };
   const [first, second] = pathname.split("/").filter(Boolean);

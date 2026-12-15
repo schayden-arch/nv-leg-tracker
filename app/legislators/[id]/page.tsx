@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/avatar";
 import { MemberDesk } from "@/components/member-desk";
+import { RecordCrumb } from "@/components/record-crumb";
 import { PartyBadge } from "@/components/ui";
 import { getLegislator } from "@/lib/queries";
 
@@ -14,6 +15,7 @@ export default async function LegislatorPage({ params }: { params: Promise<{ id:
   const person = data.person;
   return (
     <>
+      <RecordCrumb title={person.name} />
       <header className="card person-hero">
         <div className="person-photo lg"><PersonPhoto id={person.id} name={person.name} hasPhoto={Boolean(person.photo_source_url)} priority /></div>
         <div>
