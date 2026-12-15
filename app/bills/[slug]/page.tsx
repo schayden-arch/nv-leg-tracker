@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Attachments } from "@/components/attachments";
 import { Avatar } from "@/components/avatar";
+import { BillText } from "@/components/bill-text";
 import { BillControls } from "@/components/bill-controls";
 import { BillTasks } from "@/components/bill-tasks";
 import { NoteEditor } from "@/components/editor";
@@ -28,9 +29,10 @@ const SHORT: Record<string, string> = {
   Signed: "Sign",
 };
 
-export default async function BillPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BillPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams?: Promise<{ view?: string; q?: string }> }) {
   await requirePage();
   const { slug } = await params;
+  const query = searchParams ? await searchParams : {};
   const data = await getBill(slug);
   if (!data) notFound();
   const bill = data.bill;
@@ -82,6 +84,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
             <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           </section>
+          <BillText versions={data.texts} textPosted={Boolean(bill.text_posted)} query={query.q || ""} initialView={query.view === "text" ? "text" : "pdf"} />
           <section className="card" id="bill-note" tabIndex={-1}>
             <h2>Notes</h2>
             <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>

@@ -1,0 +1,88 @@
+import type pg from "pg";
+import { recordAlert } from "@/lib/alerts";
+import { withTx } from "@/lib/db";
+import { contentHash } from "@/lib/bill-text/hash";
+import type { BillTextKind } from "@/lib/bill-text/parse";
+import { billHref } from "@/lib/format";
+
+export type BillRow = { id: string; bill_number: string; bdr_number: string };
+
+export type StoreInput = {
+  bill: BillRow;
+  label: string;
+  kind: BillTextKind;
+  versionN: number | null;
+  sourceUrl: string;
+  bytes: Uint8Array;
+  etag: string | null;
+  lastModified: string | null;
+  sourceModified: Date | null;
+  text: string;
+  pageCount: number | null;
+};
+
+export async function storeVersion(input: StoreInput): Promise<"stored" | "unchanged"> {
+  const hash = contentHash(input.bytes);
+  return withTx(async (client) => {
+    const prior = await client.query<{ id: string }>(
+      "select id from bill_texts where bill_id = $1 and content_hash = $2",
+      [input.bill.id, hash],
+    );
+    if (prior.rows[0]) {
+      await client.query(
+        `update bill_texts
+         set etag = coalesce($2, etag),
+             last_modified = coalesce($3, last_modified),
+             source_modified = coalesce($4, source_modified)
+         where id = $1 and source_url = $5`,
+        [prior.rows[0].id, input.etag, input.lastModified, input.sourceModified, input.sourceUrl],
+      );
+      return "unchanged" as const;
+    }
+    await client.query(
+      `insert into bill_texts (
+         bill_id, label, kind, version_n, source_url, content_hash, byte_size, page_count,
+         etag, last_modified, source_modified, pdf, body
+       ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+      [
+        input.bill.id,
+        input.label,
+        input.kind,
+        input.versionN,
+        input.sourceUrl,
+        hash,
+        input.bytes.byteLength,
+        input.pageCount,
+        input.etag,
+        input.lastModified,
+        input.sourceModified,
+        Buffer.from(input.bytes),
+        input.text,
+      ],
+    );
+    await client.query(
+      `insert into change_log (source, entity_type, entity_id, entity_label, action, field, summary)
+       values ('bill-text', 'bill', $1, $2, 'updated', 'bill_text', $3)`,
+      [input.bill.id, input.bill.bill_number, `${input.bill.bill_number}: ${input.label} text posted`],
+    );
+    await recordAlert(client, {
+      kind: "version",
+      billId: input.bill.id,
+      title: `${input.bill.bill_number} text posted`,
+      body: input.label,
+      href: billHref(input.bill),
+    });
+    return "stored" as const;
+  });
+}
+
+export async function knownHashes(client: pg.Pool | pg.PoolClient, billId: string, sourceUrl: string) {
+  const result = await client.query<{ content_hash: string; etag: string | null; last_modified: string | null }>(
+    `select content_hash, etag, last_modified
+     from bill_texts
+     where bill_id = $1 and source_url = $2
+     order by fetched_at desc`,
+    [billId, sourceUrl],
+  );
+  return result.rows;
+}

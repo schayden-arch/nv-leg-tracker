@@ -132,7 +132,7 @@ export async function search(q: string) {
   const term = q.trim();
   const like = `%${term.replace(/[%_]/g, "")}%`;
   const compact = term.replace(/[^a-z0-9]/gi, "").toUpperCase();
-  const [bills, people, committees, notes, tasks, projects, pages, news] = await Promise.all([
+  const [bills, people, committees, notes, tasks, projects, pages, news, texts] = await Promise.all([
     db.query(
       `select b.bill_number, b.bdr_number, b.title, b.status
        from bills b
@@ -176,6 +176,18 @@ export async function search(q: string) {
        order by published_at desc nulls last limit 5`,
       [like],
     ),
+    db.query(
+      `select b.bill_number, b.bdr_number, t.label,
+              ts_headline('english', t.body, plainto_tsquery('english', $1),
+                'StartSel=<<, StopSel=>>, MaxFragments=1, MaxWords=18, MinWords=6') as snippet,
+              ts_rank(t.search_vector, plainto_tsquery('english', $1)) as rank
+       from bill_texts t
+       join bills b on b.id = t.bill_id
+       where t.search_vector @@ plainto_tsquery('english', $1)
+       order by rank desc, t.fetched_at desc
+       limit 5`,
+      [term],
+    ),
   ]);
   return {
     bills: bills.rows.map((row) => ({
@@ -199,6 +211,12 @@ export async function search(q: string) {
     projects: projects.rows.map((row) => ({ href: `/projects/${row.id}`, label: row.name as string, detail: row.summary || "Project" })),
     pages: pages.rows.map((row) => ({ href: `/pages/${row.id}`, label: row.title as string, detail: "Page" })),
     news: news.rows.map((row) => ({ href: row.url as string, label: (row.title as string) || row.url, detail: row.source_name as string })),
+    texts: texts.rows.map((row) => ({
+      href: `${billHref(row)}?view=text&q=${encodeURIComponent(term)}#bill-text`,
+      label: billLabel(row),
+      detail: `${row.label}: ${String(row.snippet || "").replace(/\s+/g, " ").trim()}`,
+      rank: Number(row.rank) || 0,
+    })),
   };
 }
 
@@ -714,7 +732,7 @@ export async function getBill(slug: string) {
   const row = bill.rows[0];
   if (!row) return null;
   const id = row.id as string;
-  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment, amendments, versions] = await Promise.all([
+  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment, amendments, versions, texts] = await Promise.all([
     db.query(
       `select status, changed_at, source from status_history where bill_id = $1 order by changed_at, status`,
       [id],
@@ -802,6 +820,13 @@ export async function getBill(slug: string) {
        order by posted_at desc nulls last, label desc`,
       [id],
     ),
+    db.query(
+      `select id, label, kind, version_n, source_url, fetched_at, source_modified, byte_size, page_count, body
+       from bill_texts
+       where bill_id = $1
+       order by coalesce(source_modified, fetched_at) desc, version_n desc nulls last, label`,
+      [id],
+    ),
   ]);
   return {
     bill: row,
@@ -818,6 +843,18 @@ export async function getBill(slug: string) {
     sentiment: sentiment.rows,
     amendments: amendments.rows,
     versions: versions.rows,
+    texts: texts.rows.map((row) => ({
+      id: row.id as string,
+      label: row.label as string,
+      kind: row.kind as string,
+      versionN: row.version_n == null ? null : Number(row.version_n),
+      sourceUrl: row.source_url as string,
+      fetchedAt: new Date(row.fetched_at as string).toISOString(),
+      sourceModified: row.source_modified ? new Date(row.source_modified as string).toISOString() : null,
+      byteSize: Number(row.byte_size),
+      pageCount: row.page_count == null ? null : Number(row.page_count),
+      body: String(row.body || ""),
+    })),
   };
 }
 

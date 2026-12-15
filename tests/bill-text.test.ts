@@ -1,0 +1,243 @@
+import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { contentHash, sameContent } from "@/lib/bill-text/hash";
+import { NELIS_USER_AGENT, fetchNelisPdf } from "@/lib/bill-text/nelis";
+import { allowedNelisPdf, billPdfUrl, parseVersion, plannedVersions } from "@/lib/bill-text/parse";
+import { itemsToText, stripLineNumbers } from "@/lib/bill-text/text";
+
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+
+const url = databaseUrl("nvleg_billtext");
+const token = "vitest-only-bill-text-token";
+
+beforeAll(async () => {
+  await recreateDatabase("nvleg_billtext");
+  process.env.DATABASE_URL = url;
+  process.env.INGEST_TOKEN = token;
+  execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
+}, 60000);
+
+afterAll(async () => {
+  const { getPool } = await import("@/lib/db");
+  await getPool().end();
+  await dropDatabase("nvleg_billtext");
+});
+
+function pdf(text: string): Buffer {
+  const safe = text.replace(/[()\\]/g, "");
+  const stream = `BT /F1 12 Tf 72 720 Td (${safe}) Tj ET`;
+  const objects = [
+    "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+    "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+    "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
+    `4 0 obj << /Length ${Buffer.byteLength(stream)} >> stream\n${stream}\nendstream\nendobj\n`,
+    "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+  ];
+  let body = "%PDF-1.4\n";
+  const offsets = [0];
+  for (const object of objects) {
+    offsets.push(Buffer.byteLength(body));
+    body += object;
+  }
+  const xref = Buffer.byteLength(body);
+  let out = `${body}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let index = 1; index < offsets.length; index += 1) out += `${String(offsets[index]).padStart(10, "0")} 00000 n \n`;
+  out += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(out);
+}
+
+describe("bill text versions", () => {
+  it("parses NELIS filenames and labels", () => {
+    expect(billPdfUrl("SB 105")).toBe("https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf");
+    expect(parseVersion("https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf")).toEqual({ label: "Introduced", kind: "introduced", versionN: null });
+    expect(parseVersion("SB105_R1.pdf")).toEqual({ label: "Reprint 1", kind: "reprint", versionN: 1 });
+    expect(parseVersion("Reprint 2")).toEqual({ label: "Reprint 2", kind: "reprint", versionN: 2 });
+    expect(parseVersion("Amendment 1")).toEqual({ label: "Amendment 1", kind: "amendment", versionN: 1 });
+    expect(parseVersion("SB105_EN.pdf")).toEqual({ label: "Enrolled", kind: "enrolled", versionN: null });
+    expect(parseVersion("not a version")).toBeNull();
+    const plan = plannedVersions("AB1", 2).map((item) => item.url);
+    expect(plan).toEqual([
+      "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+      "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1_R1.pdf",
+      "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1_R2.pdf",
+      "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1_EN.pdf",
+    ]);
+    expect(allowedNelisPdf("https://archive.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf")).toContain("archive.leg.state.nv.us");
+    expect(allowedNelisPdf("http://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf")).toBeNull();
+    expect(allowedNelisPdf("https://example.com/SB105.pdf")).toBeNull();
+  });
+
+  it("treats an identical sha256 as the same file", () => {
+    const first = pdf("Section 1. Telehealth.");
+    const second = pdf("Section 1. Telehealth.");
+    const third = pdf("Section 2. Something else.");
+    expect(sameContent([contentHash(first)], contentHash(second))).toBe(true);
+    expect(sameContent([contentHash(first)], contentHash(third))).toBe(false);
+  });
+
+  it("keeps line breaks and drops NELIS line numbers", () => {
+    const raw = [
+      "1  Section 1. Chapter 598 of NRS is hereby amended by adding",
+      "2  thereto a new section to read as follows:",
+      "3  1. A person shall not sell a plan.",
+      "",
+      "12",
+    ].join("\n");
+    expect(stripLineNumbers(raw)).toBe([
+      "Section 1. Chapter 598 of NRS is hereby amended by adding",
+      "thereto a new section to read as follows:",
+      "1. A person shall not sell a plan.",
+    ].join("\n"));
+    const margin = [
+      "PREFILED DECEMBER 14, 2026",
+      "Existing law provides for special license plates without1",
+      "distinguishing marks for governmental vehicles, including one2",
+      "vehicle of the Department of Corrections. Section 1 of this bill3",
+      "makes various changes to those plates.4",
+      "THE PEOPLE OF THE STATE OF NEVADA, REPRESENTED IN5",
+      "(BDR 43-156)",
+    ].join("\n");
+    expect(stripLineNumbers(margin)).toBe([
+      "PREFILED DECEMBER 14, 2026",
+      "Existing law provides for special license plates without",
+      "distinguishing marks for governmental vehicles, including one",
+      "vehicle of the Department of Corrections. Section 1 of this bill",
+      "makes various changes to those plates.",
+      "THE PEOPLE OF THE STATE OF NEVADA, REPRESENTED IN",
+      "(BDR 43-156)",
+    ].join("\n"));
+    const joined = itemsToText([
+      { str: "Section", transform: [1, 0, 0, 1, 72, 700], width: 48 },
+      { str: "1.", transform: [1, 0, 0, 1, 130, 700], width: 12 },
+      { str: "A", transform: [1, 0, 0, 1, 132, 680], width: 8 },
+      { str: "SSEMBLY", transform: [1, 0, 0, 1, 140, 680], width: 42 },
+      { str: "Next line", transform: [1, 0, 0, 1, 72, 660], width: 40 },
+    ]);
+    expect(joined).toBe("Section 1.\nASSEMBLY\nNext line");
+  });
+
+  it("extracts text from a PDF", async () => {
+    const { extractPdf } = await import("@/lib/bill-text/extract");
+    const parsed = await extractPdf(pdf("Section 1. Telehealth licensure."));
+    expect(parsed.pageCount).toBe(1);
+    expect(parsed.text).toContain("Telehealth licensure");
+  });
+
+  it("skips a matching etag and refuses a redirect off NELIS", async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push(init?.method || "GET");
+      const headers = new Headers(init?.headers);
+      expect(headers.get("user-agent")).toBe(NELIS_USER_AGENT);
+      if (calls.length === 1) {
+        return new Response(null, { status: 200, headers: { etag: '"same"', "content-type": "application/pdf" } });
+      }
+      return new Response(new Uint8Array(pdf("nope")), { status: 200, headers: { "content-type": "application/pdf" } });
+    });
+    const skipped = await fetchNelisPdf("https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf", {
+      etag: '"same"',
+      fetchImpl: fetchImpl as typeof fetch,
+      sleep: async () => {},
+    });
+    expect(skipped.status).toBe("not-modified");
+    expect(calls).toEqual(["HEAD"]);
+
+    const blocked = await fetchNelisPdf("https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf", {
+      fetchImpl: (async () => new Response(null, { status: 302, headers: { location: "https://example.com/SB105.pdf" } })) as typeof fetch,
+      sleep: async () => {},
+    });
+    expect(blocked.status).toBe("error");
+  });
+
+  it("stores one row per hash, alerts a watched bill, and ranks the text in search", async () => {
+    const { getPool } = await import("@/lib/db");
+    const { storeVersion } = await import("@/lib/bill-text/store");
+    const { search } = await import("@/lib/queries");
+    const db = getPool();
+    const bill = (await db.query(
+      "insert into bills (bdr_number, bill_number, status, title) values ('84-105', 'SB105', 'Prefiled', 'Telehealth') returning id, bill_number, bdr_number",
+    )).rows[0];
+    await db.query("insert into bill_stances (bill_id, position) values ($1, 'Watch')", [bill.id]);
+    const bytes = pdf("This measure revises telehealth licensure for rural clinics across Nevada.");
+    const input = {
+      bill,
+      label: "Introduced",
+      kind: "introduced" as const,
+      versionN: null,
+      sourceUrl: "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf",
+      bytes,
+      etag: '"v1"',
+      lastModified: "Tue, 15 Dec 2026 16:47:14 GMT",
+      sourceModified: new Date("2026-12-15T16:47:14Z"),
+      text: "This measure revises telehealth licensure for rural clinics across Nevada.",
+      pageCount: 1,
+    };
+    expect(await storeVersion(input)).toBe("stored");
+    expect(await storeVersion(input)).toBe("unchanged");
+    const rows = await db.query("select count(*)::int as n from bill_texts where bill_id = $1", [bill.id]);
+    expect(rows.rows[0].n).toBe(1);
+    const alerts = await db.query("select count(*)::int as n from alerts where bill_id = $1 and kind = 'version'", [bill.id]);
+    expect(alerts.rows[0].n).toBe(1);
+    const changes = await db.query("select summary from change_log where entity_id = $1 and field = 'bill_text'", [bill.id]);
+    expect(changes.rows[0].summary).toBe("SB105: Introduced text posted");
+    expect(await storeVersion({ ...input, bytes: pdf("A reprint with different bytes."), text: "A reprint with different bytes.", label: "Reprint 1", kind: "reprint", versionN: 1, etag: '"v2"' })).toBe("stored");
+    expect((await db.query("select count(*)::int as n from bill_texts where bill_id = $1", [bill.id])).rows[0].n).toBe(2);
+
+    const found = await search("telehealth");
+    expect(found.texts[0].label).toBe("SB105");
+    expect(found.texts[0].detail.toLowerCase()).toContain("telehealth");
+    expect(found.texts[0].detail).toContain("<<");
+    expect(found.texts[0].href).toContain("/bills/SB105?view=text");
+    expect(found.texts[0].rank).toBeGreaterThan(0);
+    const quiet = await search("xylophone");
+    expect(quiet.texts).toEqual([]);
+  });
+});
+
+describe("bill text job", () => {
+  it("rejects a missing or empty token and does not echo it", async () => {
+    const { POST } = await import("@/app/api/jobs/bill-text/route");
+    const denied = await POST(new Request("http://localhost/api/jobs/bill-text", { method: "POST", body: "{}" }));
+    expect(denied.status).toBe(401);
+    expect(JSON.stringify(await denied.json())).not.toContain(token);
+    const previous = process.env.INGEST_TOKEN;
+    delete process.env.INGEST_TOKEN;
+    try {
+      const closed = await POST(new Request("http://localhost/api/jobs/bill-text", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: "{}",
+      }));
+      expect(closed.status).toBe(401);
+    } finally {
+      process.env.INGEST_TOKEN = previous;
+    }
+  });
+
+  it("accepts the token, skips the network for an empty push, and rejects a foreign URL", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const { POST } = await import("@/app/api/jobs/bill-text/route");
+    const ok = await POST(new Request("http://localhost/api/jobs/bill-text", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ scan: false, items: [] }),
+    }));
+    expect(ok.status).toBe(200);
+    const payload = await ok.json();
+    expect(payload.ok).toBe(true);
+    expect(payload.fetched).toBe(0);
+    const foreign = await POST(new Request("http://localhost/api/jobs/bill-text", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ scan: false, items: [{ bill: "SB105", version_label: "Introduced", url: "https://example.com/SB105.pdf" }] }),
+    }));
+    expect(foreign.status).toBe(200);
+    const rejected = await foreign.json();
+    expect(rejected.results[0].ok).toBe(false);
+    expect(rejected.results[0].error).toMatch(/leg\.state\.nv\.us/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+});

@@ -999,3 +999,15 @@ table.data tr.v-pad td { padding: 0; border: 0; height: var(--span); }
   .popover button.menu-item, .popover a.menu-item, .menu-item { min-height: 44px; padding: 10px 12px; }
   .topbar { height: auto; min-height: 56px; }
 }
+
+.bill-text-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; max-width: 100%; }
+.bill-version-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+.bill-version-list .btn { width: 100%; justify-content: flex-start; }
+.bill-version-list .btn.on { border-color: var(--accent); background: var(--accent-50); }
+.bill-pdf { width: 100%; min-width: 0; }
+.bill-pdf-page { display: block; width: 100%; max-width: 100%; min-width: 0; height: auto; margin: 0 0 8px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.bill-text-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.bill-text-mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; }
+.cmdk-hit { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.cmdk-hit-label { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk-snippet { color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal; }

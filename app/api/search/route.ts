@@ -13,6 +13,6 @@ export async function GET(request: Request) {
     throw error;
   }
   const q = (new URL(request.url).searchParams.get("q") || "").slice(0, 80);
-  if (!q.trim()) return Response.json({ bills: [], legislators: [], committees: [], notes: [], tasks: [], projects: [], pages: [], news: [] });
+  if (!q.trim()) return Response.json({ bills: [], legislators: [], committees: [], notes: [], tasks: [], projects: [], pages: [], news: [], texts: [] });
   return Response.json(await search(q), { headers: { "cache-control": "private, no-store" } });
 }
