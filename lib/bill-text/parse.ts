@@ -19,19 +19,43 @@ export function parseBillNumber(value: string): { prefix: string; number: string
   return { prefix: match[1], number: match[2], compact: `${match[1]}${match[2]}` };
 }
 
-export function parseVersion(input: string): ParsedVersion | null {
-  const trimmed = input.trim();
-  if (!trimmed) return null;
-  const words = /^(introduced|enrolled)$/i.exec(trimmed) || /^(reprint|amendment)\s+(\d+)$/i.exec(trimmed);
-  if (words) {
-    const kind = words[1].toLowerCase();
-    if (kind === "introduced") return { label: "Introduced", kind: "introduced", versionN: null };
-    if (kind === "enrolled") return { label: "Enrolled", kind: "enrolled", versionN: null };
-    const versionN = Number(words[2]);
-    if (!Number.isInteger(versionN) || versionN < 1 || versionN > 99) return null;
-    if (kind === "reprint") return { label: `Reprint ${versionN}`, kind: "reprint", versionN };
-    return { label: `Amendment ${versionN}`, kind: "amendment", versionN };
+const ORDINALS: Record<string, number> = {
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+};
+
+function versionNumber(text: string): number | null {
+  const digit = /\b(\d{1,2})(?:st|nd|rd|th)?\b/i.exec(text);
+  if (digit) {
+    const value = Number(digit[1]);
+    if (value >= 1 && value <= 99) return value;
   }
+  const word = /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b/i.exec(text);
+  return word ? ORDINALS[word[1].toLowerCase()] : null;
+}
+
+function namedVersion(text: string): ParsedVersion | null {
+  if (/^introduced$/i.test(text)) return { label: "Introduced", kind: "introduced", versionN: 0 };
+  if (/^(as )?introduced$/i.test(text)) return { label: text, kind: "introduced", versionN: 0 };
+  if (/^enrolled$/i.test(text)) return { label: "Enrolled", kind: "enrolled", versionN: 100 };
+  if (/\benrolled\b/i.test(text) && !/\b(reprint|amendment)\b/i.test(text)) return { label: text, kind: "enrolled", versionN: 100 };
+  if (/\bamendment\b/i.test(text)) {
+    const versionN = versionNumber(text);
+    if (!versionN) return null;
+    return { label: new RegExp(`^amendment\\s+${versionN}$`, "i").test(text) ? `Amendment ${versionN}` : text, kind: "amendment", versionN };
+  }
+  if (/\breprint\b/i.test(text)) {
+    const versionN = versionNumber(text);
+    if (!versionN) return null;
+    return { label: new RegExp(`^reprint\\s+${versionN}$`, "i").test(text) ? `Reprint ${versionN}` : text, kind: "reprint", versionN };
+  }
+  return null;
+}
+
+export function parseVersion(input: string): ParsedVersion | null {
+  const trimmed = input.trim().replace(/\s+/g, " ");
+  if (!trimmed) return null;
+  const words = namedVersion(trimmed);
+  if (words) return words;
   let name = trimmed;
   try {
     name = new URL(trimmed).pathname.split("/").pop() || trimmed;

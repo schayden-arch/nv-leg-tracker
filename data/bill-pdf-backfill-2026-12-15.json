@@ -1,0 +1,4924 @@
+[
+ {
+  "bill": "AB 1",
+  "bill_raw": "AB1",
+  "bdr": "43 156",
+  "bill_key": "13014",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13014/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reci37rvhFfdbVWO4",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 2",
+  "bill_raw": "AB2",
+  "bdr": "23 129",
+  "bill_key": "13022",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13022/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB2.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB2.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recPug3mEzSG94GFD",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 3",
+  "bill_raw": "AB3",
+  "bdr": "28 133",
+  "bill_key": "13025",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13025/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB3.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB3.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec1CfYtP8GazxBGj",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 4",
+  "bill_raw": "AB4",
+  "bdr": "40 150",
+  "bill_key": "13028",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13028/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB4.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB4.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recDqXy650cAJaAsN",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 5",
+  "bill_raw": "AB5",
+  "bdr": "46 157",
+  "bill_key": "13029",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13029/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB5.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB5.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec2IYD5Am2HjZnNV",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 6",
+  "bill_raw": "AB6",
+  "bdr": "16 159",
+  "bill_key": "13030",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13030/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB6.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB6.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec03PUsSlaK80alf",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 7",
+  "bill_raw": "AB7",
+  "bdr": "53 170",
+  "bill_key": "13031",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13031/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB7.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB7.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recM4p2pnUS7Fv3og",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 8",
+  "bill_raw": "AB8",
+  "bdr": "23 226",
+  "bill_key": "13032",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13032/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB8.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB8.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reckgx3imR87Du9ow",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 9",
+  "bill_raw": "AB9",
+  "bdr": "23 395",
+  "bill_key": "13033",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13033/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB9.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB9.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recu84VLTJrn8j5XI",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 10",
+  "bill_raw": "AB10",
+  "bdr": "18 558",
+  "bill_key": "13034",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13034/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB10.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB10.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recjpDqfGeCtZHkvj",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 11",
+  "bill_raw": "AB11",
+  "bdr": "1 571",
+  "bill_key": "13035",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13035/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB11.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB11.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recKKUQyYHH8YFyfH",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 12",
+  "bill_raw": "AB12",
+  "bdr": "23 117",
+  "bill_key": "13046",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13046/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB12.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB12.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recBRWHlVhHFYvAvd",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 13",
+  "bill_raw": "AB13",
+  "bdr": "18 139",
+  "bill_key": "13047",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13047/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB13.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB13.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recmzMDzghI6okdj8",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 14",
+  "bill_raw": "AB14",
+  "bdr": "32 140",
+  "bill_key": "13048",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13048/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB14.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB14.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rechyKh2OHaBNqEH8",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 15",
+  "bill_raw": "AB15",
+  "bdr": "1 141",
+  "bill_key": "13049",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13049/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB15.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB15.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recCD6rW8A7pILaKk",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 16",
+  "bill_raw": "AB16",
+  "bdr": "14 160",
+  "bill_key": "13050",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13050/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB16.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB16.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recO3kNxlk8gKopED",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 17",
+  "bill_raw": "AB17",
+  "bdr": "19 292",
+  "bill_key": "13051",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13051/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB17.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB17.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec5UTS6d59qMIsDC",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 18",
+  "bill_raw": "AB18",
+  "bdr": "31 398",
+  "bill_key": "13052",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13052/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB18.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB18.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reclFTJZplEmROvhP",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 19",
+  "bill_raw": "AB19",
+  "bdr": "1 564",
+  "bill_key": "13053",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13053/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB19.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB19.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec80RD9W9hOjjMTu",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 20",
+  "bill_raw": "AB20",
+  "bdr": "5 566",
+  "bill_key": "13054",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13054/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB20.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB20.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reczwLUxHmRx8LkUS",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 21",
+  "bill_raw": "AB21",
+  "bdr": "23 290",
+  "bill_key": "13061",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13061/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB21.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB21.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recfdv9WWS4I1Biqs",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 22",
+  "bill_raw": "AB22",
+  "bdr": "18 394",
+  "bill_key": "13062",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13062/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB22.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB22.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recCu5Fi7QpTtYmZz",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 23",
+  "bill_raw": "AB23",
+  "bdr": "5 408",
+  "bill_key": "13063",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13063/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB23.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB23.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recZMzmVQETL5lfNe",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 24",
+  "bill_raw": "AB24",
+  "bdr": "34 423",
+  "bill_key": "13066",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13066/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB24.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB24.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recR7sL5YitcE0vF9",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 25",
+  "bill_raw": "AB25",
+  "bdr": "S 421",
+  "bill_key": "13067",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13067/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB25.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB25.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recW1dQhNLsFn64cQ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 26",
+  "bill_raw": "AB26",
+  "bdr": "48 478",
+  "bill_key": "13069",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13069/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB26.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB26.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recnR77wMYgGEbADj",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 27",
+  "bill_raw": "AB27",
+  "bdr": "57 521",
+  "bill_key": "13070",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13070/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB27.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB27.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reccy7oqakm8eeKIf",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 28",
+  "bill_raw": "AB28",
+  "bdr": "1 567",
+  "bill_key": "13071",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13071/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB28.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB28.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recDhfyu983iNaHqS",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 29",
+  "bill_raw": "AB29",
+  "bdr": "S 569",
+  "bill_key": "13072",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13072/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB29.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB29.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recndoZ2WmzB2PBAf",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 30",
+  "bill_raw": "AB30",
+  "bdr": "S 576",
+  "bill_key": "13073",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13073/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB30.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB30.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recM1zpSmLzFeGG29",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 31",
+  "bill_raw": "AB31",
+  "bdr": "23 130",
+  "bill_key": "13082",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13082/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB31.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB31.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recHuc2czVx6LErnF",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 32",
+  "bill_raw": "AB32",
+  "bdr": "45 167",
+  "bill_key": "13083",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13083/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB32.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB32.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recAt9nmOcvllD4dM",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 33",
+  "bill_raw": "AB33",
+  "bdr": "22 434",
+  "bill_key": "13085",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13085/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB33.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB33.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recpT9B0unQLlF5Lc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 34",
+  "bill_raw": "AB34",
+  "bdr": "57 456",
+  "bill_key": "13086",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13086/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB34.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB34.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recls5AnpJu77jdQN",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 35",
+  "bill_raw": "AB35",
+  "bdr": "54 463",
+  "bill_key": "13087",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13087/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB35.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB35.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recaOTyoKbMNw4Sif",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 36",
+  "bill_raw": "AB36",
+  "bdr": "22 477",
+  "bill_key": "13088",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13088/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB36.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB36.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recQ9NCzAynS7Tm5L",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 37",
+  "bill_raw": "AB37",
+  "bdr": "14 582",
+  "bill_key": "13089",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13089/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB37.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB37.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recMMLEn9V16ty7AC",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 38",
+  "bill_raw": "AB38",
+  "bdr": "38 583",
+  "bill_key": "13090",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13090/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB38.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB38.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec9nyhHYH9GWgt6k",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 39",
+  "bill_raw": "AB39",
+  "bdr": "17 16",
+  "bill_key": "13091",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13091/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB39.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB39.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recQmv2V5TKXMNuf2",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 40",
+  "bill_raw": "AB40",
+  "bdr": "19 58",
+  "bill_key": "13092",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13092/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB40.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB40.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec9lCMT83N5QwBwn",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 41",
+  "bill_raw": "AB41",
+  "bdr": "18 61",
+  "bill_key": "13093",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13093/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB41.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB41.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec9tC9QP19X5s9iI",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 42",
+  "bill_raw": "AB42",
+  "bdr": "19 82",
+  "bill_key": "13094",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13094/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB42.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB42.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec5uvgNDOeBW9vSc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 43",
+  "bill_raw": "AB43",
+  "bdr": "41 115",
+  "bill_key": "13095",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13095/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB43.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB43.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recdbxf3hilgbT1Nm",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 44",
+  "bill_raw": "AB44",
+  "bdr": "57 196",
+  "bill_key": "13096",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13096/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB44.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB44.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reccM20BH865KLJAX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 45",
+  "bill_raw": "AB45",
+  "bdr": "51 249",
+  "bill_key": "13104",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13104/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB45.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB45.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recZ5hXql8KAOfgIh",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 46",
+  "bill_raw": "AB46",
+  "bdr": "18 534",
+  "bill_key": "13126",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13126/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB46.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB46.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recK9twXsokMlCR3L",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 47",
+  "bill_raw": "AB47",
+  "bdr": "38 543",
+  "bill_key": "13127",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13127/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB47.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB47.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recwjO6a75CalUhlm",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 48",
+  "bill_raw": "AB48",
+  "bdr": "40 554",
+  "bill_key": "13128",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13128/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB48.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB48.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec6ErDxh3QKaIC5e",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 49",
+  "bill_raw": "AB49",
+  "bdr": "20 581",
+  "bill_key": "13122",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13122/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB49.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB49.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recAOF5NKZP5sTbii",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 50",
+  "bill_raw": "AB50",
+  "bdr": "S 30",
+  "bill_key": "13191",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13191/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB50.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB50.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recCW1ficTu3lKHrd",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 51",
+  "bill_raw": "AB51",
+  "bdr": "23 128",
+  "bill_key": "13193",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13193/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB51.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB51.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rect74CrMW7HUm1J4",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 52",
+  "bill_raw": "AB52",
+  "bdr": "18 134",
+  "bill_key": "13195",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13195/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB52.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB52.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec6NPJKeDsWVBkBX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 53",
+  "bill_raw": "AB53",
+  "bdr": "17 142",
+  "bill_key": "13198",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13198/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB53.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB53.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reciCJGr3WWnJFhNr",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 54",
+  "bill_raw": "AB54",
+  "bdr": "43 158",
+  "bill_key": "13201",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13201/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB54.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB54.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recn90rdYXBKMYuqT",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 55",
+  "bill_raw": "AB55",
+  "bdr": "16 165",
+  "bill_key": "13202",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13202/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB55.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB55.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recH6Y0OK7GQjDHCc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 56",
+  "bill_raw": "AB56",
+  "bdr": "37 171",
+  "bill_key": "13206",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13206/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB56.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB56.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recfANkkMkezFd6qc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 57",
+  "bill_raw": "AB57",
+  "bdr": "23 585",
+  "bill_key": "13230",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13230/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB57.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB57.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recX8aslfm6WB7DKX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 58",
+  "bill_raw": "AB58",
+  "bdr": "54 298",
+  "bill_key": "13213",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13213/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB58.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB58.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reccBcJxfITGQ7tX7",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 59",
+  "bill_raw": "AB59",
+  "bdr": "18 424",
+  "bill_key": "13214",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13214/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB59.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB59.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reci8cS46kVdiLltg",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 60",
+  "bill_raw": "AB60",
+  "bdr": "25 527",
+  "bill_key": "13220",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13220/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB60.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB60.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec9D9RoMj1gQXoEp",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 61",
+  "bill_raw": "AB61",
+  "bdr": "14 152",
+  "bill_key": "13200",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13200/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB61.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB61.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recDYzrimzYGpTsTJ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 62",
+  "bill_raw": "AB62",
+  "bdr": "43 168",
+  "bill_key": "13204",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13204/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB62.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB62.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recWtTzQl0ZxGJ1is",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 63",
+  "bill_raw": "AB63",
+  "bdr": "23 181",
+  "bill_key": "13209",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13209/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB63.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB63.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recubmvcm8K7avupz",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 64",
+  "bill_raw": "AB64",
+  "bdr": "38 233",
+  "bill_key": "13211",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13211/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB64.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB64.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recuYTsTuJxv2EqMr",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 65",
+  "bill_raw": "AB65",
+  "bdr": "16 519",
+  "bill_key": "13218",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13218/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB65.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB65.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recFYhab0kcXdr8Aw",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 66",
+  "bill_raw": "AB66",
+  "bdr": "18 535",
+  "bill_key": "13222",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13222/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB66.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB66.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recW1Qf9SQIPgQSYX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 67",
+  "bill_raw": "AB67",
+  "bdr": "41 114",
+  "bill_key": "13192",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13192/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB67.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB67.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reciNjLseLjzqsyQU",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 68",
+  "bill_raw": "AB68",
+  "bdr": "17 146",
+  "bill_key": "13199",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13199/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB68.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB68.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reckCwA5huHu0EmTZ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 69",
+  "bill_raw": "AB69",
+  "bdr": "34 232",
+  "bill_key": "13240",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13240/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB69.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB69.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recQYwZjjxT3eGtnw",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 70",
+  "bill_raw": "AB70",
+  "bdr": "10 562",
+  "bill_key": "13241",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13241/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB70.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB70.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recJ16ck9zpJNi55d",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 71",
+  "bill_raw": "AB71",
+  "bdr": "18 172",
+  "bill_key": "13242",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13242/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB71.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB71.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recRwCGJjRegD02QM",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 72",
+  "bill_raw": "AB72",
+  "bdr": "18 544",
+  "bill_key": "13243",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13243/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB72.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB72.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recE7XrVJdg7a4ANi",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 73",
+  "bill_raw": "AB73",
+  "bdr": "57 520",
+  "bill_key": "13245",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13245/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB73.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB73.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recgBmHOyNkExaDyL",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 74",
+  "bill_raw": "AB74",
+  "bdr": "34 525",
+  "bill_key": "13246",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13246/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB74.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB74.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recVTLEUUV58rmDDE",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 75",
+  "bill_raw": "AB75",
+  "bdr": "40 529",
+  "bill_key": "13247",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13247/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB75.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB75.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recZt0fhxvEmqUcVv",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 76",
+  "bill_raw": "AB76",
+  "bdr": "34 537",
+  "bill_key": "13248",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13248/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB76.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB76.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recuwtowuVXHXqwmG",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 77",
+  "bill_raw": "AB77",
+  "bdr": "18 547",
+  "bill_key": "13250",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13250/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB77.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB77.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rectgvBMrJOnx7Pdw",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 78",
+  "bill_raw": "AB78",
+  "bdr": "58 549",
+  "bill_key": "13249",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13249/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB78.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB78.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recCRW6bz2hwUa336",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 79",
+  "bill_raw": "AB79",
+  "bdr": "40 552",
+  "bill_key": "13253",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13253/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB79.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB79.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recWJpkszl4m5D3P5",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 80",
+  "bill_raw": "AB80",
+  "bdr": "25 553",
+  "bill_key": "13254",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13254/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB80.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB80.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recv3IbIZ08tDPWzE",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 81",
+  "bill_raw": "AB81",
+  "bdr": "32 575",
+  "bill_key": "13256",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13256/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB81.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB81.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reciZyTT3RTZwMPlC",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 82",
+  "bill_raw": "AB82",
+  "bdr": "18 587",
+  "bill_key": "13257",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13257/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB82.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB82.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recm9XDzMclW6dGle",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 83",
+  "bill_raw": "AB83",
+  "bdr": "38 153",
+  "bill_key": "13259",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13259/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB83.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB83.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec9gw6Hjn8pEYbnW",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 84",
+  "bill_raw": "AB84",
+  "bdr": "34 228",
+  "bill_key": "13260",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13260/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB84.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB84.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec6UN92tG4AWfOXx",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 85",
+  "bill_raw": "AB85",
+  "bdr": "S 396",
+  "bill_key": "13261",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13261/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB85.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB85.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recpss9IwNlyRmaOd",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 86",
+  "bill_raw": "AB86",
+  "bdr": "34 538",
+  "bill_key": "13262",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13262/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB86.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB86.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recaRBKPN9BRrVTJl",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 87",
+  "bill_raw": "AB87",
+  "bdr": "23 588",
+  "bill_key": "13263",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13263/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB87.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB87.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rece9j50tQuJ80qMV",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 88",
+  "bill_raw": "AB88",
+  "bdr": "38 528",
+  "bill_key": "13269",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13269/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB88.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB88.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recH42g9YA4LzsuMa",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 89",
+  "bill_raw": "AB89",
+  "bdr": "S 560",
+  "bill_key": "13271",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13271/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB89.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB89.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recwKfx564n1aO36H",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 90",
+  "bill_raw": "AB90",
+  "bdr": "7 591",
+  "bill_key": "13272",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13272/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB90.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB90.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recs2UbqgNNKmAWFT",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 91",
+  "bill_raw": "AB91",
+  "bdr": "38 526",
+  "bill_key": "13278",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13278/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB91.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB91.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec93Eh17eMf0qxoa",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 92",
+  "bill_raw": "AB92",
+  "bdr": "7 589",
+  "bill_key": "13281",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13281/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB92.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB92.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recRHY7jbblod4dBT",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 93",
+  "bill_raw": "AB93",
+  "bdr": "22 594",
+  "bill_key": "13283",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13283/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB93.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB93.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recQqZvRlV6r8aU0y",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 94",
+  "bill_raw": "AB94",
+  "bdr": "55 186",
+  "bill_key": "13284",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13284/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB94.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB94.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recg50Uwvq24aSHXM",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 95",
+  "bill_raw": "AB95",
+  "bdr": "34 230",
+  "bill_key": "13285",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13285/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB95.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB95.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recK0B3dtqODEPR2X",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 96",
+  "bill_raw": "AB96",
+  "bdr": "3 604",
+  "bill_key": "13286",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13286/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB96.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB96.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec5wlnkV27mrzEmd",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 97",
+  "bill_raw": "AB97",
+  "bdr": "53 188",
+  "bill_key": "13287",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13287/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB97.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB97.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recEGGpHcEYd5yH26",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 98",
+  "bill_raw": "AB98",
+  "bdr": "19 247",
+  "bill_key": "13289",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13289/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB98.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB98.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recHZGESWh2ach7fW",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 99",
+  "bill_raw": "AB99",
+  "bdr": "10 265",
+  "bill_key": "13291",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13291/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB99.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB99.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rectN6b1F4UIegZFO",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 100",
+  "bill_raw": "AB100",
+  "bdr": "53 603",
+  "bill_key": "13292",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13292/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB100.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB100.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reccBFXNdpAeGzLd1",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 101",
+  "bill_raw": "AB101",
+  "bdr": "37 609",
+  "bill_key": "13293",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13293/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB101.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB101.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recHHKDAt5cVCy2hR",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 102",
+  "bill_raw": "AB102",
+  "bdr": "19 639",
+  "bill_key": "13294",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13294/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB102.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB102.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recg7EvoMWJWjF9GS",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 103",
+  "bill_raw": "AB103",
+  "bdr": "54 640",
+  "bill_key": "13295",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13295/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB103.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB103.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recveGccc5LTmKlt2",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 104",
+  "bill_raw": "AB104",
+  "bdr": "54 21",
+  "bill_key": "13297",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13297/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB104.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB104.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recdk6AopHRulyRTp",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 105",
+  "bill_raw": "AB105",
+  "bdr": "19 44",
+  "bill_key": "13298",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13298/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB105.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB105.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec1AfOqvKjm43oBu",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 106",
+  "bill_raw": "AB106",
+  "bdr": "25 327",
+  "bill_key": "13299",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13299/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB106.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB106.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recDkX6b5pPj1gymg",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 107",
+  "bill_raw": "AB107",
+  "bdr": "10 293",
+  "bill_key": "13309",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13309/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB107.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB107.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recVBstaRdZGLmEcq",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AB 108",
+  "bill_raw": "AB108",
+  "bdr": "10 220",
+  "bill_key": "13310",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13310/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB108.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB108.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recL26X1VPqZrm5q1",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "AJR 1",
+  "bill_raw": "AJR1",
+  "bdr": "R 208",
+  "bill_key": "13288",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13288/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AJR/AJR1.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AJR/AJR1.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recRm0rse2cS8Dunc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 1",
+  "bill_raw": "SB1",
+  "bdr": "S 605",
+  "bill_key": "13015",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13015/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB1.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB1.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reckbn8hxsExJT3lr",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 2",
+  "bill_raw": "SB2",
+  "bdr": "18 148",
+  "bill_key": "13016",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13016/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB2.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB2.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recpH2XfjeSMcrKUJ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 3",
+  "bill_raw": "SB3",
+  "bdr": "36 161",
+  "bill_key": "13017",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13017/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB3.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB3.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec4IS4XxQ76mlAko",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 4",
+  "bill_raw": "SB4",
+  "bdr": "31 449",
+  "bill_key": "13018",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13018/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB4.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB4.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recvKNtrhczvoca6p",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 5",
+  "bill_raw": "SB5",
+  "bdr": "18 113",
+  "bill_key": "13019",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13019/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB5.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB5.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reco3Nn0AQhcowLPC",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 6",
+  "bill_raw": "SB6",
+  "bdr": "40 151",
+  "bill_key": "13020",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13020/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB6.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB6.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recQGddgc1B7UmQ8A",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 7",
+  "bill_raw": "SB7",
+  "bdr": "38 149",
+  "bill_key": "13021",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13021/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB7.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB7.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec5RB6TC6SVlmNVo",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 8",
+  "bill_raw": "SB8",
+  "bdr": "1 572",
+  "bill_key": "13023",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13023/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB8.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB8.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recNhYIamou7tVLZb",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 9",
+  "bill_raw": "SB9",
+  "bdr": "1 570",
+  "bill_key": "13024",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13024/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB9.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB9.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recxKMhnkHNaZ7UTX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 10",
+  "bill_raw": "SB10",
+  "bdr": "23 131",
+  "bill_key": "13026",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13026/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB10.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB10.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recS9sUBjV2JYzI2B",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 11",
+  "bill_raw": "SB11",
+  "bdr": "48 182",
+  "bill_key": "13027",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13027/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB11.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB11.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec9PLTPi3PeGN4DU",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 12",
+  "bill_raw": "SB12",
+  "bdr": "56 147",
+  "bill_key": "13036",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13036/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB12.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB12.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recqP7QZ56cxGiUhw",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 13",
+  "bill_raw": "SB13",
+  "bdr": "20 523",
+  "bill_key": "13037",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13037/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB13.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB13.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recMSTI4qO9slABoG",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 14",
+  "bill_raw": "SB14",
+  "bdr": "28 154",
+  "bill_key": "13038",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13038/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB14.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB14.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec3qxMRJBZsMsy8y",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 15",
+  "bill_raw": "SB15",
+  "bdr": "20 144",
+  "bill_key": "13039",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13039/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB15.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB15.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recI1et70pIeDq3xy",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 16",
+  "bill_raw": "SB16",
+  "bdr": "43 164",
+  "bill_key": "13040",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13040/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB16.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB16.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recuhmEOuit0AeqcZ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 17",
+  "bill_raw": "SB17",
+  "bdr": "3 568",
+  "bill_key": "13041",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13041/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB17.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB17.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recvMduREsTyXAJSx",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 18",
+  "bill_raw": "SB18",
+  "bdr": "13 565",
+  "bill_key": "13042",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13042/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB18.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB18.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "receGGyYSSAOeP7aC",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 19",
+  "bill_raw": "SB19",
+  "bdr": "15 162",
+  "bill_key": "13043",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13043/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB19.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB19.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recROT9PJuaBZ7cQ2",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 20",
+  "bill_raw": "SB20",
+  "bdr": "14 143",
+  "bill_key": "13044",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13044/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB20.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB20.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recquJwBpzBvr9pTc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 21",
+  "bill_raw": "SB21",
+  "bdr": "32 136",
+  "bill_key": "13045",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13045/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB21.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB21.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recg8FuNgqIzeP3hX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 22",
+  "bill_raw": "SB22",
+  "bdr": "S 563",
+  "bill_key": "13055",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13055/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB22.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB22.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recFkJqwIbmFMoBD7",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 23",
+  "bill_raw": "SB23",
+  "bdr": "S 531",
+  "bill_key": "13056",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13056/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB23.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB23.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recB7T4mGv7eFJsqT",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 24",
+  "bill_raw": "SB24",
+  "bdr": "S 493",
+  "bill_key": "13057",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13057/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB24.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB24.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec062GKKTKferxYR",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 25",
+  "bill_raw": "SB25",
+  "bdr": "20 545",
+  "bill_key": "13058",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13058/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB25.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB25.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec77iPOYhd0L5akx",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 26",
+  "bill_raw": "SB26",
+  "bdr": "23 235",
+  "bill_key": "13059",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13059/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB26.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB26.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec1f7Sgqa6xYwcpJ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 27",
+  "bill_raw": "SB27",
+  "bdr": "36 155",
+  "bill_key": "13060",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13060/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB27.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB27.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recQyp8LYprzQbjqh",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 28",
+  "bill_raw": "SB28",
+  "bdr": "38 411",
+  "bill_key": "13064",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13064/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB28.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB28.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recevyEAUoI69hCkA",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 29",
+  "bill_raw": "SB29",
+  "bdr": "14 163",
+  "bill_key": "13065",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13065/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB29.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB29.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reccawfz2uYnsJcXN",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 30",
+  "bill_raw": "SB30",
+  "bdr": "18 138",
+  "bill_key": "13075",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13075/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB30.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB30.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rechK2DyocjcHUiVA",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 31",
+  "bill_raw": "SB31",
+  "bdr": "52 548",
+  "bill_key": "13076",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13076/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB31.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB31.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recpwEgDHOLMAUllX",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 32",
+  "bill_raw": "SB32",
+  "bdr": "36 541",
+  "bill_key": "13077",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13077/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB32.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB32.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recztNzr0zPWepE3G",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 33",
+  "bill_raw": "SB33",
+  "bdr": "31 145",
+  "bill_key": "13078",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13078/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB33.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB33.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec67X6lj7nxtwP0d",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 34",
+  "bill_raw": "SB34",
+  "bdr": "38 496",
+  "bill_key": "13079",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13079/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB34.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB34.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recoVXV3BvLA4jbtp",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 35",
+  "bill_raw": "SB35",
+  "bdr": "14 476",
+  "bill_key": "13080",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13080/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB35.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB35.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recFzHOxROJmYwm99",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 36",
+  "bill_raw": "SB36",
+  "bdr": "18 584",
+  "bill_key": "13081",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13081/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB36.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB36.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec2QZVkrvdASMZwP",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 37",
+  "bill_raw": "SB37",
+  "bdr": "S 542",
+  "bill_key": "13084",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13084/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB37.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB37.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recABvlHjpdpZcHoT",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 38",
+  "bill_raw": "SB38",
+  "bdr": "54 75",
+  "bill_key": "13097",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13097/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB38.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB38.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recl7jxZLasP260zL",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 39",
+  "bill_raw": "SB39",
+  "bdr": "28 193",
+  "bill_key": "13098",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13098/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB39.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB39.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recg4duEJyjTfQTkv",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 40",
+  "bill_raw": "SB40",
+  "bdr": "28 78",
+  "bill_key": "13099",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13099/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB40.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB40.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "receU6DtWDCoX0vla",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 41",
+  "bill_raw": "SB41",
+  "bdr": "51 102",
+  "bill_key": "13100",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13100/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB41.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB41.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec8lmrxXLsYdfsqz",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 42",
+  "bill_raw": "SB42",
+  "bdr": "15 7",
+  "bill_key": "13101",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13101/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB42.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB42.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec7jcsJq7Ldrk2s0",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 43",
+  "bill_raw": "SB43",
+  "bdr": "24 76",
+  "bill_key": "13102",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13102/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB43.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB43.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec3u3nVfh5WZymD5",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 44",
+  "bill_raw": "SB44",
+  "bdr": "17 14",
+  "bill_key": "13103",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13103/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB44.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB44.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recCopwNqXdccIZ4r",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 45",
+  "bill_raw": "SB45",
+  "bdr": "10 578",
+  "bill_key": "13226",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13226/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB45.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB45.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recwO99OEnV7iCHgA",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 46",
+  "bill_raw": "SB46",
+  "bdr": "20 580",
+  "bill_key": "13228",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13228/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB46.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB46.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recEGcbF4egVpfpRj",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 47",
+  "bill_raw": "SB47",
+  "bdr": "20 579",
+  "bill_key": "13227",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13227/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB47.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB47.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recT3el0s27l5QZOD",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 48",
+  "bill_raw": "SB48",
+  "bdr": "31 556",
+  "bill_key": "13224",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13224/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB48.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB48.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recBluX1FCNaO1ySx",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 49",
+  "bill_raw": "SB49",
+  "bdr": "43 169",
+  "bill_key": "13205",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13205/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB49.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB49.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rechbgDam1Je7DpqP",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 50",
+  "bill_raw": "SB50",
+  "bdr": "14 173",
+  "bill_key": "13207",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13207/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB50.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB50.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reclWY60XJiBu4zIs",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 51",
+  "bill_raw": "SB51",
+  "bdr": "16 132",
+  "bill_key": "13194",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13194/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB51.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB51.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recrGM4dAGBxcFmcT",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 52",
+  "bill_raw": "SB52",
+  "bdr": "48 174",
+  "bill_key": "13208",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13208/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB52.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB52.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recqEYbTVajd93M09",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 53",
+  "bill_raw": "SB53",
+  "bdr": "32 517",
+  "bill_key": "13217",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13217/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB53.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB53.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec8mWX1LWiCf7qdY",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 54",
+  "bill_raw": "SB54",
+  "bdr": "34 24",
+  "bill_key": "13190",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13190/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB54.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB54.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recXxn3bRgDJbTO4E",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 55",
+  "bill_raw": "SB55",
+  "bdr": "22 532",
+  "bill_key": "13221",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13221/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB55.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB55.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec1U1sbhWuIVJlKw",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 56",
+  "bill_raw": "SB56",
+  "bdr": "58 536",
+  "bill_key": "13223",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13223/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB56.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB56.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recDjm9bJelJdTwpW",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 57",
+  "bill_raw": "SB57",
+  "bdr": "39 495",
+  "bill_key": "13216",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13216/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB57.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB57.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recyGlNDedEQxBTTV",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 58",
+  "bill_raw": "SB58",
+  "bdr": "14 586",
+  "bill_key": "13231",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13231/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB58.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB58.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recD8wMxJFFE6cEtD",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 59",
+  "bill_raw": "SB59",
+  "bdr": "22 472",
+  "bill_key": "13215",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13215/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB59.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB59.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recgme6HbwvsdEHON",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 60",
+  "bill_raw": "SB60",
+  "bdr": "34 524",
+  "bill_key": "13219",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13219/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB60.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB60.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recf1nI2fB5YvEz3o",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 61",
+  "bill_raw": "SB61",
+  "bdr": "31 577",
+  "bill_key": "13225",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13225/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB61.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB61.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recESGYJQ54LXzA7c",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 62",
+  "bill_raw": "SB62",
+  "bdr": "14 227",
+  "bill_key": "13210",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13210/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB62.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB62.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recoCEryp4TFTk4JF",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 63",
+  "bill_raw": "SB63",
+  "bdr": "32 137",
+  "bill_key": "13197",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13197/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB63.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB63.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recgVBRZ5CJeCV9vn",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 64",
+  "bill_raw": "SB64",
+  "bdr": "32 135",
+  "bill_key": "13196",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13196/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB64.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB64.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recM9nAnCoueyM5ho",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 65",
+  "bill_raw": "SB65",
+  "bdr": "45 166",
+  "bill_key": "13203",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13203/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB65.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB65.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec2VyCvLNNtlmHSK",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 66",
+  "bill_raw": "SB66",
+  "bdr": "23 234",
+  "bill_key": "13212",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13212/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB66.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB66.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec64D13XhAMwvkGd",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 67",
+  "bill_raw": "SB67",
+  "bdr": "31 574",
+  "bill_key": "13229",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13229/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB67.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB67.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rectxWDEl3KVS0Zuq",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 68",
+  "bill_raw": "SB68",
+  "bdr": "57 20",
+  "bill_key": "13232",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13232/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB68.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB68.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recWCc9nscuASCppb",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 69",
+  "bill_raw": "SB69",
+  "bdr": "18 590",
+  "bill_key": "13233",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13233/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB69.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB69.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rectLz6iyybWBgogo",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 70",
+  "bill_raw": "SB70",
+  "bdr": "18 522",
+  "bill_key": "13234",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13234/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB70.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB70.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recy78w83sRc8MNZ3",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 71",
+  "bill_raw": "SB71",
+  "bdr": "40 116",
+  "bill_key": "13235",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13235/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB71.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB71.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recmemLrqwx0MxfzV",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 72",
+  "bill_raw": "SB72",
+  "bdr": "24 593",
+  "bill_key": "13236",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13236/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB72.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB72.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reck3t6Gs9Uy6uMuq",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 73",
+  "bill_raw": "SB73",
+  "bdr": "39 422",
+  "bill_key": "13237",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13237/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB73.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB73.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recTqCbNdJXIIkvGp",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 74",
+  "bill_raw": "SB74",
+  "bdr": "19 550",
+  "bill_key": "13238",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13238/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB74.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB74.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recanisyZrnFUtnqw",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 75",
+  "bill_raw": "SB75",
+  "bdr": "57 184",
+  "bill_key": "13239",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13239/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB75.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB75.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recGfPRxKQQcC548G",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 76",
+  "bill_raw": "SB76",
+  "bdr": "34 231",
+  "bill_key": "13244",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13244/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB76.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB76.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recEZs5PbgTndoJ2M",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 77",
+  "bill_raw": "SB77",
+  "bdr": "34 229",
+  "bill_key": "13251",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13251/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB77.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB77.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec5ORMEX9W0gvgYF",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 78",
+  "bill_raw": "SB78",
+  "bdr": "58 546",
+  "bill_key": "13252",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13252/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB78.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB78.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recvJqAjXqIRND8Qm",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 79",
+  "bill_raw": "SB79",
+  "bdr": "38 494",
+  "bill_key": "13255",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13255/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB79.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB79.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recusKSiRMzmN1Ig2",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 80",
+  "bill_raw": "SB80",
+  "bdr": "38 338",
+  "bill_key": "13258",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13258/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB80.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB80.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recoilIUF5n5PFIUV",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 81",
+  "bill_raw": "SB81",
+  "bdr": "38 530",
+  "bill_key": "13264",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13264/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB81.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB81.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recpYVzX5DILlN9ii",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 82",
+  "bill_raw": "SB82",
+  "bdr": "40 120",
+  "bill_key": "13265",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13265/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB82.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB82.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec44QKlu1diBlCmr",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 83",
+  "bill_raw": "SB83",
+  "bdr": "43 555",
+  "bill_key": "13266",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13266/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB83.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB83.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recc7jJVpSifxPC4u",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 84",
+  "bill_raw": "SB84",
+  "bdr": "7 592",
+  "bill_key": "13267",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13267/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB84.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB84.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "receKIr4cnClcJU8Q",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 85",
+  "bill_raw": "SB85",
+  "bdr": "34 291",
+  "bill_key": "13268",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13268/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB85.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB85.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recgrOEhfVhEEIwMl",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 86",
+  "bill_raw": "SB86",
+  "bdr": "53 183",
+  "bill_key": "13270",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13270/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB86.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB86.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recq8ZcDOo6krDpe7",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 87",
+  "bill_raw": "SB87",
+  "bdr": "32 533",
+  "bill_key": "13273",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13273/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB87.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB87.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recnyxGwYwKI2fmTm",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 88",
+  "bill_raw": "SB88",
+  "bdr": "34 539",
+  "bill_key": "13274",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13274/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB88.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB88.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec7QR0Wz0zho7emV",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 89",
+  "bill_raw": "SB89",
+  "bdr": "34 540",
+  "bill_key": "13275",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13275/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB89.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB89.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recuPpINTlCdBXZRW",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 90",
+  "bill_raw": "SB90",
+  "bdr": "34 559",
+  "bill_key": "13276",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13276/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB90.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB90.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recpua5zoOZ981ATk",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 91",
+  "bill_raw": "SB91",
+  "bdr": "31 561",
+  "bill_key": "13277",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13277/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB91.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB91.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recXFDtOvapeTrBba",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 92",
+  "bill_raw": "SB92",
+  "bdr": "3 557",
+  "bill_key": "13280",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13280/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB92.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB92.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recNYFIz1QZL82Sjc",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 93",
+  "bill_raw": "SB93",
+  "bdr": "18 518",
+  "bill_key": "13279",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13279/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB93.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB93.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recqTC00r6Kk2NuUQ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 94",
+  "bill_raw": "SB94",
+  "bdr": "23 121",
+  "bill_key": "13282",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13282/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB94.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB94.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reclsfpw1Eo5TUEe9",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 95",
+  "bill_raw": "SB95",
+  "bdr": "10 384",
+  "bill_key": "13290",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13290/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB95.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB95.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recywvcMCj7hjhGks",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 96",
+  "bill_raw": "SB96",
+  "bdr": "17 40",
+  "bill_key": "13296",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13296/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB96.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB96.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec7wqSitODfqWjqr",
+  "on_prefiled_list": false,
+  "notes": []
+ },
+ {
+  "bill": "SB 97",
+  "bill_raw": "SB97",
+  "bdr": "24 642",
+  "bill_key": "13300",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13300/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB97.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB97.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec2R7tmKE4pCmMYe",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 98",
+  "bill_raw": "SB98",
+  "bdr": "53 648",
+  "bill_key": "13301",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13301/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB98.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB98.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recVEMc83NG223DPM",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 99",
+  "bill_raw": "SB99",
+  "bdr": "52 376",
+  "bill_key": "13302",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13302/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB99.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB99.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recVjOPkpudyeWIi2",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 100",
+  "bill_raw": "SB100",
+  "bdr": "52 79",
+  "bill_key": "13303",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13303/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB100.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB100.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "rec8lOLIMIqKzOgwL",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 101",
+  "bill_raw": "SB101",
+  "bdr": "53 33",
+  "bill_key": "13304",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13304/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB101.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB101.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "reclSTOiR6YQbaW34",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 102",
+  "bill_raw": "SB102",
+  "bdr": "S 699",
+  "bill_key": "13305",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13305/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB102.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB102.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recfp27VozAnhr7tx",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 103",
+  "bill_raw": "SB103",
+  "bdr": "S 69",
+  "bill_key": "13306",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13306/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB103.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB103.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recEsf0e0E4b1J9mR",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 104",
+  "bill_raw": "SB104",
+  "bdr": "23 701",
+  "bill_key": "13307",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13307/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB104.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB104.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recw4XjSHM1kTLJbJ",
+  "on_prefiled_list": true,
+  "notes": []
+ },
+ {
+  "bill": "SB 105",
+  "bill_raw": "SB105",
+  "bdr": "20 646",
+  "bill_key": "13308",
+  "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13308/Overview",
+  "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf",
+  "version": "As Introduced",
+  "versions": [
+   {
+    "version": "As Introduced",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf",
+    "posted_date": null,
+    "http_status": 200,
+    "pdf_ok": true
+   }
+  ],
+  "text_posted": true,
+  "checked_at": "2026-12-15T14:31:58-08:00",
+  "airtable_record_id": "recLMuqWtPKg63odm",
+  "on_prefiled_list": true,
+  "notes": []
+ }
+]

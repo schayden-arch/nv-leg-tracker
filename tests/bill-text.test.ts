@@ -52,6 +52,8 @@ describe("bill text versions", () => {
   it("parses NELIS filenames and labels", () => {
     expect(billPdfUrl("SB 105")).toBe("https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf");
     expect(parseVersion("https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf")).toEqual({ label: "Introduced", kind: "introduced", versionN: null });
+    expect(parseVersion("As Introduced")).toEqual({ label: "As Introduced", kind: "introduced", versionN: 0 });
+    expect(parseVersion("1st Reprint")).toEqual({ label: "1st Reprint", kind: "reprint", versionN: 1 });
     expect(parseVersion("SB105_R1.pdf")).toEqual({ label: "Reprint 1", kind: "reprint", versionN: 1 });
     expect(parseVersion("Reprint 2")).toEqual({ label: "Reprint 2", kind: "reprint", versionN: 2 });
     expect(parseVersion("Amendment 1")).toEqual({ label: "Amendment 1", kind: "amendment", versionN: 1 });
@@ -175,7 +177,8 @@ describe("bill text versions", () => {
       pageCount: 1,
     };
     expect(await storeVersion(input)).toBe("stored");
-    expect(await storeVersion(input)).toBe("unchanged");
+    expect(await storeVersion({ ...input, label: "As Introduced", versionN: 0 })).toBe("unchanged");
+    expect((await db.query("select label from bill_texts where bill_id = $1", [bill.id])).rows[0].label).toBe("As Introduced");
     const rows = await db.query("select count(*)::int as n from bill_texts where bill_id = $1", [bill.id]);
     expect(rows.rows[0].n).toBe(1);
     const alerts = await db.query("select count(*)::int as n from alerts where bill_id = $1 and kind = 'version'", [bill.id]);
@@ -239,5 +242,42 @@ describe("bill text job", () => {
     expect(rejected.results[0].error).toMatch(/leg\.state\.nv\.us/);
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it("accepts the NELIS feed array and creates a bill that is not in the desk", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { POST } = await import("@/app/api/jobs/bill-text/route");
+    const { getPool } = await import("@/lib/db");
+    const seed = JSON.parse(readFileSync("data/bill-pdf-backfill-2026-12-15.json", "utf8")) as Array<Record<string, unknown>>;
+    expect(seed).toHaveLength(214);
+    expect(seed.every((entry) => typeof entry.bill_raw === "string" && typeof entry.pdf_url === "string" && typeof entry.version === "string")).toBe(true);
+    expect(JSON.stringify(seed)).not.toMatch(/password|secret|api[_-]?key|postgres:\/\//i);
+
+    const response = await POST(new Request("http://localhost/api/jobs/bill-text", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify([{
+        bill: "SB 96",
+        bill_raw: "SB96",
+        bdr: "17 40",
+        bill_key: "13296",
+        nelis_url: "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13296/Overview",
+        pdf_url: "https://example.com/SB96.pdf",
+        version: "As Introduced",
+        versions: [{ version: "As Introduced", pdf_url: "https://example.com/SB96.pdf", posted_date: null, http_status: 200, pdf_ok: true }],
+        text_posted: true,
+        checked_at: "2026-12-15T14:31:58-08:00",
+        airtable_record_id: "rec-vitest-only",
+        on_prefiled_list: false,
+        notes: [],
+      }]),
+    }));
+    expect(response.status).toBe(200);
+    const payload = await response.json();
+    expect(payload.created).toEqual([expect.objectContaining({ bill: "SB96", bdr: "17 40" })]);
+    expect(payload.results[0].ok).toBe(false);
+    expect(payload.results[0].error).toMatch(/leg\.state\.nv\.us/);
+    const saved = await getPool().query("select bill_number, status, house from bills where bdr_number = '17 40'");
+    expect(saved.rows[0]).toEqual({ bill_number: "SB96", status: "Introduced", house: "Senate" });
   });
 });

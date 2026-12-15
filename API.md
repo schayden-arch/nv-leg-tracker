@@ -237,67 +237,68 @@ Same JSON as `GET /api/export`. The header is `Authorization: Bearer $INGEST_TOK
 
 ## POST /api/jobs/bill-text
 
-Checks NELIS for bill PDFs and stores each new version. The same bearer token as the other jobs. The token stays in the environment. This route does not change the Airtable bill scan.
+Stores NELIS bill PDFs. The same bearer token as the other jobs. The token stays in the environment. This route does not change the Airtable bill scan.
 
-Send `{}` or `{ "scan": true }` to check every numbered bill. The check requests, in order, and stops early:
-
-- `https://www.leg.state.nv.us/Session/84th2027/Bills/{prefix}/{bill}.pdf` (introduced), for example `https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105.pdf`
-- `{bill}_R1.pdf`, `{bill}_R2.pdf`, and so on, until one reprint is missing (at most six)
-- `{bill}_EN.pdf` (enrolled)
-
-If the introduced PDF is missing, reprints and the enrolled file are not requested. Amendment filenames are not guessed. Post those URLs in `items`.
-
-A call that includes `items` does not scan every bill unless `scan` is true. Use that for the Nevada Legislature bot feed. One object, or `{ "items": [ ... ] }`. More than 200 items returns 400 and writes nothing.
+The Nevada Legislature bot posts its feed unchanged: a JSON array of bill entries. Send the full list or only the entries that changed. The body can be up to 4 MB and 1,500 entries. The seed copy of the 2026-12-15 list is `data/bill-pdf-backfill-2026-12-15.json`.
 
 ```json
-{
-  "scan": false,
-  "items": [
-    {
-      "bill": "SB105",
-      "version_label": "Amendment 1",
-      "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105_A1.pdf"
-    }
-  ]
-}
+[
+  {
+    "bill": "AB 1",
+    "bill_raw": "AB1",
+    "bdr": "43 156",
+    "bill_key": "13014",
+    "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13014/Overview",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+    "version": "As Introduced",
+    "versions": [
+      {
+        "version": "As Introduced",
+        "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+        "posted_date": null,
+        "http_status": 200,
+        "pdf_ok": true
+      }
+    ],
+    "text_posted": true,
+    "checked_at": "2026-12-15T14:31:58-08:00",
+    "airtable_record_id": "recEXAMPLE",
+    "on_prefiled_list": true,
+    "notes": []
+  }
+]
 ```
 
-`bill` is the bill number, such as `SB105` or `SB 105`. `version_label` is one of:
+`bill_raw` is the upsert key (`AB1`, `SB96`). A bill already stored under that number, or under `bdr` when the number is still blank, is updated in place. `bill_key` matches a NELIS overview URL that contains `/Bill/{bill_key}/`. A bill that is in the feed and not in the desk is created from `bill_raw`, `bdr`, `nelis_url`, `airtable_record_id`, and `on_prefiled_list`, and listed in `created`. An entry with no matching row and no `bdr` is returned in `failed` and is not dropped. `notes` are not written onto the bill.
 
-- `Introduced`
-- `Reprint N` where N is 1 through 99
-- `Amendment N` where N is 1 through 99
-- `Enrolled`
+Each object in `versions` is fetched. `pdf_url` on the entry is used when `versions` is empty. `version` is stored as the label. Kind and order come from that string: `As Introduced` or `Introduced` is introduced, `1st Reprint` or `Reprint 2` is that reprint, an amendment phrase with a number is that amendment, and `Enrolled` or `As Enrolled` is enrolled. A phrase the desk cannot classify is returned as a failed result. A version with `pdf_ok: false` or an `http_status` other than 200 is recorded as missing and is not fetched.
 
-If `version_label` is omitted, the PDF filename is used. `SB105.pdf` is Introduced, `SB105_R1.pdf` is Reprint 1, `SB105_EN.pdf` is Enrolled, and `SB105_A1.pdf` is Amendment 1.
+`pdf_url` must be `https` on `www.leg.state.nv.us`, `leg.state.nv.us`, or `archive.leg.state.nv.us`, and the path must end in `.pdf`. Any other host is rejected and not fetched. Redirects stay on those hosts. An unchanged file is skipped when the ETag or Last-Modified header matches, or when the sha256 matches a copy already stored for that bill. The same bytes with a new NELIS label keep one row and take the new label. A new hash is a new version. The PDF bytes stay in the database and are served only to a signed-in viewer at `GET /api/bill-text/{id}`.
 
-`url` must be `https` on `www.leg.state.nv.us`, `leg.state.nv.us`, or `archive.leg.state.nv.us`, and the path must end in `.pdf`. Any other host is rejected and not fetched. Redirects are followed only to those hosts.
-
-An unchanged file is skipped when the ETag or Last-Modified header matches the stored copy, or when the sha256 of the bytes matches a copy already stored for that bill. A new hash is a new version. The stored row keeps the version label, kind, source URL, fetched time, sha256, byte size, and page count. The PDF bytes stay in the database and are served only to a signed-in viewer at `GET /api/bill-text/{id}`. That route is not a public file URL.
-
-A newly stored version writes a change-log row. A watched bill (a position, a priority, or a list) also gets a `version` alert. A bill that is not watched does not.
+A newly stored version writes a change-log row. A watched bill also gets a `version` alert. Creating a bill from the feed writes a change-log row and does not alert.
 
 ```json
 {
   "ok": true,
-  "scanned": 204,
+  "scanned": 0,
   "fetched": 1,
-  "unchanged": 200,
-  "missing": 408,
+  "unchanged": 213,
+  "missing": 0,
   "extractFailed": 0,
   "failed": [],
+  "created": [{ "bill": "SB96", "bdr": "17 40", "id": "…" }],
   "results": [
-    { "ok": true, "bill": "SB105", "version_label": "Amendment 1", "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105_A1.pdf", "action": "stored" }
+    { "ok": true, "bill": "AB1", "version_label": "As Introduced", "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf", "action": "unchanged" }
   ]
 }
 ```
 
-`results` is the pushed list. `scanned`, `fetched`, `unchanged`, and `missing` include the scan. `action` is `stored`, `unchanged`, or `missing`. A failed item has `"ok": false` and an `error`. One posted object that fails returns HTTP 400. A batch returns HTTP 200 with a result per item. A missing or wrong token returns 401 and `{ "error": "unauthorized" }`.
+`action` is `stored`, `unchanged`, or `missing`. A failed version has `"ok": false` and an `error`. The array returns HTTP 200 with a result per version. A missing or wrong token returns 401 and `{ "error": "unauthorized" }`.
 
-To scan every bill and accept a push in the same call:
+`{}` or `{ "scan": true }` still checks numbered bills by the NELIS filename pattern (`SB105.pdf`, `SB105_R1.pdf`, `SB105_EN.pdf`) and stops at the first missing reprint. That scan does not guess amendment filenames. A short push still works and does not scan unless `scan` is true. More than 200 short items returns 400.
 
 ```json
-{ "scan": true, "items": [ { "bill": "SB105", "version_label": "Amendment 1", "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105_A1.pdf" } ] }
+{ "scan": false, "items": [ { "bill": "SB105", "version_label": "1st Reprint", "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105_R1.pdf" } ] }
 ```
 
 ## POST /api/jobs/fetch-news

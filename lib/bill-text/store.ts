@@ -33,9 +33,12 @@ export async function storeVersion(input: StoreInput): Promise<"stored" | "uncha
         `update bill_texts
          set etag = coalesce($2, etag),
              last_modified = coalesce($3, last_modified),
-             source_modified = coalesce($4, source_modified)
+             source_modified = coalesce($4, source_modified),
+             label = $6,
+             kind = $7,
+             version_n = $8
          where id = $1 and source_url = $5`,
-        [prior.rows[0].id, input.etag, input.lastModified, input.sourceModified, input.sourceUrl],
+        [prior.rows[0].id, input.etag, input.lastModified, input.sourceModified, input.sourceUrl, input.label, input.kind, input.versionN],
       );
       return "unchanged" as const;
     }
@@ -74,6 +77,16 @@ export async function storeVersion(input: StoreInput): Promise<"stored" | "uncha
     });
     return "stored" as const;
   });
+}
+
+export async function alignLabel(client: pg.Pool | pg.PoolClient, billId: string, sourceUrl: string, label: string, kind: string, versionN: number | null) {
+  await client.query(
+    `update bill_texts
+     set label = $3, kind = $4, version_n = $5
+     where bill_id = $1 and source_url = $2
+       and (label is distinct from $3 or kind is distinct from $4 or version_n is distinct from $5)`,
+    [billId, sourceUrl, label, kind, versionN],
+  );
 }
 
 export async function knownHashes(client: pg.Pool | pg.PoolClient, billId: string, sourceUrl: string) {

@@ -1,9 +1,11 @@
 import { getPool } from "@/lib/db";
+import { ensureBill } from "@/lib/bill-text/bills";
 import { extractPdf } from "@/lib/bill-text/extract";
+import { feedVersionPlan, parseFeedEntry, type FeedEntry } from "@/lib/bill-text/feed";
 import { contentHash, sameContent } from "@/lib/bill-text/hash";
 import { fetchNelisPdf, httpDate } from "@/lib/bill-text/nelis";
 import { allowedNelisPdf, parseBillNumber, parseVersion, plannedVersions, type ParsedVersion } from "@/lib/bill-text/parse";
-import { knownHashes, storeVersion, type BillRow } from "@/lib/bill-text/store";
+import { alignLabel, knownHashes, storeVersion, type BillRow } from "@/lib/bill-text/store";
 
 export type SyncItem = { bill: string; version_label: string; url: string };
 
@@ -25,12 +27,14 @@ export type SyncReport = {
   missing: number;
   extractFailed: number;
   failed: Array<{ bill: string; url: string; error: string }>;
+  created: Array<{ bill: string; bdr: string; id: string }>;
   results: ItemResult[];
 };
 
 type SyncOptions = {
   scan?: boolean;
   items?: SyncItem[];
+  feed?: unknown[];
   pauseMs?: number;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -53,7 +57,7 @@ async function findBill(bill: string): Promise<BillRow | null> {
   return result.rows[0] ?? null;
 }
 
-async function pull(bill: BillRow, version: ParsedVersion, url: string, options: SyncOptions): Promise<ItemResult> {
+async function pull(bill: BillRow, version: ParsedVersion, url: string, options: SyncOptions, postedDate?: string | null): Promise<ItemResult> {
   const sourceUrl = allowedNelisPdf(url);
   if (!sourceUrl) {
     return { ok: false, bill: bill.bill_number, version_label: version.label, url, error: "url must be an https PDF on leg.state.nv.us" };
@@ -69,6 +73,7 @@ async function pull(bill: BillRow, version: ParsedVersion, url: string, options:
     return { ok: true, bill: bill.bill_number, version_label: version.label, url: sourceUrl, action: "missing" };
   }
   if (fetched.status === "not-modified") {
+    await alignLabel(getPool(), bill.id, sourceUrl, version.label, version.kind, version.versionN);
     return { ok: true, bill: bill.bill_number, version_label: version.label, url: sourceUrl, action: "unchanged" };
   }
   if (fetched.status === "error") {
@@ -97,7 +102,7 @@ async function pull(bill: BillRow, version: ParsedVersion, url: string, options:
     bytes: fetched.bytes,
     etag: fetched.etag,
     lastModified: fetched.lastModified,
-    sourceModified: httpDate(fetched.lastModified),
+    sourceModified: httpDate(postedDate || null) || httpDate(fetched.lastModified),
     text,
     pageCount,
   });
@@ -115,10 +120,60 @@ function tally(report: SyncReport, result: ItemResult) {
   if (result.extracted === false) report.extractFailed += 1;
 }
 
+async function applyFeed(entry: FeedEntry, options: SyncOptions, report: SyncReport, sleep: (ms: number) => Promise<void>, pause: number) {
+  const ensured = await ensureBill(getPool(), entry);
+  if ("error" in ensured) {
+    const result = { ok: false, bill: entry.billRaw, error: ensured.error };
+    report.results.push(result);
+    tally(report, result);
+    return;
+  }
+  if (ensured.created) report.created.push({ bill: ensured.bill.bill_number, bdr: ensured.bill.bdr_number, id: ensured.bill.id });
+  const plan = feedVersionPlan(entry);
+  if (!plan.length) {
+    const result = { ok: false, bill: ensured.bill.bill_number, error: "feed entry has no pdf_url" };
+    report.results.push(result);
+    tally(report, result);
+    return;
+  }
+  for (const version of plan) {
+    if (version.skip) {
+      const result = { ok: true, bill: ensured.bill.bill_number, version_label: version.version, url: version.url, action: "missing" as const, error: version.skip };
+      report.results.push(result);
+      tally(report, result);
+      continue;
+    }
+    const parsed = parseVersion(version.version) || parseVersion(version.url);
+    if (!parsed) {
+      const result = { ok: false, bill: ensured.bill.bill_number, version_label: version.version, url: version.url, error: "version label was not recognized" };
+      report.results.push(result);
+      tally(report, result);
+      continue;
+    }
+    const result = await pull(ensured.bill, parsed, version.url, options, version.postedDate);
+    report.results.push(result);
+    tally(report, result);
+    if (pause > 0) await sleep(pause);
+  }
+}
+
 export async function syncBillTexts(options: SyncOptions = {}): Promise<SyncReport> {
-  const report: SyncReport = { ok: true, scanned: 0, fetched: 0, unchanged: 0, missing: 0, extractFailed: 0, failed: [], results: [] };
+  const report: SyncReport = { ok: true, scanned: 0, fetched: 0, unchanged: 0, missing: 0, extractFailed: 0, failed: [], created: [], results: [] };
   const pause = options.pauseMs ?? 250;
   const sleep = options.sleep ?? defaultSleep;
+  let feedDone = 0;
+  for (const raw of options.feed ?? []) {
+    feedDone += 1;
+    const parsed = parseFeedEntry(raw);
+    if ("error" in parsed) {
+      const result = { ok: false, bill: "", error: parsed.error };
+      report.results.push(result);
+      tally(report, result);
+      continue;
+    }
+    options.onProgress?.({ bill: parsed.entry.billRaw, done: feedDone, total: options.feed?.length ?? feedDone });
+    await applyFeed(parsed.entry, options, report, sleep, pause);
+  }
   for (const item of options.items ?? []) {
     const version = parseVersion(item.version_label) || parseVersion(item.url);
     if (!item.bill.trim() || !version) {
