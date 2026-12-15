@@ -148,6 +148,14 @@ export function PartyDonut({
   );
 }
 
+function IssueTick({ x = 0, y = 0, payload }: { x?: string | number; y?: string | number; payload?: { value?: string } }) {
+  return (
+    <text x={x} y={y} dy={4} textAnchor="end" fill="#2a3142" fontSize={11}>
+      {payload?.value}
+    </text>
+  );
+}
+
 export function IssueBars({
   data,
   selected = [],
@@ -165,7 +173,7 @@ export function IssueBars({
     <ResponsiveContainer width="100%" height={h}>
       <BarChart data={data} layout="vertical" margin={{ top: 0, right: 34, bottom: 0, left: 0 }} barCategoryGap={5}>
         <XAxis type="number" hide />
-        <YAxis type="category" dataKey="tag" width={138} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#2a3142" }} />
+        <YAxis type="category" dataKey="tag" width={138} tickLine={false} axisLine={false} tick={IssueTick} interval={0} />
         <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
         <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} label={{ position: "right", fontSize: 11.5, fill: "#5d6576" }} onClick={(entry) => onSelect?.(String((entry as { tag?: string }).tag ?? (entry as { payload?: { tag: string } }).payload?.tag))} style={{ cursor: onSelect ? "pointer" : "default" }}>
           {data.map((row) => (

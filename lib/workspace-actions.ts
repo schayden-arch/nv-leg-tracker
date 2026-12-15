@@ -164,7 +164,7 @@ export async function deleteView(id: string, entity: string) {
   return run(async () => {
   await requirePerson();
   await getPool().query("delete from saved_views where id = $1", [id]);
-  revalidatePath(entity === "bills" ? "/bills" : "/tasks");
+  revalidatePath(entity === "bills" ? "/bills" : entity === "tasks" ? "/tasks" : "/projects");
   });
 }
 
