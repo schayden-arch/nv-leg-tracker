@@ -147,8 +147,8 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
                 <span className="main-text"><strong>{person.name}</strong><small>{person.role} · {person.party}</small></span>
               </Link>
             ))}
+            <p className="faint"><Link href={billHref(bill)}>Permalink</Link></p>
           </section>
-          <p className="faint"><Link href={billHref(bill)}>Permalink</Link></p>
         </aside>
       </div>
     </>
