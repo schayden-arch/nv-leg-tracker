@@ -31,14 +31,14 @@ export function SessionTrack({ deadlines }: { deadlines: Array<{ name: string; d
     <div data-track={mode}>
       <div className="session-track" aria-hidden="true" hidden={mode === "list"}>
         <span className="rail-line" />
-        <span className="rail-fill" style={{ width: `${at(today)}%` }} />
+        <span className="rail-fill" style={{ ["--w" as string]: `${at(today)}%` }} />
         {marks.map((mark) => (
-          <span key={mark.date + mark.label} className="mark" style={{ left: `${at(mark.date)}%`, ["--c" as string]: mark.color }}>
+          <span key={mark.date + mark.label} className="mark" style={{ ["--at" as string]: `${at(mark.date)}%`, ["--c" as string]: mark.color }}>
             <i />
           </span>
         ))}
-        <span className="mark" style={{ left: `${at(today)}%`, ["--c" as string]: "#0b1020" }}>
-          <i style={{ width: 10, height: 10, background: "#0b1020", boxShadow: "0 0 0 4px rgba(11,16,32,0.12)" }} />
+        <span className="mark" style={{ ["--at" as string]: `${at(today)}%`, ["--c" as string]: "#0b1020" }}>
+          <i className="today-dot" />
         </span>
       </div>
       <ul className="track-legend">

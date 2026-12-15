@@ -28,7 +28,7 @@ export default async function CommitteePage({ params }: { params: Promise<{ slug
           <ul className="list">
             {data.members.map((member) => (
               <li key={member.id}>
-                <Link href={`/legislators/${member.id}`} className="row" style={{ gap: 8 }}>
+                <Link href={`/legislators/${member.id}`} className="row">
                   <Avatar id={member.id} name={member.name} party={member.party} hasPhoto={member.photo} size="sm" />
                   <span className="main-text"><strong>{member.name}</strong><small>{member.role} · {member.party}</small></span>
                 </Link>
@@ -41,7 +41,7 @@ export default async function CommitteePage({ params }: { params: Promise<{ slug
           {data.bills.length === 0 ? <p className="muted">None referred yet.</p> : (
             <ul className="list">{data.bills.map((bill) => <li key={bill.id} className="list-row"><Link href={billHref(bill)}>{billLabel(bill)} · {bill.title || "Untitled"}</Link><StatusPill status={bill.status} /></li>)}</ul>
           )}
-          <h2 style={{ marginTop: 18 }}>Hearings</h2>
+          <h2 className="section-follow">Hearings</h2>
           {data.hearings.length === 0 ? <p className="muted">No hearings on the calendar.</p> : data.hearings.map((hearing) => <p key={hearing.id}><Link href={`/hearings/${hearing.id}`}>{formatWhen(hearing.starts_at)} · {hearing.type || "Hearing"}</Link></p>)}
         </section>
       </div>

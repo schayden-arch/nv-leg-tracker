@@ -299,7 +299,7 @@ export function NoteEditor({
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon /></button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus /></button>
         <span className="spacer" />
-        <span className="faint" style={{ fontSize: 12 }}>{status}</span>
+        <span className="faint note-status">{status}</span>
       </div>
       <EditorContent editor={editor} />
       {history.length ? (
