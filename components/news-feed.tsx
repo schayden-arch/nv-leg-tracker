@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Newspaper, RefreshCw } from "lucide-react";
+import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
 import { attachNewsToBill, dismissNewsLink, pinNewsLink } from "@/lib/news/actions";
@@ -20,6 +21,38 @@ function Mark({ domain }: { domain: string | null }) {
   return <img className="favicon" alt="" src={`/favicons/${host}.svg`} onError={() => setOff(true)} />;
 }
 
+function AttachBill({ recordId, sourceName }: { recordId: string; sourceName: string }) {
+  const save = useSave();
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [number, setNumber] = useState("");
+  const [note, setNote] = useState("");
+  return (
+    <div className="news-actions" ref={box}>
+      <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((value) => !value)}>Attach</button>
+      <Popover open={open} onClose={() => setOpen(false)} label="Attach to bill" boundary={box} className="attach-pop">
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          void save("Story", () => attachNewsToBill(recordId, number)).then((result) => {
+            if (!result.ok) {
+              setNote(result.error);
+              return;
+            }
+            setNote(`Attached to ${number.replace(/\s+/g, "").toUpperCase()}`);
+            setNumber("");
+            setOpen(false);
+          });
+        }}>
+          <input className="input" value={number} onChange={(event) => setNumber(event.target.value)} placeholder="AB104" aria-label={`Attach ${sourceName} to a bill`} />
+          <button type="submit" className="btn btn-sm">Attach to bill</button>
+        </form>
+        {note ? <span className="faint">{note}</span> : null}
+      </Popover>
+      {!open && note ? <span className="faint">{note}</span> : null}
+    </div>
+  );
+}
+
 export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: FeedCard[]; billId?: string; title?: string }) {
   const [items, setItems] = useState(initial);
   const [type, setType] = useState("");
@@ -30,8 +63,6 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
   const [readIds, setReadIds] = useState<string[]>([]);
   const [fresh, setFresh] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [billNo, setBillNo] = useState<Record<string, string>>({});
-  const [note, setNote] = useState<Record<string, string>>({});
   const save = useSave();
 
   async function reload() {
@@ -123,14 +154,20 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
             const label = item.title || item.excerpt || item.sourceName;
             return (
               <li key={item.id} className={`news-card${readIds.includes(item.id) ? " is-read" : ""}`}>
-                <div className="row">
-                  <Mark domain={item.domain} />
-                  <span className="main-text">
-                    <strong>{item.sourceName}</strong>
-                    <small>{item.sourceType.replace("_", " ")}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)}</small>
-                  </span>
-                  {item.sentiment ? <span className="pill" style={{ ["--c" as string]: SENTIMENT_COLORS[item.sentiment] || "#94a3b8" }}>{item.sentiment}</span> : null}
-                  {possible ? <span className="pill">Possible match</span> : null}
+                <div className="news-byline">
+                  <div className="news-source">
+                    <Mark domain={item.domain} />
+                    <span className="main-text">
+                      <strong>{item.sourceName}</strong>
+                      <small>{item.sourceType.replace("_", " ")}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)}</small>
+                    </span>
+                  </div>
+                  {item.sentiment || possible ? (
+                    <div className="news-pills">
+                      {item.sentiment ? <span className="pill" data-single-line style={{ ["--c" as string]: SENTIMENT_COLORS[item.sentiment] || "#94a3b8" }}>{item.sentiment}</span> : null}
+                      {possible ? <span className="pill" data-single-line>Possible match</span> : null}
+                    </div>
+                  ) : null}
                 </div>
                 {item.url ? (
                   <a className="news-title" href={item.url} target="_blank" rel="noreferrer" onClick={() => markRead(item.id)}>{label} <ExternalLink size={13} /></a>
@@ -154,24 +191,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
                     }}>Pin</button>
                   </div>
                 ) : null}
-                {!billId && item.kind === "news" ? (
-                  <form className="news-actions" onSubmit={(event) => {
-                    event.preventDefault();
-                    const number = billNo[item.id] || "";
-                    void save("Story", () => attachNewsToBill(item.recordId, number)).then((result) => {
-                      if (!result.ok) {
-                        setNote((current) => ({ ...current, [item.id]: result.error }));
-                        return;
-                      }
-                      setNote((current) => ({ ...current, [item.id]: `Attached to ${number.replace(/\s+/g, "").toUpperCase()}` }));
-                      setBillNo((current) => ({ ...current, [item.id]: "" }));
-                    });
-                  }}>
-                    <input className="input" value={billNo[item.id] || ""} onChange={(event) => setBillNo((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="AB104" aria-label={`Attach ${item.sourceName} to a bill`} />
-                    <button type="submit" className="btn btn-sm">Attach to bill</button>
-                    {note[item.id] ? <span className="faint">{note[item.id]}</span> : null}
-                  </form>
-                ) : null}
+                {!billId && item.kind === "news" ? <AttachBill recordId={item.recordId} sourceName={item.sourceName} /> : null}
               </li>
             );
           })}

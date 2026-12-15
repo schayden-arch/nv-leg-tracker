@@ -324,7 +324,10 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
         })}
       </ul>
       <div className="card flush data-scroll table-pin">
-        <table className="data">
+        <table className="data explorer">
+          <colgroup>
+            <col className="col-check" /><col className="col-num" /><col className="col-title" /><col className="col-status" /><col className="col-sponsor" /><col className="col-committee" /><col className="col-hearing" /><col className="col-changed" /><col className="col-priority" /><col className="col-position" />
+          </colgroup>
           <thead>
             <tr>
               <th className="check-cell"><input type="checkbox" aria-label="Select all" checked={selected.length === rows.length && rows.length > 0} onChange={onToggleAll} /></th>

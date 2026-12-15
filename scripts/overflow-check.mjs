@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import pg from "pg";
+import { lineCount } from "./single-line.mjs";
 
 const base = process.env.OVERFLOW_BASE || "http://127.0.0.1:3010";
 const widths = process.env.OVERFLOW_WIDTHS ? process.env.OVERFLOW_WIDTHS.split(",").map(Number) : [1440, 1024, 768, 390];
@@ -45,7 +46,8 @@ for (const width of widths) {
     }
     await page.waitForSelector("h1", { timeout: 20000 }).catch(() => undefined);
     if (await page.locator(".recharts-wrapper").count()) await page.waitForTimeout(800);
-    const problems = await page.evaluate(() => {
+    const problems = await page.evaluate((countLinesSource) => {
+      const countLines = new Function(`return (${countLinesSource})`)();
       const vw = document.documentElement.clientWidth;
       const found = [];
       const textOf = (el) => (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 70);
@@ -145,8 +147,33 @@ for (const width of widths) {
           if (found.length > 12) break;
         }
       }
+      for (const el of document.querySelectorAll(".pill, .chip, [data-single-line]")) {
+        if (!shown(el)) continue;
+        const text = textOf(el) || el.getAttribute("aria-label") || "single line";
+        const kind = el.matches(".pill") ? "pill" : el.matches(".chip") ? "chip" : "single line";
+        const texts = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          if (walker.currentNode.textContent.trim()) texts.push(walker.currentNode);
+        }
+        if (texts.length) {
+          const range = document.createRange();
+          range.setStart(texts[0], 0);
+          const last = texts[texts.length - 1];
+          range.setEnd(last, last.textContent.length);
+          const rects = [...range.getClientRects()].map((rect) => ({ top: rect.top, width: rect.width, height: rect.height }));
+          if (countLines(rects) > 1) found.push(`${kind} wraps: ${text}`);
+        }
+        if (kind === "pill") {
+          const clip = clipped(el);
+          if (clip) found.push(`pill clipped: ${text} by ${clip}`);
+          const style = getComputedStyle(el);
+          const cuts = style.overflowX === "hidden" || style.overflowX === "clip" || style.overflowY === "hidden" || style.overflowY === "clip";
+          if (cuts && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)) found.push(`pill clipped: ${text}`);
+        }
+      }
       return found;
-    });
+    }, lineCount.toString());
     if (width <= 700 && path === "/") {
       problems.push(...await page.evaluate(() => {
         const extra = [];

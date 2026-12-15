@@ -293,6 +293,7 @@ p { margin: 0; }
   background: #fff;
   font-size: 12.5px; font-weight: 550; color: var(--ink-2);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 120ms ease;
 }
 .chip:hover { border-color: #d3d6df; color: var(--ink); }
@@ -810,7 +811,12 @@ button.cal-day { width: 100%; border-top: 0; border-left: 0; background: transpa
 .news-tools .input, .news-tools .select, .news-actions .input { min-width: 0; flex: 1 1 160px; max-width: 100%; }
 .news-title { display: inline-flex; gap: 6px; align-items: center; font-weight: 650; margin-top: 6px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .news-summary { margin: 4px 0 0; color: var(--ink-2); overflow-wrap: anywhere; }
-.news-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; min-width: 0; }
+.news-actions { position: relative; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; min-width: 0; }
+.news-byline { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.news-source { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.news-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.attach-pop { top: calc(100% + 6px); left: 0; display: flex; flex-direction: column; gap: 8px; width: min(280px, calc(100vw - 16px)); padding: 10px; }
+.attach-pop .input { width: 100%; }
 .also-in { margin: 4px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .favicon { width: 16px; height: 16px; border-radius: 4px; flex: none; }
 .favicon-fallback { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: var(--accent-50); color: var(--accent); font-size: 10px; font-weight: 700; flex: none; }
@@ -883,7 +889,15 @@ textarea.input { min-height: 96px; resize: vertical; width: 100%; }
 .cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .cal-nav strong { margin: 0 auto; }
 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
-.card .pill, .bill-hero .pill, .card .btn, .bill-hero .btn { max-width: 100%; white-space: normal; height: auto; min-height: 22px; }
+.card .btn, .bill-hero .btn { max-width: 100%; white-space: normal; height: auto; min-height: 22px; }
+.pill, .chip, .card .pill, .card .chip, .bill-hero .pill, .bill-hero .chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: max-content;
+  max-width: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
 .bill-cards { display: none; flex-direction: column; gap: var(--gap); }
 .charts-toggle { display: none; }
 @media (max-width: 700px) {
@@ -896,7 +910,9 @@ textarea.input { min-height: 96px; resize: vertical; width: 100%; }
   .step-short { display: none; }
   .track-legend { flex-direction: column; align-items: flex-start; gap: 8px; }
   .track-foot { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; }
-  .select-pop .popover, .menu-end .popover, .list-picker, .sheet-pop { position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-width: none; max-height: 70vh; overflow: auto; z-index: 80; }
+  .select-pop .popover, .menu-end .popover, .list-picker, .sheet-pop, .attach-pop { position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-width: none; max-height: 70vh; overflow: auto; z-index: 80; }
+  .news-byline { flex-direction: column; align-items: stretch; gap: 6px; }
+  .news-pills { justify-content: flex-start; }
   .data-scroll { display: none; }
   .bill-cards { display: flex; }
   .charts-desktop { display: none; }
@@ -908,6 +924,20 @@ textarea.input { min-height: 96px; resize: vertical; width: 100%; }
   .people-filter-close { display: inline-flex; }
 }
 .table-pin { max-width: 100%; overflow: visible; }
+@media (max-width: 1200px) {
+  .data-scroll.table-pin { overflow-x: auto; }
+  table.data.explorer { width: 1280px; min-width: 1280px; }
+  table.data.explorer .col-check { width: 44px; }
+  table.data.explorer .col-num { width: 84px; }
+  table.data.explorer .col-title { width: 172px; }
+  table.data.explorer .col-status { width: 200px; }
+  table.data.explorer .col-sponsor { width: 168px; }
+  table.data.explorer .col-committee { width: 168px; }
+  table.data.explorer .col-hearing { width: 112px; }
+  table.data.explorer .col-changed { width: 112px; }
+  table.data.explorer .col-priority { width: 110px; }
+  table.data.explorer .col-position { width: 110px; }
+}
 .table-pin thead th { position: sticky; top: 72px; background: #fff; z-index: 1; }
 .data { width: 100%; }
 .row-link { color: inherit; font-weight: 650; }
