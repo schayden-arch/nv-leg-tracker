@@ -82,7 +82,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
             <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           </section>
-          <section className="card">
+          <section className="card" id="bill-note" tabIndex={-1}>
             <h2>Notes</h2>
             <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>
             <NoteEditor ownerType="bill" ownerId={bill.id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />

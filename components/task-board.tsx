@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
 import { EmptyState } from "@/components/ui";
@@ -13,13 +13,16 @@ const COLUMNS = ["To Do", "In Progress", "Blocked", "Done"];
 const PRIORITIES = ["High", "Medium", "Low", "None"];
 type BillChoice = { id: string; label: string; title: string | null };
 
-export function TaskBoard({ tasks, projects, projectId, bills = [] }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string; bills?: BillChoice[] }) {
+export function TaskBoard({ tasks, projects, projectId, bills = [], compose = false, focusId = null }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string; bills?: BillChoice[]; compose?: boolean; focusId?: string | null }) {
   const router = useRouter();
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  const titleRef = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"mine" | "board">("mine");
   const [items, setItems] = useState(tasks);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(focusId);
   useEffect(() => { setItems(tasks); }, [tasks]);
+  useEffect(() => { if (compose) titleRef.current?.focus(); }, [compose]);
+  useEffect(() => { if (focusId) setOpenId(focusId); }, [focusId]);
   const groups = useMemo(() => ({
     overdue: items.filter((task) => taskLane(task, today) === "overdue"),
     today: items.filter((task) => taskLane(task, today) === "today"),
@@ -55,7 +58,7 @@ export function TaskBoard({ tasks, projects, projectId, bills = [] }: { tasks: T
         router.refresh();
       }}>
         <Plus size={16} />
-        <input name="title" placeholder="Add a task" required aria-label="Task" />
+        <input ref={titleRef} name="title" placeholder="Add a task" required aria-label="Task" />
         <input type="date" name="due" aria-label="Due date" />
         <input type="datetime-local" name="reminder" aria-label="Reminder" />
         <select name="priority" defaultValue="Medium" aria-label="Priority">{PRIORITIES.map((item) => <option key={item}>{item}</option>)}</select>

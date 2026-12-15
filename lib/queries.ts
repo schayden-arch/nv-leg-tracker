@@ -172,16 +172,16 @@ export async function search(q: string) {
   const db = getPool();
   const term = q.trim();
   const like = `%${term.replace(/[%_]/g, "")}%`;
-  const compact = term.replace(/\s+/g, "").toUpperCase();
-  const [bills, people, committees] = await Promise.all([
+  const compact = term.replace(/[^a-z0-9]/gi, "").toUpperCase();
+  const [bills, people, committees, notes, tasks, projects, pages, news] = await Promise.all([
     db.query(
       `select b.bill_number, b.bdr_number, b.title, b.status
        from bills b
-       where upper(replace(coalesce(b.bill_number, ''), ' ', '')) like $2 || '%'
-          or upper(replace(b.bdr_number, ' ', '')) like '%' || $2 || '%'
+       where upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) like $2 || '%'
+          or upper(regexp_replace(b.bdr_number, '[^A-Za-z0-9]', '', 'g')) like '%' || $2 || '%'
           or b.title ilike $1 or b.requester ilike $1
-       order by case when upper(coalesce(b.bill_number, '')) = $2 then 0
-                     when upper(replace(coalesce(b.bill_number, ''), ' ', '')) like $2 || '%' then 1 else 2 end,
+       order by case when upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) = $2 then 0
+                     when upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) like $2 || '%' then 1 else 2 end,
                 ${BILL_ORDER}
        limit 8`,
       [like, compact],
@@ -192,10 +192,33 @@ export async function search(q: string) {
       [like],
     ),
     db.query(`select name, house from committees where name ilike $1 order by name limit 4`, [like]),
+    db.query(
+      `select d.plain_text, b.bill_number, b.bdr_number, p.name as project_name, pg.title as page_title,
+              d.bill_id, d.project_id, d.page_id
+       from documents d
+       left join bills b on b.id = d.bill_id
+       left join projects p on p.id = d.project_id
+       left join pages pg on pg.id = d.page_id
+       where d.plain_text ilike $1 or d.search_vector @@ plainto_tsquery('english', $2)
+       limit 5`,
+      [like, term],
+    ),
+    db.query(
+      `select id, title from tasks where title ilike $1 or coalesce(notes, '') ilike $1 order by due_date nulls last limit 5`,
+      [like],
+    ),
+    db.query(`select id, name, summary from projects where name ilike $1 or coalesce(summary, '') ilike $1 order by name limit 5`, [like]),
+    db.query(`select id, title from pages where title ilike $1 order by title limit 5`, [like]),
+    db.query(
+      `select title, url, source_name from news_items
+       where title ilike $1 or coalesce(excerpt, '') ilike $1
+       order by published_at desc nulls last limit 5`,
+      [like],
+    ),
   ]);
   return {
     bills: bills.rows.map((row) => ({
-      href: `/bills/${row.bill_number || `bdr-${String(row.bdr_number).replace(/ /g, "~")}`}`,
+      href: billHref(row),
       number: billLabel(row),
       title: row.title,
       status: row.status,
@@ -206,7 +229,40 @@ export async function search(q: string) {
       detail: [row.house, row.district ? `District ${row.district}` : null, row.party].filter(Boolean).join(" · "),
     })),
     committees: committees.rows.map((row) => ({ href: `/committees/${committeeSlug(row.name)}`, name: row.name, detail: row.house })),
+    notes: notes.rows.map((row) => ({
+      href: row.bill_id ? billHref(row) : row.project_id ? `/projects/${row.project_id}` : `/pages/${row.page_id}`,
+      label: row.bill_id ? billLabel(row) : row.project_name || row.page_title || "Note",
+      detail: String(row.plain_text || "").replace(/\s+/g, " ").trim().slice(0, 90),
+    })),
+    tasks: tasks.rows.map((row) => ({ href: `/tasks?task=${row.id}`, label: row.title as string, detail: "Task" })),
+    projects: projects.rows.map((row) => ({ href: `/projects/${row.id}`, label: row.name as string, detail: row.summary || "Project" })),
+    pages: pages.rows.map((row) => ({ href: `/pages/${row.id}`, label: row.title as string, detail: "Page" })),
+    news: news.rows.map((row) => ({ href: row.url as string, label: (row.title as string) || row.url, detail: row.source_name as string })),
   };
+}
+
+export async function nextHearing(slug: string | null) {
+  await requirePerson();
+  const db = getPool();
+  const bill = slug
+    ? (await db.query(
+        `select id from bills where lower(bill_number) = lower($1) or lower(bdr_number) = lower($2) limit 1`,
+        [slug, slug.startsWith("bdr-") ? slug.slice(4).replace(/~/g, " ") : slug],
+      )).rows[0]
+    : null;
+  const result = await db.query(
+    `select h.id
+     from hearings h
+     join agenda_items a on a.hearing_id = h.id
+     join bills b on b.id = a.bill_id
+     left join bill_stances s on s.bill_id = b.id
+     where h.starts_at >= now() - interval '3 hours'
+       and ($1::uuid is null or b.id = $1::uuid)
+     order by case when $1::uuid is not null then 0 when ${YOURS} then 0 else 1 end, h.starts_at
+     limit 1`,
+    [bill?.id ?? null],
+  );
+  return result.rows[0] ? `/hearings/${result.rows[0].id}` : null;
 }
 
 export async function calendarAll() {

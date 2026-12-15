@@ -118,6 +118,18 @@ export async function setStanceField(billId: string, field: "position" | "priori
   revalidatePath("/bills");
 }
 
+export async function addBillSlugToList(slug: string, name: string) {
+  await requirePerson();
+  const key = slug.startsWith("bdr-") ? slug.slice(4).replace(/~/g, " ") : slug;
+  const bill = await getPool().query(
+    `select id from bills where lower(bill_number) = lower($1) or lower(bdr_number) = lower($1) limit 1`,
+    [key],
+  );
+  const id = bill.rows[0]?.id as string | undefined;
+  if (!id) return null;
+  return createList(name, id);
+}
+
 export async function createList(name: string, billId: string) {
   await requirePerson();
   const label = name.trim();
