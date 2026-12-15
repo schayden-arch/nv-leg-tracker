@@ -1,6 +1,10 @@
+import { isNevadaIndependent } from "@/lib/news/relevance";
 import { CONFIG, MAX_WEIGHT, type RankingSettings } from "@/lib/news/sources";
 
-export type MatchKind = "bill_number" | "bdr_number" | "keyword" | null;
+export type MatchKind = "bill_number" | "bdr_number" | "keyword" | "pinned" | null;
+
+export const INDEPENDENT_BOOST = 15;
+export const INDEPENDENT_BOOST_HOURS = 36;
 
 export type Engagement = { likes?: number | null; reposts?: number | null; replies?: number | null; quotes?: number | null } | null;
 
@@ -13,7 +17,7 @@ export function recencyFactor(publishedAt: Date | string | null | undefined, now
 }
 
 export function matchFactor(kind: MatchKind, settings: RankingSettings = CONFIG.settings.ranking): number {
-  if (kind === "bill_number") return settings.match.billNumber;
+  if (kind === "bill_number" || kind === "pinned") return settings.match.billNumber;
   if (kind === "bdr_number") return settings.match.bdrNumber;
   if (kind === "keyword") return settings.match.keyword;
   return 0;
@@ -72,6 +76,21 @@ export function rankScore(
 }
 
 export function strongerMatch(a: MatchKind, b: MatchKind): MatchKind {
-  const order: MatchKind[] = ["bill_number", "bdr_number", "keyword", null];
+  const order: MatchKind[] = ["bill_number", "pinned", "bdr_number", "keyword", null];
   return order.indexOf(a) <= order.indexOf(b) ? a : b;
+}
+
+/** The Independent leads only while the story is still fresh. Older pieces rank on their own. */
+export function independentBoost(
+  publishedAt: Date | string | null | undefined,
+  now: Date,
+  domain: string | null | undefined,
+  sourceName: string | null | undefined,
+): number {
+  if (!publishedAt || !isNevadaIndependent(domain, sourceName)) return 0;
+  const time = new Date(publishedAt).getTime();
+  if (!Number.isFinite(time)) return 0;
+  const age = now.getTime() - time;
+  if (age < 0 || age > INDEPENDENT_BOOST_HOURS * 3600000) return 0;
+  return INDEPENDENT_BOOST;
 }

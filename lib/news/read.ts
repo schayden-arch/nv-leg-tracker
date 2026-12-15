@@ -1,7 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { importanceScore, rankScore, type MatchKind } from "@/lib/news/rank";
-import { isLegislativeCoverage, isNevadaIndependent } from "@/lib/news/relevance";
+import { collapseWire } from "@/lib/news/dedupe";
+import { importanceScore, independentBoost, rankScore, type MatchKind } from "@/lib/news/rank";
 import { CONFIG } from "@/lib/news/sources";
 
 export type FeedCard = {
@@ -19,12 +19,18 @@ export type FeedCard = {
   sentiment: string | null;
   rank: number;
   match: string | null;
+  recordId: string;
+  alsoIn: string[];
 };
 
 const SOCIAL_SENTIMENT: Record<string, string> = { positive: "support", negative: "oppose", neutral: "neutral", mixed: "mixed" };
 
-function rankOf(row: { publishedAt: string | null; weight: number; match: MatchKind; engagement: { likes?: number; reposts?: number; replies?: number; quotes?: number } | null }): number {
-  return rankScore({ publishedAt: row.publishedAt, sourceWeight: row.weight, match: row.match, engagement: row.engagement });
+function rankOf(
+  row: { publishedAt: string | null; weight: number; match: MatchKind; engagement: { likes?: number; reposts?: number; replies?: number; quotes?: number } | null; domain: string | null; sourceName: string },
+  now: Date,
+): number {
+  const score = rankScore({ publishedAt: row.publishedAt, sourceWeight: row.weight, match: row.match, engagement: row.engagement }, now);
+  return score + independentBoost(row.publishedAt, now, row.domain, row.sourceName);
 }
 
 function byRank(a: FeedCard, b: FeedCard): number {
@@ -35,13 +41,14 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
   await requirePerson();
   const db = getPool();
   const limit = options.limit ?? 60;
-  const names = (await db.query<{ name: string }>("select name from legislators where name not ilike 'vacant%'")).rows.map((row) => row.name);
+  const now = new Date();
   const news = options.billId
     ? await db.query(
         `select n.id, n.url, n.source_name, n.source_domain, n.source_type, n.author, n.published_at, n.title, n.excerpt,
                 n.ai_summary, n.sentiment, n.source_weight, n.engagement, l.match
          from news_items n
          join news_item_bills l on l.news_item_id = n.id and l.bill_id = $1
+         where n.relevant
          order by n.published_at desc nulls last
          limit 400`,
         [options.billId],
@@ -50,6 +57,7 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
         `select n.id, n.url, n.source_name, n.source_domain, n.source_type, n.author, n.published_at, n.title, n.excerpt,
                 n.ai_summary, n.sentiment, n.source_weight, n.engagement, n.match_kind as match
          from news_items n
+         where n.relevant
          order by n.published_at desc nulls last
          limit 400`,
       );
@@ -82,7 +90,9 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
       summary: row.ai_summary,
       sentiment: row.sentiment,
       match,
-      rank: rankOf({ publishedAt, weight: Number(row.source_weight), match, engagement: row.engagement }),
+      rank: rankOf({ publishedAt, weight: Number(row.source_weight), match, engagement: row.engagement, domain: row.source_domain, sourceName: row.source_name }, now),
+      recordId: row.id,
+      alsoIn: [],
     });
   }
   for (const row of posts.rows) {
@@ -102,20 +112,12 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
       summary: row.ai_summary,
       sentiment: SOCIAL_SENTIMENT[row.sentiment] || row.sentiment,
       match: options.billId ? "bill_number" : null,
-      rank: rankOf({ publishedAt, weight: CONFIG.settings.ingestDefaultWeight, match: options.billId ? "bill_number" : null, engagement }),
+      rank: rankOf({ publishedAt, weight: CONFIG.settings.ingestDefaultWeight, match: options.billId ? "bill_number" : null, engagement, domain: "x.com", sourceName: row.author_handle ? `@${row.author_handle}` : "X" }, now),
+      recordId: row.id,
+      alsoIn: [],
     });
   }
-  const kept = cards.filter((card) => {
-    const linked = card.match === "bill_number" || card.match === "bdr_number";
-    return isLegislativeCoverage(`${card.title || ""} ${card.excerpt || ""} ${card.summary || ""}`, { names, linked });
-  });
-  kept.sort(byRank);
-  if (options.billId) return kept.slice(0, limit);
-  const independent = kept.filter((card) => isNevadaIndependent(card.domain, card.sourceName));
-  const others = kept.filter((card) => !isNevadaIndependent(card.domain, card.sourceName));
-  const lead = independent.slice(0, 12);
-  const rest = [...independent.slice(12), ...others].sort(byRank);
-  return [...lead, ...rest].slice(0, limit);
+  return collapseWire(cards).sort(byRank).slice(0, limit);
 }
 
 export function importanceOf(weight: number, match: MatchKind): number {

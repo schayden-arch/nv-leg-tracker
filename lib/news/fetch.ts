@@ -1,5 +1,6 @@
 import { getPool } from "@/lib/db";
 import { jobDelayMinutes, oldestCursor, pickBillBatch, type BillSearchMeta } from "@/lib/news/coverage";
+import { dedupeKey } from "@/lib/news/dedupe";
 import { compileMatcher, type BillRef } from "@/lib/news/match";
 import { mapLimited } from "@/lib/news/pool";
 import { isLegislativeCoverage, isNevadaPoliticsFeed } from "@/lib/news/relevance";
@@ -80,37 +81,76 @@ async function pull(url: string, source: NewsSource, query: string, fetchImpl: t
   return { response, saved };
 }
 
-async function storeItem(source: NewsSource, item: ReturnType<typeof parseFeed>[number], links: Array<{ id: string; match: "bill_number" | "bdr_number" | "keyword" }>) {
+function canonicalLink(item: ReturnType<typeof parseFeed>[number], source: NewsSource): string | null {
+  if (item.publisherUrl && !/news\.google\.com/i.test(item.publisherUrl)) return item.publisherUrl;
+  if (!source.aggregator && item.url && !/news\.google\.com/i.test(item.url)) return item.url;
+  return null;
+}
+
+export async function storeItem(source: NewsSource, item: ReturnType<typeof parseFeed>[number], links: Array<{ id: string; match: "bill_number" | "bdr_number" | "keyword" }>) {
   const domain = hostOf(item.publisherUrl) || (source.aggregator ? null : hostOf(item.url)) || source.domain;
+  const canonical = canonicalLink(item, source);
+  const key = dedupeKey(item.title, domain, item.publishedAt);
   const weight = itemWeight(source, domain);
   const blocked = source.noAi || noAiDomain(domain);
   const strongest = links.some((link) => link.match === "bill_number") ? "bill_number" : links.some((link) => link.match === "bdr_number") ? "bdr_number" : links[0]?.match ?? null;
-  const result = await getPool().query(
-    `insert into news_items (
-       url, source_id, source_name, source_domain, source_type, author, published_at, title, excerpt,
-       ai_summary, no_ai, source_weight, match_kind
-     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,null,$10,$11,$12)
-     on conflict (url) do update set
-       source_name = excluded.source_name,
-       source_domain = coalesce(excluded.source_domain, news_items.source_domain),
-       title = coalesce(excluded.title, news_items.title),
-       excerpt = coalesce(excluded.excerpt, news_items.excerpt),
-       author = coalesce(excluded.author, news_items.author),
-       published_at = coalesce(excluded.published_at, news_items.published_at),
-       source_weight = excluded.source_weight,
-       no_ai = excluded.no_ai,
-       ai_summary = case when excluded.no_ai then null else news_items.ai_summary end,
-       match_kind = coalesce(excluded.match_kind, news_items.match_kind),
-       fetched_at = now()
-     returning id`,
-    [item.url, source.id, item.publisherName || source.name, domain, source.itemType, item.author, item.publishedAt, item.title, item.excerpt, blocked, weight, strongest],
+  const found = await getPool().query<{ id: string; url: string }>(
+    `select id, url from news_items
+     where url = $1
+        or ($2::text is not null and canonical_url = $2)
+        or ($3::text is not null and dedupe_key = $3)
+     order by (url = $1) desc
+     limit 1`,
+    [item.url, canonical, key],
   );
-  const id = result.rows[0].id as string;
+  let id: string;
+  if (found.rows[0]) {
+    id = found.rows[0].id;
+    const keepUrl = /news\.google\.com/i.test(found.rows[0].url) && canonical ? canonical : found.rows[0].url;
+    await getPool().query(
+      `update news_items set
+         url = $2, canonical_url = coalesce($3, canonical_url), source_name = $4,
+         source_domain = coalesce($5, source_domain), title = coalesce($6, title),
+         excerpt = coalesce($7, excerpt), author = coalesce($8, author),
+         published_at = coalesce($9, published_at), source_weight = $10, no_ai = $11,
+         ai_summary = case when $11 then null else ai_summary end,
+         match_kind = coalesce($12, match_kind), dedupe_key = coalesce($13, dedupe_key),
+         relevant = true, fetched_at = now()
+       where id = $1`,
+      [id, keepUrl, canonical, item.publisherName || source.name, domain, item.title, item.excerpt, item.author, item.publishedAt, weight, blocked, strongest, key],
+    );
+  } else {
+    const result = await getPool().query(
+      `insert into news_items (
+         url, canonical_url, source_id, source_name, source_domain, source_type, author, published_at, title, excerpt,
+         ai_summary, no_ai, source_weight, match_kind, dedupe_key, relevant
+       ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,null,$11,$12,$13,$14,true)
+       on conflict (url) do update set
+         canonical_url = coalesce(excluded.canonical_url, news_items.canonical_url),
+         source_name = excluded.source_name,
+         source_domain = coalesce(excluded.source_domain, news_items.source_domain),
+         title = coalesce(excluded.title, news_items.title),
+         excerpt = coalesce(excluded.excerpt, news_items.excerpt),
+         author = coalesce(excluded.author, news_items.author),
+         published_at = coalesce(excluded.published_at, news_items.published_at),
+         source_weight = excluded.source_weight,
+         no_ai = excluded.no_ai,
+         ai_summary = case when excluded.no_ai then null else news_items.ai_summary end,
+         match_kind = coalesce(excluded.match_kind, news_items.match_kind),
+         dedupe_key = coalesce(excluded.dedupe_key, news_items.dedupe_key),
+         relevant = true,
+         fetched_at = now()
+       returning id`,
+      [item.url, canonical, source.id, item.publisherName || source.name, domain, source.itemType, item.author, item.publishedAt, item.title, item.excerpt, blocked, weight, strongest, key],
+    );
+    id = result.rows[0].id as string;
+  }
   for (const link of links) {
     await getPool().query(
       `insert into news_item_bills (news_item_id, bill_id, match) values ($1, $2, $3)
        on conflict (news_item_id, bill_id) do update set match = case
          when news_item_bills.match = 'bill_number' or excluded.match = 'bill_number' then 'bill_number'
+         when news_item_bills.match = 'pinned' and excluded.match <> 'bill_number' then 'pinned'
          when news_item_bills.match = 'bdr_number' or excluded.match = 'bdr_number' then 'bdr_number'
          else excluded.match end`,
       [id, link.id, link.match],
