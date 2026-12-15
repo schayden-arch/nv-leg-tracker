@@ -208,7 +208,8 @@ export async function calendarAll() {
   const db = getPool();
   const [hearings, deadlines] = await Promise.all([
     db.query(
-      `select h.id, h.starts_at, h.type, h.event, h.outcome, c.name as committee,
+      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              h.type, h.event, h.outcome, c.name as committee,
               coalesce(json_agg(json_build_object(
                 'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title
               ) order by a.sort_order) filter (where b.id is not null), '[]') as agenda
@@ -222,8 +223,8 @@ export async function calendarAll() {
     db.query(`select name, deadline_date::text, description from deadlines order by deadline_date`),
   ]);
   return {
-    hearings: hearings.rows.map((row) => ({ ...row, starts_at: new Date(row.starts_at).toISOString() })) as Array<{
-      id: string; starts_at: string; type: string | null; event: string | null; outcome: string | null; committee: string;
+    hearings: hearings.rows.map((row) => ({ ...row, starts_at: new Date(row.starts_at).toISOString(), day: String(row.day) })) as Array<{
+      id: string; starts_at: string; day: string; type: string | null; event: string | null; outcome: string | null; committee: string;
       agenda: Array<{ bill_number: string | null; bdr_number: string; title: string | null }>;
     }>,
     deadlines: deadlines.rows as Array<{ name: string; deadline_date: string; description: string | null }>,
@@ -831,7 +832,7 @@ export async function calendar(month: string) {
   const db = getPool();
   const [hearings, deadlines] = await Promise.all([
     db.query(
-      `select h.id, h.starts_at, h.type, h.event, h.outcome, c.name as committee,
+      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, h.type, h.event, h.outcome, c.name as committee,
               coalesce(json_agg(json_build_object(
                 'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title
               ) order by a.sort_order) filter (where b.id is not null), '[]') as agenda

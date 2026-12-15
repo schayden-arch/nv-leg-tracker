@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatWhen } from "@/lib/format";
+import { formatWhen, hearingDay } from "@/lib/format";
 import type { TaskRow } from "@/lib/workspace";
 
-type Hearing = { id: string; starts_at: string; type: string | null; event: string | null; committee: string; agenda: Array<{ bill_number: string | null; bdr_number: string; title: string | null }> };
+type Hearing = { id: string; starts_at: string; day?: string; type: string | null; event: string | null; committee: string; agenda: Array<{ bill_number: string | null; bdr_number: string; title: string | null }> };
 type Deadline = { name: string; deadline_date: string; description: string | null };
 
 function dayKey(date: Date) {
@@ -21,13 +21,14 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: Hear
   const events = useMemo(() => {
     const map = new Map<string, string[]>();
     const add = (key: string, label: string) => map.set(key, [...(map.get(key) || []), label]);
-    for (const hearing of hearings) add(hearing.starts_at.slice(0, 10), hearing.committee);
+    for (const hearing of hearings) add(hearingDay(hearing), hearing.committee);
     for (const deadline of deadlines) add(deadline.deadline_date.slice(0, 10), deadline.name);
     for (const task of tasks) if (task.due) add(task.due.slice(0, 10), task.title);
     return map;
   }, [hearings, deadlines, tasks]);
   const selectedKey = dayKey(new Date(year, index, 15));
-  const monthHearings = hearings.filter((hearing) => hearing.starts_at.startsWith(`${year}-${String(index + 1).padStart(2, "0")}`));
+  const monthKey = `${year}-${String(index + 1).padStart(2, "0")}`;
+  const monthHearings = hearings.filter((hearing) => hearingDay(hearing).startsWith(monthKey));
   return (
     <div className="grid-2">
       <div className="card" style={{ padding: 12 }}>
