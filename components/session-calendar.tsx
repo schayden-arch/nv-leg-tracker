@@ -1,71 +1,100 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatWhen, hearingDay } from "@/lib/format";
-import type { TaskRow } from "@/lib/workspace";
+import Link from "next/link";
+import { clip, dayKey, marksFor, monthGrid, monthOf, type CalDeadline, type CalHearing, type CalTask } from "@/lib/calendar";
+import { billHref, billLabel, formatWhen, hearingDay, pacificToday } from "@/lib/format";
 
-type Hearing = { id: string; starts_at: string; day?: string; type: string | null; event: string | null; committee: string; agenda: Array<{ bill_number: string | null; bdr_number: string; title: string | null }> };
-type Deadline = { name: string; deadline_date: string; description: string | null };
+export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalHearing[]; deadlines: CalDeadline[]; tasks: CalTask[] }) {
+  const today = pacificToday();
+  const opening = monthOf(today);
+  const [cursor, setCursor] = useState(opening);
+  const [selected, setSelected] = useState(today);
+  const cells = monthGrid(cursor.year, cursor.month, today);
+  const marks = useMemo(() => marksFor(hearings, deadlines, tasks, hearingDay), [hearings, deadlines, tasks]);
+  const monthPrefix = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}`;
+  const label = new Date(cursor.year, cursor.month, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
+  const dayHearings = hearings.filter((hearing) => hearingDay(hearing) === selected);
+  const dayDeadlines = deadlines.filter((item) => item.deadline_date.slice(0, 10) === selected);
+  const dayTasks = tasks.filter((task) => task.due?.slice(0, 10) === selected);
+  const phoneDays = cells.filter((cell) => !cell.muted && (marks.get(cell.key) || []).length > 0);
 
-function dayKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
+  function shift(by: number) {
+    const next = new Date(cursor.year, cursor.month + by, 1);
+    setCursor({ year: next.getFullYear(), month: next.getMonth() });
+  }
 
-export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: Hearing[]; deadlines: Deadline[]; tasks: TaskRow[] }) {
-  const [month, setMonth] = useState(() => new Date(2027, 1, 1));
-  const year = month.getFullYear();
-  const index = month.getMonth();
-  const first = new Date(year, index, 1);
-  const start = new Date(year, index, 1 - first.getDay());
-  const days = Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
-  const events = useMemo(() => {
-    const map = new Map<string, string[]>();
-    const add = (key: string, label: string) => map.set(key, [...(map.get(key) || []), label]);
-    for (const hearing of hearings) add(hearingDay(hearing), hearing.committee);
-    for (const deadline of deadlines) add(deadline.deadline_date.slice(0, 10), deadline.name);
-    for (const task of tasks) if (task.due) add(task.due.slice(0, 10), task.title);
-    return map;
-  }, [hearings, deadlines, tasks]);
-  const selectedKey = dayKey(new Date(year, index, 15));
-  const monthKey = `${year}-${String(index + 1).padStart(2, "0")}`;
-  const monthHearings = hearings.filter((hearing) => hearingDay(hearing).startsWith(monthKey));
   return (
     <div className="grid-2">
-      <div className="card" style={{ padding: 12 }}>
-        <div className="row" style={{ marginBottom: 8 }}>
-          <button type="button" className="btn btn-sm" onClick={() => setMonth(new Date(year, index - 1, 1))}>Previous</button>
-          <strong style={{ margin: "0 auto" }}>{month.toLocaleString("en-US", { month: "long", year: "numeric" })}</strong>
-          <button type="button" className="btn btn-sm" onClick={() => setMonth(new Date(year, index + 1, 1))}>Next</button>
+      <div className="card cal-month">
+        <div className="cal-nav">
+          <button type="button" className="btn btn-sm" onClick={() => shift(-1)}>Previous</button>
+          <strong>{label}</strong>
+          <button type="button" className="btn btn-sm" onClick={() => { const now = monthOf(pacificToday()); setCursor(now); setSelected(pacificToday()); }}>Today</button>
+          <button type="button" className="btn btn-sm" onClick={() => shift(1)}>Next</button>
         </div>
         <div className="cal-grid">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => <div key={day} className="cal-head">{day}</div>)}
-          {days.map((day) => {
-            const key = dayKey(day);
-            const labels = events.get(key) || [];
+          {cells.map((cell) => {
+            const dayMarks = marks.get(cell.key) || [];
+            const shown = clip(dayMarks);
             return (
-              <div key={key} className={`cal-day ${day.getMonth() === index ? "" : "muted-day"} ${key === selectedKey ? "" : ""}`}>
-                <span className="cal-num">{day.getDate()}</span>
-                {labels.slice(0, 2).map((label) => <span key={label} className="cal-ev">{label}</span>)}
-              </div>
+              <button key={cell.key} type="button" className={`cal-day ${cell.muted ? "muted-day" : ""} ${cell.today ? "today" : ""} ${cell.key === selected ? "on" : ""}`} onClick={() => setSelected(cell.key)}>
+                <span className="cal-num">{cell.date}</span>
+                {shown.shown.map((mark) => <span key={`${mark.kind}-${mark.label}`} className={`cal-ev ${mark.kind}`}>{mark.label}</span>)}
+                {shown.more > 0 ? <span className="cal-more">+{shown.more} more</span> : null}
+              </button>
             );
           })}
         </div>
       </div>
       <div className="stack">
-        <section className="card">
-          <h2>Deadlines</h2>
-          <ul className="list">{deadlines.map((item) => <li key={item.name}><strong>{item.deadline_date}</strong> {item.name}<small>{item.description}</small></li>)}</ul>
+        <section className="card cal-phone">
+          <h2>This month</h2>
+          {phoneDays.length === 0 ? <p className="muted">Nothing scheduled this month.</p> : phoneDays.map((cell) => (
+            <div key={cell.key}>
+              <h3>{cell.key}{cell.today ? " · Today" : ""}</h3>
+              <DayList hearings={hearings.filter((hearing) => hearingDay(hearing) === cell.key)} deadlines={deadlines.filter((item) => item.deadline_date.slice(0, 10) === cell.key)} tasks={tasks.filter((task) => task.due?.slice(0, 10) === cell.key)} />
+            </div>
+          ))}
+        </section>
+        <section className="card day-agenda">
+          <h2>{selected === today ? "Today" : selected}</h2>
+          <DayList hearings={dayHearings} deadlines={dayDeadlines} tasks={dayTasks} />
         </section>
         <section className="card">
-          <h2>Hearings this month</h2>
-          {monthHearings.length === 0 ? <p className="muted">No hearings loaded for this month. Agendas arrive through the ingest API.</p> : monthHearings.map((hearing) => (
-            <article key={hearing.id} style={{ marginBottom: 10 }}>
-              <strong>{hearing.committee}</strong>
-              <p className="muted">{formatWhen(hearing.starts_at)} · {hearing.type || hearing.event || "Hearing"}</p>
-            </article>
-          ))}
+          <h2>Deadlines</h2>
+          <ul className="list">{deadlines.map((item) => <li key={item.name} className="list-row"><span className="main-text"><strong>{item.name}</strong><small>{item.deadline_date}</small></span></li>)}</ul>
         </section>
       </div>
     </div>
   );
+}
+
+function DayList({ hearings, deadlines, tasks }: { hearings: CalHearing[]; deadlines: CalDeadline[]; tasks: CalTask[] }) {
+  if (hearings.length + deadlines.length + tasks.length === 0) return <p className="muted">Nothing scheduled.</p>;
+  return (
+    <div className="stack">
+      {hearings.map((hearing) => (
+        <article key={hearing.id} className="cal-block hearing">
+          <strong>{hearing.committee}</strong>
+          <p className="muted">{formatWhen(hearing.starts_at)} · {hearing.type || hearing.event || "Hearing"}</p>
+          <ul className="list">
+            {hearing.agenda.map((bill) => (
+              <li key={bill.id || bill.bdr_number} className="list-row">
+                <Link href={bill.id ? `/hearings/${hearing.id}` : billHref(bill)}>{billLabel(bill)}</Link>
+                <span className="main-text">{bill.title || "Untitled"}{bill.yours ? " · Yours" : ""}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+      {deadlines.map((item) => <p key={item.name} className="cal-block deadline"><strong>{item.name}</strong> {item.description}</p>)}
+      {tasks.map((task) => <p key={task.id} className="cal-block task">{task.title}</p>)}
+    </div>
+  );
+}
+
+export function selectedDayKey(date: Date) {
+  return dayKey(date);
 }

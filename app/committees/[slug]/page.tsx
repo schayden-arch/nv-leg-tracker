@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { StatusPill } from "@/components/ui";
-import { billHref, formatWhen } from "@/lib/format";
+import { billHref, billLabel, formatWhen } from "@/lib/format";
 import { getCommittee } from "@/lib/queries";
 
 export default async function CommitteePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -37,7 +37,7 @@ export default async function CommitteePage({ params }: { params: Promise<{ slug
         <section className="card">
           <h2>Current bills</h2>
           {data.bills.length === 0 ? <p className="muted">None referred yet.</p> : (
-            <ul className="list">{data.bills.map((bill) => <li key={bill.id}><Link href={billHref(bill)}>{bill.bill_number || bill.bdr_number} · {bill.title || "Untitled"}</Link><StatusPill status={bill.status} /></li>)}</ul>
+            <ul className="list">{data.bills.map((bill) => <li key={bill.id} className="list-row"><Link href={billHref(bill)}>{billLabel(bill)} · {bill.title || "Untitled"}</Link><StatusPill status={bill.status} /></li>)}</ul>
           )}
           <h2 style={{ marginTop: 18 }}>Hearings</h2>
           {data.hearings.length === 0 ? <p className="muted">No hearings on the calendar.</p> : data.hearings.map((hearing) => <p key={hearing.id}>{formatWhen(hearing.starts_at)} · {hearing.type || "Hearing"}</p>)}

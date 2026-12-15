@@ -88,6 +88,73 @@ export async function saveWatchlist(formData: FormData) {
   revalidatePath("/bills");
 }
 
+export async function setStanceField(billId: string, field: "position" | "priority", value: string | null) {
+  await requirePerson();
+  const next = value && (field === "position" ? POSITIONS : PRIORITIES).has(value) ? value : null;
+  if (value && !next) return;
+  const db = getPool();
+  const current = await db.query(
+    `select b.bill_number, b.bdr_number, s.position, s.priority
+     from bills b left join bill_stances s on s.bill_id = b.id where b.id = $1`,
+    [billId],
+  );
+  const row = current.rows[0];
+  if (!row) return;
+  if (field === "position") {
+    await db.query(
+      `insert into bill_stances (bill_id, position, human_edited, updated_at) values ($1, $2, true, now())
+       on conflict (bill_id) do update set position = excluded.position, human_edited = true, updated_at = now()`,
+      [billId, next],
+    );
+  } else {
+    await db.query(
+      `insert into bill_stances (bill_id, priority, human_edited, updated_at) values ($1, $2, true, now())
+       on conflict (bill_id) do update set priority = excluded.priority, human_edited = true, updated_at = now()`,
+      [billId, next],
+    );
+  }
+  await logHuman(billId, row.bill_number || row.bdr_number, field, row[field], next);
+  revalidatePath(billHref(row));
+  revalidatePath("/bills");
+}
+
+export async function createList(name: string, billId: string) {
+  await requirePerson();
+  const label = name.trim();
+  if (!label || !billId) return null;
+  const db = getPool();
+  const saved = await db.query(
+    `insert into watchlists (name) values ($1)
+     on conflict (name) do update set name = watchlists.name
+     returning id`,
+    [label],
+  );
+  await db.query(
+    "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
+    [saved.rows[0].id, billId],
+  );
+  const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
+  if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+  revalidatePath("/bills");
+  return saved.rows[0].id as string;
+}
+
+export async function setWatch(billId: string, watchlistId: string, on: boolean) {
+  await requirePerson();
+  const db = getPool();
+  if (on) {
+    await db.query(
+      "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
+      [watchlistId, billId],
+    );
+  } else {
+    await db.query("delete from watchlist_bills where watchlist_id = $1 and bill_id = $2", [watchlistId, billId]);
+  }
+  const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
+  if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+  revalidatePath("/bills");
+}
+
 export async function toggleWatch(formData: FormData) {
   await requirePerson();
   const billId = String(formData.get("billId") || "");

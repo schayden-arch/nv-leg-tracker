@@ -1,8 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { reminderButtonLabel } from "@/lib/task-model";
 
 export function Installer({ registerOnly = false }: { registerOnly?: boolean }) {
+  const [label, setLabel] = useState<"On" | "Blocked by browser" | "Push not configured" | "Enable reminders">("Enable reminders");
+  useEffect(() => {
+    const hasNotification = typeof Notification !== "undefined";
+    const permission = !hasNotification ? "missing" : Notification.permission === "denied" ? "denied" : Notification.permission === "granted" ? "granted" : "default";
+    fetch("/api/push/key").then((response) => response.json()).then((key) => {
+      setLabel(reminderButtonLabel({ hasNotification, permission, hasKey: Boolean(key?.publicKey) }));
+    }).catch(() => setLabel(reminderButtonLabel({ hasNotification, permission, hasKey: false })));
+  }, []);
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     const timer = window.setInterval(async () => {
@@ -38,8 +47,8 @@ export function Installer({ registerOnly = false }: { registerOnly?: boolean }) 
 
   if (registerOnly) return null;
   return (
-    <button type="button" className="btn btn-sm" onClick={enable}>
-      Enable reminders
+    <button type="button" className="btn btn-sm" onClick={enable} disabled={label !== "Enable reminders"}>
+      {label}
     </button>
   );
 }

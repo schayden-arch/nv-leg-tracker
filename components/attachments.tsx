@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Download, FileText, Trash2, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, FileText, Trash2, Upload, X } from "lucide-react";
 import { deleteAttachment } from "@/lib/workspace-actions";
 
 export type AttachmentItem = { id: string; filename: string; contentType: string; byteSize: number; createdAt: string };
@@ -19,6 +19,9 @@ export function Attachments({ ownerType, ownerId, files }: { ownerType: string; 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+  const [open, setOpen] = useState<AttachmentItem | null>(null);
+  const [toast, setToast] = useState<AttachmentItem | null>(null);
+  const pending = useRef<number | null>(null);
 
   async function upload(list: FileList | File[]) {
     setError("");
@@ -43,6 +46,27 @@ export function Attachments({ ownerType, ownerId, files }: { ownerType: string; 
     }
   }
 
+  function remove(file: AttachmentItem) {
+    if (pending.current) window.clearTimeout(pending.current);
+    setItems((current) => current.filter((item) => item.id !== file.id));
+    if (open?.id === file.id) setOpen(null);
+    setToast(file);
+    pending.current = window.setTimeout(async () => {
+      await deleteAttachment(file.id);
+      setToast(null);
+      pending.current = null;
+      router.refresh();
+    }, 5000);
+  }
+
+  function undo() {
+    if (!toast) return;
+    if (pending.current) window.clearTimeout(pending.current);
+    pending.current = null;
+    setItems((current) => [toast, ...current.filter((item) => item.id !== toast.id)]);
+    setToast(null);
+  }
+
   return (
     <div>
       <label
@@ -56,22 +80,40 @@ export function Attachments({ ownerType, ownerId, files }: { ownerType: string; 
         <small>25 MB each. Stored in the app database.</small>
         <input type="file" accept="application/pdf,image/*,text/plain" multiple hidden onChange={(event) => { if (event.target.files) upload(event.target.files); event.target.value = ""; }} />
       </label>
-      {error ? <p className="flag warn" style={{ marginTop: 8 }}>{error}</p> : null}
-      <ul className="list" style={{ marginTop: 10 }}>
+      {error ? <p className="flag warn file-error">{error}</p> : null}
+      <ul className="file-list">
         {items.map((file) => {
           const image = file.contentType.startsWith("image/");
-          const pdf = file.contentType === "application/pdf";
           return (
-            <li key={file.id} className="file-row">
-              {image ? <img src={`/api/files/${file.id}`} alt="" className="file-preview" /> : pdf ? <iframe title={file.filename} src={`/api/files/${file.id}`} className="file-frame" /> : <FileText size={16} />}
-              <span className="main-text"><strong className="truncate">{file.filename}</strong><small>{size(file.byteSize)} · {file.contentType}</small></span>
+            <li key={file.id}>
+              <button type="button" className="file-open" onClick={() => setOpen(file)}>
+                {image ? <img src={`/api/files/${file.id}`} alt="" className="file-thumb" /> : <FileText size={18} />}
+                <span className="main-text"><strong className="truncate">{file.filename}</strong><small>{size(file.byteSize)} · {file.contentType}</small></span>
+              </button>
               <a className="btn btn-ghost btn-sm" href={`/api/files/${file.id}?download=1`}><Download />Download</a>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={async () => { await deleteAttachment(file.id); setItems((current) => current.filter((item) => item.id !== file.id)); }}><Trash2 /></button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => remove(file)} aria-label={`Delete ${file.filename}`}><Trash2 /></button>
             </li>
           );
         })}
       </ul>
-      {items.length === 0 ? <p className="muted" style={{ marginTop: 8, fontSize: 12.5 }}>Nothing attached yet.</p> : null}
+      {items.length === 0 ? <p className="muted file-empty">Nothing attached yet.</p> : null}
+      {open ? (
+        <div className="sheet-backdrop" onClick={() => setOpen(null)}>
+          <div className="sheet glass-strong" role="dialog" aria-label={open.filename} onClick={(event) => event.stopPropagation()}>
+            <header className="row">
+              <strong className="truncate">{open.filename}</strong>
+              <button type="button" className="btn btn-ghost icon-btn" onClick={() => setOpen(null)} aria-label="Close"><X /></button>
+            </header>
+            {open.contentType.startsWith("image/") ? <img src={`/api/files/${open.id}`} alt={open.filename} className="file-view" /> : <iframe title={open.filename} src={`/api/files/${open.id}`} className="file-view" />}
+          </div>
+        </div>
+      ) : null}
+      {toast ? (
+        <div className="toast glass-strong" role="status">
+          <span>Removed {toast.filename}</span>
+          <button type="button" className="btn btn-sm" onClick={undo}>Undo</button>
+        </div>
+      ) : null}
     </div>
   );
 }

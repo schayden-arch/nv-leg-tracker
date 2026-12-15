@@ -80,6 +80,22 @@ export function formatWhen(value: string | Date | null | undefined): string {
   }).format(date);
 }
 
+export const TERMINAL_STATUSES = ["Died", "Vetoed", "Withdrawn"] as const;
+
+export function billLabel(bill: { bill_number: string | null; bdr_number: string | null }): string {
+  if (bill.bill_number) return bill.bill_number;
+  if (bill.bdr_number) return `BDR ${bill.bdr_number}`;
+  return "BDR";
+}
+
+export function stepperState(status: string, history: string[]) {
+  const terminal = (TERMINAL_STATUSES as readonly string[]).includes(status) ? status : null;
+  const reached = history.filter((item) => STATUS_ORDER.includes(item as (typeof STATUS_ORDER)[number]) && !(TERMINAL_STATUSES as readonly string[]).includes(item));
+  const current = terminal ? reached.at(-1) : status;
+  const furthest = current ? STATUS_ORDER.indexOf(current as (typeof STATUS_ORDER)[number]) : -1;
+  return { steps: STATUS_ORDER.slice(0, 10), furthest, terminal };
+}
+
 export function billSlug(bill: { bill_number: string | null; bdr_number: string }): string {
   if (bill.bill_number) return bill.bill_number;
   return `bdr-${bill.bdr_number.replace(/ /g, "~")}`;
@@ -91,6 +107,26 @@ export function billHref(bill: { bill_number: string | null; bdr_number: string 
 
 export function committeeSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+const FIELD_SENTENCE: Record<string, string> = {
+  title: "Title updated",
+  plain_english_summary: "Summary updated",
+  text_posted: "Text posted",
+  status: "Status updated",
+  position: "Position updated",
+  priority: "Priority updated",
+};
+
+export function changeSentence(field: string | null | undefined, summary: string | null | undefined): string {
+  const key = (field || "").trim().toLowerCase();
+  if (FIELD_SENTENCE[key]) return FIELD_SENTENCE[key];
+  if (key.includes("fiscal")) return "Fiscal note updated";
+  if (key.includes("committee")) return "Committee referral updated";
+  if (key.includes("sponsor")) return "Sponsor updated";
+  const text = (summary || "").trim();
+  if (!text || /^https?:\/\//i.test(text) || /^[a-z0-9_.]+$/.test(text)) return "Updated";
+  return text;
 }
 
 export function countdownLabel(days: number): string {

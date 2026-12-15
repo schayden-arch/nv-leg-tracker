@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/avatar";
 import { PartyBadge, StatusPill } from "@/components/ui";
-import { billHref } from "@/lib/format";
+import { billHref, billLabel } from "@/lib/format";
 import { getLegislator } from "@/lib/queries";
 
 export default async function LegislatorPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,8 +21,8 @@ export default async function LegislatorPage({ params }: { params: Promise<{ id:
           <h1>{person.name}</h1>
           <p>{person.house} · District {person.district ?? "—"} · {person.party}</p>
           <p className="muted">{person.leadership_role || "Member"}{person.counties ? ` · ${person.counties}` : ""}</p>
-          {person.nelis_profile ? <a className="btn btn-sm" href={person.nelis_profile}>Official profile</a> : null}
-          <p className="credit">Photo: Nevada Legislature</p>
+          {person.nelis_profile ? <a className="btn btn-sm" href={person.nelis_profile} target="_blank" rel="noreferrer">Official profile</a> : null}
+          <p className="muted">Photo: Nevada Legislature</p>
         </div>
       </header>
       <div className="grid-2">
@@ -30,7 +30,7 @@ export default async function LegislatorPage({ params }: { params: Promise<{ id:
           <h2>Requests and bills</h2>
           <ul className="list">
             {data.bills.map((bill) => (
-              <li key={bill.id}><Link href={billHref(bill)}><strong>{bill.bill_number || bill.bdr_number}</strong> {bill.title || "Untitled"}</Link><StatusPill status={bill.status} /></li>
+              <li key={bill.id} className="list-row"><Link href={billHref(bill)}><strong>{billLabel(bill)}</strong> {bill.title || "Untitled"}</Link><StatusPill status={bill.status} /></li>
             ))}
           </ul>
         </section>

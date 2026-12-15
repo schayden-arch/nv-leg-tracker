@@ -6,14 +6,14 @@ import { NoteEditor } from "@/components/editor";
 import { TaskBoard } from "@/components/task-board";
 import { EmptyState } from "@/components/ui";
 import { savePage, saveProject } from "@/lib/workspace-actions";
-import { getDocument, getProject, listProjects, listTasks } from "@/lib/workspace";
+import { getDocument, getProject, listBillChoices, listProjects, listTasks } from "@/lib/workspace";
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePage();
   const { id } = await params;
   const found = await getProject(id);
   if (!found) notFound();
-  const [doc, tasks, projects] = await Promise.all([getDocument("project", id), listTasks(), listProjects()]);
+  const [doc, tasks, projects, bills] = await Promise.all([getDocument("project", id), listTasks(), listProjects(), listBillChoices()]);
   const mine = tasks.filter((task) => task.projectId === id);
   const project = found.project;
   return (
@@ -57,7 +57,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </div>
       <section style={{ marginTop: 18 }}>
         <h2 style={{ fontSize: 16, margin: "0 0 10px" }}>Tasks in this project</h2>
-        <TaskBoard tasks={mine} projectId={id} projects={projects.map((item) => ({ id: item.id, name: item.name }))} />
+        <TaskBoard tasks={mine} projectId={id} bills={bills} projects={projects.map((item) => ({ id: item.id, name: item.name }))} />
       </section>
     </>
   );

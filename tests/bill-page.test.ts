@@ -10,5 +10,11 @@ describe("bill page", () => {
     expect(source).toContain("data.votes");
     expect(source).toContain("Hearings");
     expect(source).toContain("Votes");
+    expect(source).toContain("redirect(billHref(bill))");
+    expect(source).toContain("stepper.terminal");
+    expect(source).toContain("BillTasks");
+    expect(source).toContain("target=\"_blank\"");
+    expect(source).not.toContain("Short note");
+    expect(source).toContain("/hearings/");
   });
 });

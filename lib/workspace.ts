@@ -1,14 +1,17 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { billLabel } from "@/lib/format";
+import { ownerColumn } from "@/lib/owners";
 
 export async function getDocument(ownerType: string, ownerId: string) {
   await requirePerson();
+  const column = ownerColumn(ownerType);
   const result = await getPool().query(
     `select d.id, d.blocks, d.plain_text, d.updated_at,
             (select json_agg(json_build_object('id', v.id::text, 'savedAt', v.saved_at) order by v.saved_at desc)
              from (select id, saved_at from document_versions where document_id = d.id order by saved_at desc limit 12) v) as versions
-     from documents d where d.owner_type = $1 and d.owner_id = $2`,
-    [ownerType, ownerId],
+     from documents d where d.${column} = $1`,
+    [ownerId],
   );
   const row = result.rows[0];
   if (!row) return { blocks: [], plainText: "", updatedAt: null as string | null, versions: [] as Array<{ id: string; savedAt: string }> };
@@ -75,6 +78,14 @@ export async function listTasks(): Promise<TaskRow[]> {
     projectId: row.project_id,
     projectName: row.project_name,
   }));
+}
+
+export async function listBillChoices(): Promise<Array<{ id: string; label: string; title: string | null }>> {
+  await requirePerson();
+  const result = await getPool().query(
+    "select id, bill_number, bdr_number, title from bills order by bill_number nulls last, bdr_number limit 2000",
+  );
+  return result.rows.map((row) => ({ id: row.id as string, label: billLabel(row), title: row.title as string | null }));
 }
 
 export async function listProjects() {

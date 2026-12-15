@@ -23,25 +23,27 @@ export function SessionTrack({ deadlines }: { deadlines: Array<{ name: string; d
         color: d.name.startsWith("Session convenes") ? "#6236ff" : d.name.startsWith("Sine die") ? "#e11d48" : "#d97706",
       })),
   ].sort((a, b) => a.date.localeCompare(b.date));
-  const stagger = marks.map((_, index) => (index % 2 === 0 ? 0 : 1));
   return (
     <div>
-      <div className="session-track" style={{ height: 92 }}>
-        <span className="rail-line" style={{ top: 44 }} />
-        <span className="rail-fill" style={{ top: 44, width: `${at(today)}%` }} />
-        {marks.map((mark, index) => (
+      <div className="session-track" aria-hidden="true">
+        <span className="rail-line" />
+        <span className="rail-fill" style={{ width: `${at(today)}%` }} />
+        {marks.map((mark) => (
           <span key={mark.date + mark.label} className="mark" style={{ left: `${at(mark.date)}%`, ["--c" as string]: mark.color }}>
-            <span style={{ top: stagger[index] ? 0 : 14 }}>{mark.label}</span>
-            <i style={{ marginTop: 38 }} />
-            <small style={{ top: 62 }}>{shortDay(mark.date)}</small>
+            <i />
           </span>
         ))}
         <span className="mark" style={{ left: `${at(today)}%`, ["--c" as string]: "#0b1020" }}>
-          <i style={{ marginTop: 40, width: 10, height: 10, background: "#0b1020", boxShadow: "0 0 0 4px rgba(11,16,32,0.12)" }} />
-          <small style={{ top: 74, color: "#0b1020", fontWeight: 650 }}>Today</small>
+          <i style={{ width: 10, height: 10, background: "#0b1020", boxShadow: "0 0 0 4px rgba(11,16,32,0.12)" }} />
         </span>
       </div>
-      <div className="row muted" style={{ marginTop: 20, fontSize: 12.5, justifyContent: "space-between" }}>
+      <ul className="track-legend">
+        {marks.map((mark) => (
+          <li key={mark.date + mark.label}><strong>{mark.label}</strong><small>{shortDay(mark.date)}</small></li>
+        ))}
+        <li><strong>Today</strong><small>{shortDay(today)}</small></li>
+      </ul>
+      <div className="row wrap muted" style={{ marginTop: 12, fontSize: 12.5, justifyContent: "space-between" }}>
         <span>Dec 1, 2026</span>
         <span>{daysUntil(SESSION.convenes) > 0 ? `${daysUntil(SESSION.convenes)} days to convene · ${daysUntil(SESSION.sineDie)} days to sine die` : `${Math.max(0, daysUntil(SESSION.sineDie))} days to sine die`}</span>
         <span>May 31, 2027</span>

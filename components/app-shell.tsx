@@ -138,7 +138,7 @@ export function AppShell({
             >
               <div className="row" style={{ position: "relative" }}>
                 <Brand />
-                <button className="btn btn-ghost icon-btn spacer-left" style={{ marginLeft: "auto" }} onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
+                <button className="btn btn-ghost icon-btn spacer-left" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
               </div>
               <NavList groups={groups} pathname={pathname} onNavigate={() => setDrawer(false)} layoutId="drawer-active" />
             </motion.aside>
