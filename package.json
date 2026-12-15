@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/migrate.mjs && node scripts/post-migrate.mjs",
+    "build": "next build && node scripts/migrate.mjs --from-build && node scripts/post-migrate.mjs --from-build",
     "start": "next start",
     "migrate": "node --env-file=.env.local scripts/migrate.mjs && node --env-file=.env.local scripts/post-migrate.mjs",
     "import": "node --env-file=.env.local scripts/import-seed.mjs",
