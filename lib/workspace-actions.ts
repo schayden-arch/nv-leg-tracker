@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { STATUS_ORDER, billHref, pacificTimestamp } from "@/lib/format";
+import { billHref, pacificTimestamp } from "@/lib/format";
 import { shouldSnapshot } from "@/lib/note-save";
 import { ownerColumn } from "@/lib/owners";
 import { fileStore } from "@/lib/storage";
@@ -114,43 +114,58 @@ export async function deleteView(id: string, entity: string) {
   revalidatePath(entity === "bills" ? "/bills" : "/tasks");
 }
 
-export async function setBillBoard(billId: string, field: "status" | "position", value: string) {
+const STAGES = new Set(["Watching", "Working", "Ready", "Done", ""]);
+
+export async function setBillBoard(billId: string, field: "position" | "priority" | "stage", value: string) {
   await requirePerson();
+  if (field !== "position" && field !== "priority" && field !== "stage") return;
+  if (field === "position" && !POSITIONS.has(value)) return;
+  if (field === "priority" && !PRIORITIES.has(value)) return;
+  if (field === "stage" && !STAGES.has(value)) return;
   const db = getPool();
-  const bill = (await db.query("select id, bill_number, bdr_number, status from bills where id = $1", [billId])).rows[0];
+  const bill = (await db.query("select id, bill_number, bdr_number from bills where id = $1", [billId])).rows[0];
   if (!bill) return;
+  const next = value === "" ? null : value;
+  const current = (await db.query(`select ${field} from bill_stances where bill_id = $1`, [billId])).rows[0];
+  await db.query(
+    `insert into bill_stances (bill_id, ${field}, human_edited, updated_at) values ($1, $2, true, now())
+     on conflict (bill_id) do update set ${field} = excluded.${field}, human_edited = true, updated_at = now()`,
+    [billId, next],
+  );
   const label = bill.bill_number || bill.bdr_number;
-  if (field === "status") {
-    if (!STATUS_ORDER.includes(value as (typeof STATUS_ORDER)[number]) || bill.status === value) return;
-    await db.query("update bills set status = $2, updated_at = now() where id = $1", [billId, value]);
-    await db.query(
-      `insert into status_history (bill_id, status, changed_at, source) values ($1, $2, now(), 'human')
-       on conflict (bill_id, status, changed_at) do nothing`,
-      [billId, value],
-    );
-    await db.query(
-      `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
-       values ('human', 'bill', $1, $2, 'update', 'status', to_jsonb($3::text), to_jsonb($4::text), $5)`,
-      [billId, label, bill.status, value, `${label}: status set to ${value} by hand`],
-    );
-  } else {
-    if (!POSITIONS.has(value)) return;
-    const next = value === "" ? null : value;
-    const current = (await db.query("select position from bill_stances where bill_id = $1", [billId])).rows[0];
-    await db.query(
-      `insert into bill_stances (bill_id, position, human_edited, updated_at) values ($1, $2, true, now())
-       on conflict (bill_id) do update set position = excluded.position, human_edited = true, updated_at = now()`,
-      [billId, next],
-    );
-    await db.query(
-      `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
-       values ('human', 'bill', $1, $2, 'update', 'position', to_jsonb($3::text), to_jsonb($4::text), $5)`,
-      [billId, label, current?.position ?? null, next, `${label}: position updated by hand`],
-    );
-  }
+  await db.query(
+    `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
+     values ('human', 'bill', $1, $2, 'update', $3, to_jsonb($4::text), to_jsonb($5::text), $6)`,
+    [billId, label, field, current?.[field] ?? null, next, `${label}: ${field} updated by hand`],
+  );
   revalidatePath("/bills");
   revalidatePath(billHref(bill));
   revalidatePath("/");
+}
+
+export async function bulkBills(ids: string[], kind: "priority" | "position" | "list" | "task", value: string) {
+  await requirePerson();
+  const clean = [...new Set(ids.map((id) => id.trim()).filter(Boolean))].slice(0, 100);
+  if (!clean.length) return;
+  const db = getPool();
+  if (kind === "priority" || kind === "position") {
+    for (const id of clean) await setBillBoard(id, kind, value);
+  } else if (kind === "list") {
+    for (const id of clean) {
+      await db.query(
+        "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
+        [value, id],
+      );
+    }
+  } else if (kind === "task") {
+    const title = value.trim();
+    if (!title) return;
+    for (const id of clean) {
+      await db.query("insert into tasks (title, status, bill_id) values ($1, 'To Do', $2)", [title, id]);
+    }
+  }
+  revalidatePath("/bills");
+  revalidatePath("/tasks");
 }
 
 export async function saveTask(formData: FormData) {
@@ -206,6 +221,25 @@ export async function toggleCheck(id: string, index: number) {
   list[index] = { ...list[index], done: !list[index].done };
   await getPool().query("update tasks set checklist = $2::jsonb, updated_at = now() where id = $1", [id, JSON.stringify(list)]);
   revalidatePath("/tasks");
+}
+
+export async function removeCheckItem(id: string, index: number) {
+  await requirePerson();
+  const current = await getPool().query("select checklist from tasks where id = $1", [id]);
+  const list = Array.isArray(current.rows[0]?.checklist) ? [...current.rows[0].checklist] : [];
+  if (!list[index]) return;
+  list.splice(index, 1);
+  await getPool().query("update tasks set checklist = $2::jsonb, updated_at = now() where id = $1", [id, JSON.stringify(list)]);
+  revalidatePath("/tasks");
+  revalidatePath("/projects");
+}
+
+export async function deleteTask(id: string) {
+  await requirePerson();
+  if (!id) return;
+  await getPool().query("delete from tasks where id = $1", [id]);
+  revalidatePath("/tasks");
+  revalidatePath("/projects");
 }
 
 export async function addCheckItem(id: string, label: string) {

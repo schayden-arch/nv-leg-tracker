@@ -71,6 +71,8 @@ export type ExplorerBill = {
   tags: string[];
   lists: string[];
   hearing: string | null;
+  stage: string | null;
+  hearings: string[];
 };
 
 export async function explorerBills(): Promise<ExplorerBill[]> {
@@ -80,12 +82,16 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
             b.requester_type as rtype, b.status, fn.value as fiscal, b.governor_agenda as gov, b.text_posted as text,
             b.date_requested::text as requested, b.last_checked::text as checked,
             (select max(changed_at)::text from status_history sh where sh.bill_id = b.id) as changed,
-            s.priority, s.position,
+            s.priority, s.position, s.stage,
             sp.id as "sponsorId", sp.name as sponsor, sp.party, (sp.photo_source_url is not null) as photo,
             cm.name as committee, cm.id as "committeeId",
             coalesce((select array_agg(t.name order by t.name) from bill_issue_tags bt join issue_tags t on t.id = bt.tag_id where bt.bill_id = b.id), '{}') as tags,
             coalesce((select array_agg(wb.watchlist_id::text) from watchlist_bills wb where wb.bill_id = b.id), '{}') as lists,
-            (select min(h.starts_at)::text from agenda_items a join hearings h on h.id = a.hearing_id where a.bill_id = b.id and h.starts_at >= now() - interval '1 day') as hearing
+            (select min(h.starts_at)::text from agenda_items a join hearings h on h.id = a.hearing_id where a.bill_id = b.id and h.starts_at >= now() - interval '1 day') as hearing,
+            coalesce((select array_agg(day order by day) from (
+              select distinct to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day
+              from agenda_items a join hearings h on h.id = a.hearing_id where a.bill_id = b.id
+            ) days), '{}') as hearings
      from bills b
      left join bill_stances s on s.bill_id = b.id
      left join fiscal_notes fn on fn.bill_id = b.id and fn.is_current

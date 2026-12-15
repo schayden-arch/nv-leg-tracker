@@ -1,27 +1,31 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { IssueBars, PartyDonut, StatusFunnel } from "@/components/charts";
 import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
-import { applyFilters, countBy, emptyFilters, filtersToQuery, groupBills, NO_SPONSOR, parseFilters, sortBills, UNSET, type BillFilters, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
-import { billHref, billLabel, formatDay, STATUS_ORDER } from "@/lib/format";
+import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilters, filtersToQuery, groupBills, nextHearing, NO_SPONSOR, sortBills, UNSET, type BillFilters, type BoardGroup, type ExplorerView, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
+import { billHref, billLabel, formatDay, pacificToday, STATUS_ORDER } from "@/lib/format";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
-import { deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
+import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
-type ViewName = "table" | "kanban" | "calendar" | "timeline";
-type SavedConfig = { filters?: BillFilters; view?: ViewName; sort?: SortKey; dir?: SortDir; group?: GroupKey };
+type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
 const POSITIONS = ["Support", "Oppose", "Watch", "Neutral", "Undecided", UNSET];
+const PRIORITIES = ["High", "Medium", "Low", "None", UNSET];
 
 function href(bill: ExplorerBill) {
   return billHref({ bill_number: bill.num, bdr_number: bill.bdr });
 }
 function dayKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function monthStart(day: string) {
+  const [year, month] = day.split("-").map(Number);
+  return new Date(year || 2027, (month || 1) - 1, 1);
 }
 
 export function BillsExplorer({
@@ -32,6 +36,7 @@ export function BillsExplorer({
   watchlists,
   views,
   initial,
+  query,
   events,
 }: {
   bills: ExplorerBill[];
@@ -41,183 +46,307 @@ export function BillsExplorer({
   watchlists: Array<{ id: string; name: string; n: number }>;
   views: Array<{ id: string; name: string; viewType: string; config: SavedConfig }>;
   initial: BillFilters;
+  query: { view: ExplorerView; sort: SortKey; dir: SortDir; group: GroupKey };
   events: TimelineEvent[];
 }) {
   const router = useRouter();
   const [filters, setFilters] = useState<BillFilters>(initial);
-  const [view, setView] = useState<ViewName>("table");
-  const [sort, setSort] = useState<SortKey>("number");
-  const [dir, setDir] = useState<SortDir>("asc");
-  const [group, setGroup] = useState<GroupKey>("none");
-  const [month, setMonth] = useState(() => new Date(2027, 0, 1));
+  const [view, setView] = useState<ExplorerView>(query.view);
+  const [sort, setSort] = useState<SortKey>(query.sort);
+  const [dir, setDir] = useState<SortDir>(query.dir);
+  const [group, setGroup] = useState<GroupKey>(query.group);
+  const [month, setMonth] = useState(() => monthStart(pacificToday()));
   const [name, setName] = useState("");
+  const [activeId, setActiveId] = useState("");
+  const [menu, setMenu] = useState<string | null>(null);
+  const [charts, setCharts] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [patches, setPatches] = useState<Record<string, Partial<ExplorerBill>>>({});
+  const [taskTitle, setTaskTitle] = useState("");
+  const [openCols, setOpenCols] = useState<Record<string, boolean>>({});
   const labels = useMemo(() => Object.fromEntries([...sponsors.map((item) => [item.id, item.name]), ...committees.map((item) => [item.id, item.name]), ["None", "No committee"]]), [sponsors, committees]);
+  const live = useMemo(() => bills.map((bill) => (patches[bill.id] ? { ...bill, ...patches[bill.id] } : bill)), [bills, patches]);
 
+  function write(nextFilters: BillFilters, nextView = view, nextSort = sort, nextDir = dir, nextGroup = group) {
+    const search = filtersToQuery(nextFilters, {
+      view: nextView === "table" ? "" : nextView,
+      sort: nextSort === "number" ? "" : nextSort,
+      dir: nextDir === "asc" ? "" : nextDir,
+      group: nextGroup === "none" ? "" : nextGroup,
+    });
+    window.history.replaceState(null, "", search ? `/bills?${search}` : "/bills");
+  }
   function update(next: BillFilters) {
     setFilters(next);
-    const query = filtersToQuery(next);
-    window.history.replaceState(null, "", query ? `/bills?${query}` : "/bills");
+    write(next);
   }
   function toggle(key: keyof BillFilters & string, value: string) {
     const current = filters[key as keyof BillFilters];
     if (!Array.isArray(current)) return;
     update({ ...filters, [key]: current.includes(value) ? current.filter((item) => item !== value) : [...current, value] });
   }
+  function chooseView(next: ExplorerView) {
+    const nextGroup = next === "kanban" && group !== "position" && group !== "priority" && group !== "stage" ? "position" : group;
+    setView(next);
+    setGroup(nextGroup);
+    write(filters, next, sort, dir, nextGroup);
+  }
 
-  const rows = useMemo(() => sortBills(applyFilters(bills, filters), sort, dir), [bills, filters, sort, dir]);
-  const statusCounts = countBy(applyFilters(bills, filters, "status"), "status");
-  const partyCounts = countBy(applyFilters(bills, filters, "party"), "party");
-  const tagCounts = countBy(applyFilters(bills, filters, "tag"), "tag");
+  const rows = useMemo(() => sortBills(applyFilters(live, filters), sort, dir), [live, filters, sort, dir]);
+  const statusCounts = countBy(applyFilters(live, filters, "status"), "status");
+  const partyCounts = countBy(applyFilters(live, filters, "party"), "party");
+  const tagCounts = countBy(applyFilters(live, filters, "tag"), "tag");
   const statusData = STATUS_ORDER.map((status) => ({ status, n: statusCounts.get(status) || 0 })).filter((item) => item.n);
   const partyData = [...partyCounts.entries()].map(([party, n]) => ({ party, n }));
   const issueData = tags.map((tag) => ({ tag: tag.name, n: tagCounts.get(tag.name) || 0 })).filter((item) => item.n).sort((a, b) => b.n - a.n);
+  const active = views.find((saved) => saved.id === activeId) || null;
 
   function loadView(saved: (typeof views)[number]) {
     const config = saved.config || {};
-    setView(config.view || (saved.viewType as ViewName) || "table");
-    setSort(config.sort || "number");
-    setDir(config.dir || "asc");
-    setGroup(config.group || (saved.viewType === "kanban" ? "status" : "none"));
-    update({ ...emptyFilters(), ...(config.filters || {}) });
+    const nextView = config.view || (saved.viewType as ExplorerView) || "table";
+    const nextSort = config.sort || "number";
+    const nextDir = config.dir || "asc";
+    const nextGroup = config.group || (saved.viewType === "kanban" ? "position" : "none");
+    const nextFilters = { ...emptyFilters(), ...(config.filters || {}) };
+    setView(nextView);
+    setSort(nextSort);
+    setDir(nextDir);
+    setGroup(nextGroup);
+    setFilters(nextFilters);
+    setActiveId(saved.id);
+    write(nextFilters, nextView, nextSort, nextDir, nextGroup);
+  }
+
+  async function runBulk(kind: "priority" | "position" | "list" | "task", value: string) {
+    if (!value || selected.length === 0) return;
+    if (kind === "priority" || kind === "position") {
+      setPatches((current) => {
+        const next = { ...current };
+        for (const id of selected) next[id] = { ...next[id], [kind]: value };
+        return next;
+      });
+    }
+    await bulkBills(selected, kind, value);
+    setSelected([]);
+    setTaskTitle("");
+    router.refresh();
   }
 
   return (
     <div>
       <div className="filterbar">
-        <label className="search-trigger" style={{ minWidth: 240, flex: "1 1 240px" }}>
+        <label className="search-trigger">
           <Search size={15} />
-          <input className="input" style={{ border: 0, background: "transparent", padding: "0 4px", minHeight: 28 }} placeholder="Filter this list" value={filters.q} onChange={(event) => update({ ...filters, q: event.target.value })} />
+          <input className="input" placeholder="Filter this list" value={filters.q} onChange={(event) => update({ ...filters, q: event.target.value })} aria-label="Filter this list" />
         </label>
-        <Select label="Status" options={STATUS_ORDER.map((item) => ({ id: item, name: item }))} selected={filters.status} onToggle={(value) => toggle("status", value)} />
-        <Select label="Party" options={["Democratic", "Republican", "Nonpartisan", NO_SPONSOR].map((item) => ({ id: item, name: item }))} selected={filters.party} onToggle={(value) => toggle("party", value)} />
-        <Select label="Position" options={POSITIONS.map((item) => ({ id: item, name: item }))} selected={filters.position} onToggle={(value) => toggle("position", value)} />
-        <Select label="Priority" options={["High", "Medium", "Low", "None", UNSET].map((item) => ({ id: item, name: item }))} selected={filters.priority} onToggle={(value) => toggle("priority", value)} />
-        <label className="field" style={{ margin: 0 }}>
-          <span className="sr">Group</span>
-          <select className="select" value={group} onChange={(event) => setGroup(event.target.value as GroupKey)}>
-            {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
-          </select>
-        </label>
-        <div className="segmented" style={{ marginLeft: "auto" }}>
-          <button type="button" className={view === "table" ? "on" : ""} onClick={() => setView("table")}><Table2 size={14} />Table</button>
-          <button type="button" className={view === "kanban" ? "on" : ""} onClick={() => setView("kanban")}><LayoutGrid size={14} />Board</button>
-          <button type="button" className={view === "calendar" ? "on" : ""} onClick={() => setView("calendar")}><CalendarDays size={14} />Calendar</button>
-          <button type="button" className={view === "timeline" ? "on" : ""} onClick={() => setView("timeline")}><GanttChart size={14} />Timeline</button>
-        </div>
-      </div>
-      <div className="row wrap" style={{ marginBottom: 12 }}>
-        {views.map((saved) => (
-          <span key={saved.id} className="chip on" style={{ cursor: "pointer" }} onClick={() => loadView(saved)}>
-            {saved.name}
-            <button type="button" aria-label={`Remove ${saved.name}`} onClick={(event) => { event.stopPropagation(); deleteView(saved.id, "bills"); router.refresh(); }} style={{ border: 0, background: "transparent", cursor: "pointer" }}>×</button>
-          </span>
-        ))}
-        <form className="row" action={async (form) => { const value = String(form.get("name") || "").trim(); if (!value) return; await saveView("bills", value, view, { filters, view, sort, dir, group }); setName(""); router.refresh(); }}>
-          <input className="input" name="name" placeholder="Save this view" value={name} onChange={(event) => setName(event.target.value)} style={{ minHeight: 32, width: 160 }} />
-          <button className="btn btn-sm" type="submit">Save</button>
-        </form>
-        <span className="faint" style={{ marginLeft: "auto", fontSize: 12 }}>{rows.length.toLocaleString()} bills</span>
-      </div>
-      {view === "table" ? (
-        <div className="grid-3" style={{ marginBottom: 16 }}>
-          <div className="card" style={{ padding: 14 }}><div className="card-title">Status</div><StatusFunnel data={statusData} selected={filters.status} onSelect={(status) => toggle("status", status)} /></div>
-          <div className="card" style={{ padding: 14 }}><div className="card-title">Sponsor party</div><PartyDonut data={partyData} selected={filters.party} onSelect={(party) => toggle("party", party)} /></div>
-          <div className="card" style={{ padding: 14 }}><div className="card-title">Issues</div><IssueBars data={issueData} selected={filters.tag} onSelect={(tag) => toggle("tag", tag)} /></div>
-        </div>
-      ) : null}
-      {rows.length === 0 ? <EmptyState title="Nothing matches">Clear a filter or try another word.</EmptyState> : null}
-      {view === "table" && rows.length > 0 ? <BillTable rows={rows} group={group} labels={labels} sort={sort} dir={dir} onSort={(key) => { setDir(sort === key && dir === "asc" ? "desc" : "asc"); setSort(key); }} /> : null}
-      {view === "kanban" ? <BillBoard rows={rows} group={group === "position" ? "position" : "status"} onGroup={(next) => setGroup(next)} /> : null}
-      {view === "calendar" ? <BillCalendar rows={rows} month={month} setMonth={setMonth} /> : null}
-      {view === "timeline" ? <BillTimeline rows={rows} events={events} /> : null}
-      <details style={{ marginTop: 16 }}>
-        <summary className="faint" style={{ cursor: "pointer" }}>More filters</summary>
-        <div className="row wrap" style={{ marginTop: 10 }}>
-          <Select label="Sponsor" options={sponsors} selected={filters.sponsor} onToggle={(value) => toggle("sponsor", value)} />
-          <Select label="Committee" options={committees} selected={filters.committee} onToggle={(value) => toggle("committee", value)} />
-          <Select label="Issue" options={tags.map((tag) => ({ id: tag.name, name: tag.name }))} selected={filters.tag} onToggle={(value) => toggle("tag", value)} />
-          <Select label="House" options={["Assembly", "Senate", "Other"].map((item) => ({ id: item, name: item }))} selected={filters.house} onToggle={(value) => toggle("house", value)} />
-          <Select label="Fiscal" options={["Yes", "No", "Unknown"].map((item) => ({ id: item, name: item }))} selected={filters.fiscal} onToggle={(value) => toggle("fiscal", value)} />
-          <Select label="Requester" options={["Legislator", "Committee", "Governor", "Agency", "Local Government", "Other"].map((item) => ({ id: item, name: item }))} selected={filters.rtype} onToggle={(value) => toggle("rtype", value)} />
-          <label className="field" style={{ margin: 0 }}>
-            <span className="sr">List</span>
+        <FilterMenu name="status" label="Status" count={filters.status.length} open={menu} setOpen={setMenu}>
+          {STATUS_ORDER.map((item) => <Check key={item} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
+        </FilterMenu>
+        <button type="button" className="btn btn-sm charts-toggle" onClick={() => setCharts((value) => !value)}>{charts ? "Hide charts" : "Charts"}</button>
+        <FilterMenu name="filters" label="Filters" end count={filters.party.length + filters.sponsor.length + filters.committee.length + filters.tag.length + filters.house.length + filters.fiscal.length + filters.rtype.length + filters.position.length + filters.priority.length + (filters.list ? 1 : 0) + (filters.gov ? 1 : 0)} open={menu} setOpen={setMenu}>
+          <p className="faint">Party</p>
+          {["Democratic", "Republican", "Nonpartisan", NO_SPONSOR].map((item) => <Check key={item} label={item} checked={filters.party.includes(item)} onChange={() => toggle("party", item)} />)}
+          <p className="faint">Position</p>
+          {POSITIONS.map((item) => <Check key={item} label={item} checked={filters.position.includes(item)} onChange={() => toggle("position", item)} />)}
+          <p className="faint">Priority</p>
+          {PRIORITIES.map((item) => <Check key={item} label={item} checked={filters.priority.includes(item)} onChange={() => toggle("priority", item)} />)}
+          <p className="faint">Sponsor</p>
+          {sponsors.map((item) => <Check key={item.id} label={item.name} checked={filters.sponsor.includes(item.id)} onChange={() => toggle("sponsor", item.id)} />)}
+          <p className="faint">Committee</p>
+          {committees.map((item) => <Check key={item.id} label={item.name} checked={filters.committee.includes(item.id)} onChange={() => toggle("committee", item.id)} />)}
+          <p className="faint">Issue</p>
+          {tags.map((item) => <Check key={item.name} label={item.name} checked={filters.tag.includes(item.name)} onChange={() => toggle("tag", item.name)} />)}
+          <p className="faint">House</p>
+          {["Assembly", "Senate", "Other"].map((item) => <Check key={item} label={item} checked={filters.house.includes(item)} onChange={() => toggle("house", item)} />)}
+          <p className="faint">Fiscal</p>
+          {["Yes", "No", "Unknown"].map((item) => <Check key={item} label={item} checked={filters.fiscal.includes(item)} onChange={() => toggle("fiscal", item)} />)}
+          <p className="faint">Requester</p>
+          {["Legislator", "Committee", "Governor", "Agency", "Local Government", "Other"].map((item) => <Check key={item} label={item} checked={filters.rtype.includes(item)} onChange={() => toggle("rtype", item)} />)}
+          <label className="field">
+            <span>List</span>
             <select className="select" value={filters.list} onChange={(event) => update({ ...filters, list: event.target.value })}>
               <option value="">Any list</option>
               {watchlists.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.n})</option>)}
             </select>
           </label>
-          <label className="chip"><input type="checkbox" checked={filters.gov === "yes"} onChange={(event) => update({ ...filters, gov: event.target.checked ? "yes" : "" })} /> Governor bills</label>
+          <Check label="Governor bills" checked={filters.gov === "yes"} onChange={() => update({ ...filters, gov: filters.gov === "yes" ? "" : "yes" })} />
+        </FilterMenu>
+        <label className="field">
+          <span className="sr">Group</span>
+          <select className="select" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
+            {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
+          </select>
+        </label>
+        <div className="segmented spacer-left">
+          <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
+          <button type="button" className={view === "kanban" ? "on" : ""} onClick={() => chooseView("kanban")}><LayoutGrid size={14} />Board</button>
+          <button type="button" className={view === "calendar" ? "on" : ""} onClick={() => chooseView("calendar")}><CalendarDays size={14} />Calendar</button>
+          <button type="button" className={view === "timeline" ? "on" : ""} onClick={() => chooseView("timeline")}><GanttChart size={14} />Timeline</button>
         </div>
-      </details>
+      </div>
+      <div className="row wrap">
+        {views.map((saved) => (
+          <button key={saved.id} type="button" className={saved.id === activeId ? "chip on" : "chip"} onClick={() => loadView(saved)}>{saved.name}</button>
+        ))}
+        {active ? (
+          <>
+            <button type="button" className="btn btn-sm" onClick={async () => { await saveView("bills", active.name, view, { filters, view, sort, dir, group }); router.refresh(); }}>Update</button>
+            <button type="button" className="btn btn-sm" onClick={async () => { if (!window.confirm(`Delete the saved view ${active.name}?`)) return; await deleteView(active.id, "bills"); setActiveId(""); router.refresh(); }}>Delete</button>
+          </>
+        ) : null}
+        <form className="row" action={async (form) => { const value = String(form.get("name") || "").trim(); if (!value) return; await saveView("bills", value, view, { filters, view, sort, dir, group }); setName(""); router.refresh(); }}>
+          <input className="input" name="name" placeholder="Save this view" value={name} onChange={(event) => setName(event.target.value)} aria-label="View name" />
+          <button className="btn btn-sm" type="submit">Save</button>
+        </form>
+        <span className="faint spacer-left">{rows.length.toLocaleString()} bills</span>
+      </div>
+      {view === "table" ? (
+        <div className={charts ? "charts-desktop grid-3 open" : "charts-desktop grid-3"}>
+          <div className="card"><div className="card-title">Status</div><StatusFunnel data={statusData} selected={filters.status} onSelect={(status) => toggle("status", status)} /></div>
+          <div className="card"><div className="card-title">Sponsor party</div><PartyDonut data={partyData} selected={filters.party} onSelect={(party) => toggle("party", party)} /></div>
+          <div className="card"><div className="card-title">Issues</div><IssueBars data={issueData} selected={filters.tag} onSelect={(tag) => toggle("tag", tag)} /></div>
+        </div>
+      ) : null}
+      {selected.length > 0 ? (
+        <div className="bulk-bar card">
+          <strong>{selected.length} selected</strong>
+          <select className="select" aria-label="Set priority" defaultValue="" onChange={(event) => { const value = event.target.value; event.target.value = ""; void runBulk("priority", value); }}>
+            <option value="">Set priority</option>
+            {PRIORITIES.filter((item) => item !== UNSET).map((item) => <option key={item}>{item}</option>)}
+          </select>
+          <select className="select" aria-label="Set position" defaultValue="" onChange={(event) => { const value = event.target.value; event.target.value = ""; void runBulk("position", value); }}>
+            <option value="">Set position</option>
+            {POSITIONS.filter((item) => item !== UNSET).map((item) => <option key={item}>{item}</option>)}
+          </select>
+          <select className="select" aria-label="Add to list" defaultValue="" onChange={(event) => { const value = event.target.value; event.target.value = ""; void runBulk("list", value); }}>
+            <option value="">Add to list</option>
+            {watchlists.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+          <input className="input" value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Task title" aria-label="Task title" />
+          <button type="button" className="btn btn-sm" onClick={() => void runBulk("task", taskTitle)}>Create task</button>
+        </div>
+      ) : null}
+      {rows.length === 0 ? <EmptyState title="Nothing matches">Clear a filter or try another word.</EmptyState> : null}
+      {view === "table" && rows.length > 0 ? (
+        <BillTable
+          rows={rows}
+          group={group}
+          labels={labels}
+          sort={sort}
+          dir={dir}
+          selected={selected}
+          onSort={(key) => { const next = sort === key && dir === "asc" ? "desc" : "asc"; setDir(next); setSort(key); write(filters, view, key, next, group); }}
+          onToggle={(id) => setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])}
+          onToggleAll={() => setSelected((current) => current.length === rows.length ? [] : rows.map((bill) => bill.id))}
+        />
+      ) : null}
+      {view === "kanban" ? (
+        <BillBoard
+          rows={rows}
+          field={boardGroup(group)}
+          openCols={openCols}
+          onField={(next) => { setGroup(next); write(filters, view, sort, dir, next); }}
+          onShow={(column) => setOpenCols((current) => ({ ...current, [column]: true }))}
+          onMove={async (id, field, value) => {
+            setPatches((current) => ({ ...current, [id]: { ...current[id], [field]: value || null } }));
+            await setBillBoard(id, field, value);
+          }}
+        />
+      ) : null}
+      {view === "calendar" ? <BillCalendar rows={rows} month={month} setMonth={setMonth} /> : null}
+      {view === "timeline" ? <BillTimeline rows={rows} events={events} /> : null}
     </div>
   );
 }
 
-function Select({ label, options, selected, onToggle }: { label: string; options: Array<{ id: string; name: string }>; selected: string[]; onToggle: (value: string) => void }) {
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  return <label className="menu-item"><input type="checkbox" checked={checked} onChange={onChange} /> {label}</label>;
+}
+
+function FilterMenu({ name, label, count, open, setOpen, end = false, children }: { name: string; label: string; count: number; open: string | null; setOpen: (name: string | null) => void; end?: boolean; children: ReactNode }) {
+  const on = open === name;
   return (
-    <details className="select-pop">
-      <summary className="btn btn-sm">{label}{selected.length ? ` · ${selected.length}` : ""}</summary>
-      <div className="popover glass-strong">
-        {options.map((option) => (
-          <label key={option.id} className="menu-item"><input type="checkbox" checked={selected.includes(option.id)} onChange={() => onToggle(option.id)} /> {option.name}</label>
-        ))}
-      </div>
-    </details>
+    <div className={end ? "select-pop menu-end" : "select-pop"}>
+      <button type="button" className="btn btn-sm" aria-expanded={on} onClick={() => setOpen(on ? null : name)}>{label}{count ? ` · ${count}` : ""}</button>
+      {on ? <div className="popover glass-strong">{children}</div> : null}
+    </div>
   );
 }
 
-function BillTable({ rows, group, labels, sort, dir, onSort }: { rows: ExplorerBill[]; group: GroupKey; labels: Record<string, string>; sort: SortKey; dir: SortDir; onSort: (sort: SortKey) => void }) {
+function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle, onToggleAll }: { rows: ExplorerBill[]; group: GroupKey; labels: Record<string, string>; sort: SortKey; dir: SortDir; selected: string[]; onSort: (sort: SortKey) => void; onToggle: (id: string) => void; onToggleAll: () => void }) {
   const groups = groupBills(rows, group, labels);
   const head = (key: SortKey, label: string) => <th><button type="button" className="sort" onClick={() => onSort(key)}>{label}{sort === key ? (dir === "asc" ? " ↑" : " ↓") : ""}</button></th>;
   return (
-    <div className="card flush">
-      <table className="data">
-        <thead><tr>{head("number", "Bill")}{head("title", "Title")}{head("status", "Status")}{head("sponsor", "Sponsor")}{head("committee", "Committee")}{head("priority", "Priority")}{head("position", "Position")}</tr></thead>
-        <tbody>
-          {groups.flatMap((bucket) => [
-            group !== "none" ? <tr key={`g-${bucket.key}`}><td colSpan={7} className="group-row">{bucket.label} · {bucket.rows.length}</td></tr> : null,
-            ...bucket.rows.map((bill) => (
-              <tr key={bill.id} onClick={() => { window.location.href = href(bill); }} style={{ cursor: "pointer" }}>
-                <td className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</td>
-                <td className="truncate" style={{ maxWidth: 360 }}>{bill.title || "Untitled"}</td>
-                <td><StatusPill status={bill.status} /></td>
-                <td>{bill.sponsor ? <span className="row" style={{ gap: 6 }}><Avatar id={bill.sponsorId} name={bill.sponsor} party={bill.party} hasPhoto={bill.photo} size="sm" /><span className="truncate">{bill.sponsor}</span></span> : <span className="faint">—</span>}</td>
-                <td className="truncate" style={{ maxWidth: 180 }}>{bill.committee || "—"}</td>
-                <td><PriorityPill value={bill.priority} /></td>
-                <td><PositionPill value={bill.position} /></td>
-              </tr>
-            )),
-          ])}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <ul className="bill-cards">
+        {rows.map((bill) => (
+          <li key={bill.id} className="card">
+            <a href={href(bill)}>{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>
+            <p>{bill.title || "Untitled"}</p>
+            <p className="muted">{bill.status}{bill.sponsor ? ` · ${bill.sponsor}` : ""}{bill.committee ? ` · ${bill.committee}` : ""}</p>
+            <p className="muted">Next hearing {formatDay(nextHearing(bill))} · Last changed {formatDay(bill.changed)}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="card flush data-scroll table-pin">
+        <table className="data">
+          <thead>
+            <tr>
+              <th className="check-cell"><input type="checkbox" aria-label="Select all" checked={selected.length === rows.length && rows.length > 0} onChange={onToggleAll} /></th>
+              {head("number", "Bill")}{head("title", "Title")}{head("status", "Status")}{head("sponsor", "Sponsor")}{head("committee", "Committee")}{head("hearing", "Next hearing")}{head("changed", "Last changed")}{head("priority", "Priority")}{head("position", "Position")}
+            </tr>
+          </thead>
+          <tbody>
+            {groups.flatMap((bucket) => [
+              group !== "none" ? <tr key={`g-${bucket.key}`} className="group-row"><td colSpan={10}>{bucket.label} · {bucket.rows.length}</td></tr> : null,
+              ...bucket.rows.map((bill) => (
+                <tr key={bill.id}>
+                  <td className="check-cell"><input type="checkbox" aria-label={`Select ${billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}`} checked={selected.includes(bill.id)} onChange={() => onToggle(bill.id)} /></td>
+                  <td className="num"><a className="row-link" href={href(bill)}>{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a></td>
+                  <td>{bill.title || "Untitled"}</td>
+                  <td><StatusPill status={bill.status} /></td>
+                  <td>{bill.sponsor ? <span className="row"><Avatar id={bill.sponsorId} name={bill.sponsor} party={bill.party} hasPhoto={bill.photo} size="sm" /><span>{bill.sponsor}</span></span> : <span className="faint">—</span>}</td>
+                  <td>{bill.committee || "—"}</td>
+                  <td>{formatDay(nextHearing(bill))}</td>
+                  <td>{formatDay(bill.changed)}</td>
+                  <td><PriorityPill value={bill.priority} /></td>
+                  <td><PositionPill value={bill.position} /></td>
+                </tr>
+              )),
+            ])}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
-function BillBoard({ rows, group, onGroup }: { rows: ExplorerBill[]; group: "status" | "position"; onGroup: (group: "status" | "position") => void }) {
-  const columns = group === "status" ? STATUS_ORDER.filter((status) => rows.some((bill) => bill.status === status)) : POSITIONS;
+function BillBoard({ rows, field, openCols, onField, onShow, onMove }: { rows: ExplorerBill[]; field: BoardGroup; openCols: Record<string, boolean>; onField: (field: BoardGroup) => void; onShow: (column: string) => void; onMove: (id: string, field: BoardGroup, value: string) => Promise<void> }) {
+  const columns = boardColumns(field);
   return (
     <div>
-      <div className="segmented" style={{ marginBottom: 10 }}>
-        <button type="button" className={group === "status" ? "on" : ""} onClick={() => onGroup("status")}>By status</button>
-        <button type="button" className={group === "position" ? "on" : ""} onClick={() => onGroup("position")}>By position</button>
+      <div className="segmented">
+        <button type="button" className={field === "position" ? "on" : ""} onClick={() => onField("position")}>By position</button>
+        <button type="button" className={field === "priority" ? "on" : ""} onClick={() => onField("priority")}>By priority</button>
+        <button type="button" className={field === "stage" ? "on" : ""} onClick={() => onField("stage")}>By stage</button>
       </div>
       <div className="board">
         {columns.map((column) => {
-          const all = rows.filter((bill) => (group === "status" ? bill.status : bill.position || UNSET) === column);
+          const all = rows.filter((bill) => boardValue(bill, field) === column);
+          const shown = openCols[column] ? all : all.slice(0, 30);
           return (
-            <section key={column} className="board-col" onDragOver={(event) => event.preventDefault()} onDrop={async (event) => {
-              const id = event.dataTransfer.getData("text/plain");
-              if (id) await setBillBoard(id, group, column === UNSET ? "" : column);
-            }}>
-              <header><StatusDot status={group === "status" ? column : "BDR"} /><strong>{column}</strong><span className="count">{all.length}</span></header>
-              {all.slice(0, 30).map((bill) => (
-                <a key={bill.id} href={href(bill)} className="board-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", bill.id)}>
-                  <span className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</span>
-                  <span className="truncate">{bill.title || "Untitled"}</span>
-                </a>
+            <section key={column} className="board-col" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const id = event.dataTransfer.getData("text/plain"); if (id) void onMove(id, field, column === UNSET ? "" : column); }}>
+              <header><StatusDot status="BDR" /><strong>{column}</strong><span className="count">{all.length}</span></header>
+              {shown.map((bill) => (
+                <article key={bill.id} className="board-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", bill.id)}>
+                  <a href={href(bill)} className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>
+                  <span>{bill.title || "Untitled"}</span>
+                  <select className="select" aria-label={`Move ${billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}`} value={column} onChange={(event) => void onMove(bill.id, field, event.target.value === UNSET ? "" : event.target.value)}>
+                    {columns.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </article>
               ))}
-              {all.length > 30 ? <p className="faint" style={{ fontSize: 11.5, padding: "0 8px 8px" }}>{all.length - 30} more in this column</p> : null}
+              {!openCols[column] && all.length > 30 ? <button type="button" className="btn btn-sm" onClick={() => onShow(column)}>Show all</button> : null}
             </section>
           );
         })}
@@ -234,15 +363,14 @@ function BillCalendar({ rows, month, setMonth }: { rows: ExplorerBill[]; month: 
   const days = Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
   const byDay = new Map<string, ExplorerBill[]>();
   for (const bill of rows) {
-    if (!bill.requested) continue;
-    const key = bill.requested.slice(0, 10);
-    byDay.set(key, [...(byDay.get(key) || []), bill]);
+    for (const key of bill.hearings || []) byDay.set(key, [...(byDay.get(key) || []), bill]);
   }
   return (
-    <div className="card" style={{ padding: 12 }}>
-      <div className="row" style={{ marginBottom: 8 }}>
+    <div className="card">
+      <div className="cal-nav">
         <button type="button" className="btn btn-sm" onClick={() => setMonth(new Date(year, index - 1, 1))}>Previous</button>
-        <strong style={{ margin: "0 auto" }}>{month.toLocaleString("en-US", { month: "long", year: "numeric" })}</strong>
+        <strong>{month.toLocaleString("en-US", { month: "long", year: "numeric" })}</strong>
+        <button type="button" className="btn btn-sm" onClick={() => setMonth(monthStart(pacificToday()))}>Today</button>
         <button type="button" className="btn btn-sm" onClick={() => setMonth(new Date(year, index + 1, 1))}>Next</button>
       </div>
       <div className="cal-grid">
@@ -254,7 +382,7 @@ function BillCalendar({ rows, month, setMonth }: { rows: ExplorerBill[]; month: 
             <div key={key} className={`cal-day ${day.getMonth() === index ? "" : "muted-day"}`}>
               <span className="cal-num">{day.getDate()}</span>
               {events.slice(0, 3).map((bill) => <a key={bill.id} className="cal-ev" href={href(bill)} style={{ ["--c" as string]: STATUS_COLORS[bill.status] }}>{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>)}
-              {events.length > 3 ? <span className="faint" style={{ fontSize: 10 }}>+{events.length - 3}</span> : null}
+              {events.length > 3 ? <span className="cal-more">+{events.length - 3}</span> : null}
             </div>
           );
         })}
@@ -274,7 +402,7 @@ function BillTimeline({ rows, events }: { rows: ExplorerBill[]; events: Timeline
   ];
   return (
     <div className="timeline">
-      <section className="card glass">
+      <section className="card">
         <div className="card-head">
           <h2>84th Session deadlines</h2>
           <span className="sub">February 1 through May 31, 2027</span>
@@ -298,13 +426,13 @@ function BillTimeline({ rows, events }: { rows: ExplorerBill[]; events: Timeline
           const items = shown.filter((event) => event.kind === lane.kind);
           const months = [...new Set(items.map((event) => event.day.slice(0, 7)))].sort().reverse();
           return (
-            <section key={lane.kind} className="card glass tl-lane">
+            <section key={lane.kind} className="card tl-lane">
               <div className="card-head">
                 <h2>{lane.title}</h2>
                 <span className="sub">{items.length.toLocaleString()}</span>
               </div>
               <div className="card-body">
-                <p className="faint" style={{ fontSize: 12 }}>{lane.hint}</p>
+                <p className="faint">{lane.hint}</p>
                 {items.length === 0 ? (
                   <EmptyState icon={lane.icon} title={`No ${lane.title.toLowerCase()} yet`}>{lane.kind === "status" ? "Prefiles and floor movement show up here." : "These appear when the scan posts them."}</EmptyState>
                 ) : months.map((month) => {
@@ -318,7 +446,7 @@ function BillTimeline({ rows, events }: { rows: ExplorerBill[]; events: Timeline
                           <small>{formatDay(event.day)}{event.detail ? ` · ${event.detail}` : ""}</small>
                         </a>
                       ))}
-                      {group.length > 6 ? <p className="faint" style={{ fontSize: 11.5 }}>{group.length - 6} more in {formatDay(`${month}-01`).replace(/ \d+,/, "")}</p> : null}
+                      {group.length > 6 ? <p className="faint">{group.length - 6} more in {formatDay(`${month}-01`).replace(/ \d+,/, "")}</p> : null}
                     </div>
                   );
                 })}
@@ -329,8 +457,4 @@ function BillTimeline({ rows, events }: { rows: ExplorerBill[]; events: Timeline
       </div>
     </div>
   );
-}
-
-export function initialBillFilters(params: Record<string, string | string[] | undefined>) {
-  return parseFilters(params);
 }

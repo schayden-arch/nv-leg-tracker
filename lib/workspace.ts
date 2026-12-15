@@ -1,5 +1,6 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
+import { billLabel } from "@/lib/format";
 import { ownerColumn } from "@/lib/owners";
 
 export async function getDocument(ownerType: string, ownerId: string) {
@@ -77,6 +78,14 @@ export async function listTasks(): Promise<TaskRow[]> {
     projectId: row.project_id,
     projectName: row.project_name,
   }));
+}
+
+export async function listBillChoices(): Promise<Array<{ id: string; label: string; title: string | null }>> {
+  await requirePerson();
+  const result = await getPool().query(
+    "select id, bill_number, bdr_number, title from bills order by bill_number nulls last, bdr_number limit 2000",
+  );
+  return result.rows.map((row) => ({ id: row.id as string, label: billLabel(row), title: row.title as string | null }));
 }
 
 export async function listProjects() {

@@ -1,39 +1,59 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
 import { EmptyState } from "@/components/ui";
 import { billLabel } from "@/lib/format";
-import { addCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
+import { dropTask, patchTask, taskLane } from "@/lib/task-model";
+import { addCheckItem, deleteTask, removeCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
 import type { TaskRow } from "@/lib/workspace";
 
 const COLUMNS = ["To Do", "In Progress", "Blocked", "Done"];
 const PRIORITIES = ["High", "Medium", "Low", "None"];
+type BillChoice = { id: string; label: string; title: string | null };
 
-function bucket(task: TaskRow, today: string): "overdue" | "today" | "upcoming" | "later" {
-  if (!task.due || task.status === "Done") return "later";
-  if (task.due < today) return "overdue";
-  if (task.due === today) return "today";
-  return "upcoming";
-}
-
-export function TaskBoard({ tasks, projects, projectId }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string }) {
+export function TaskBoard({ tasks, projects, projectId, bills = [] }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string; bills?: BillChoice[] }) {
+  const router = useRouter();
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const [view, setView] = useState<"mine" | "board">("mine");
+  const [items, setItems] = useState(tasks);
+  const [openId, setOpenId] = useState<string | null>(null);
+  useEffect(() => { setItems(tasks); }, [tasks]);
   const groups = useMemo(() => ({
-    overdue: tasks.filter((task) => bucket(task, today) === "overdue"),
-    today: tasks.filter((task) => bucket(task, today) === "today"),
-    upcoming: tasks.filter((task) => bucket(task, today) === "upcoming"),
-  }), [tasks, today]);
+    overdue: items.filter((task) => taskLane(task, today) === "overdue"),
+    today: items.filter((task) => taskLane(task, today) === "today"),
+    upcoming: items.filter((task) => taskLane(task, today) === "upcoming"),
+    none: items.filter((task) => taskLane(task, today) === "none"),
+  }), [items, today]);
+  const open = items.find((task) => task.id === openId) || null;
+
+  function patch(id: string, next: Partial<TaskRow>) {
+    setItems((current) => patchTask(current, id, next));
+  }
+
   return (
     <div className="workspace">
-      <div className="row wrap" style={{ marginBottom: 12 }}>
+      <div className="row wrap">
         <div className="segmented">
           <button type="button" className={view === "mine" ? "on" : ""} onClick={() => setView("mine")}>My tasks</button>
           <button type="button" className={view === "board" ? "on" : ""} onClick={() => setView("board")}>Board</button>
         </div>
       </div>
-      <form action={saveTask} className="quick-add glass-strong">
+      <form className="quick-add" onSubmit={async (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const title = String(form.get("title") || "").trim();
+        if (!title) return;
+        const due = String(form.get("due") || "") || null;
+        const priority = String(form.get("priority") || "Medium");
+        const reminderLocal = String(form.get("reminder") || "") || null;
+        const nextProject = projectId || String(form.get("projectId") || "") || null;
+        setItems((current) => [{ id: `new-${Date.now()}`, title, type: null, due, status: "To Do", priority, reminderAt: null, reminderLocal, notes: null, checklist: [], billId: null, billNumber: null, bdr: null, projectId: nextProject, projectName: null }, ...current]);
+        await saveTask(form);
+        event.currentTarget.reset();
+        router.refresh();
+      }}>
         <Plus size={16} />
         <input name="title" placeholder="Add a task" required aria-label="Task" />
         <input type="date" name="due" aria-label="Due date" />
@@ -50,77 +70,159 @@ export function TaskBoard({ tasks, projects, projectId }: { tasks: TaskRow[]; pr
       </form>
       {view === "mine" ? (
         <div className="task-columns">
-          <TaskColumn title="Overdue" hint="Past the due date" tasks={groups.overdue} projects={projects} icon={CalendarClock} />
-          <TaskColumn title="Today" hint="Due in Pacific time" tasks={groups.today} projects={projects} icon={CheckSquare} />
-          <TaskColumn title="Upcoming" hint="Still ahead" tasks={groups.upcoming} projects={projects} icon={ListTodo} />
+          <TaskColumn title="Overdue" hint="Past the due date" tasks={groups.overdue} onOpen={setOpenId} icon={CalendarClock} />
+          <TaskColumn title="Today" hint="Due in Pacific time" tasks={groups.today} onOpen={setOpenId} icon={CheckSquare} />
+          <TaskColumn title="Upcoming" hint="Still ahead" tasks={groups.upcoming} onOpen={setOpenId} icon={ListTodo} />
+          <TaskColumn title="No date" hint="No due date, so it stays visible" tasks={groups.none} onOpen={setOpenId} icon={ListTodo} />
         </div>
       ) : (
         <div className="board">
           {COLUMNS.map((status) => {
-            const column = tasks.filter((task) => task.status === status);
+            const column = items.filter((task) => task.status === status);
             return (
-              <section key={status} className="board-col glass" onDragOver={(event) => event.preventDefault()} onDrop={async (event) => {
+              <section key={status} className="board-col" onDragOver={(event) => event.preventDefault()} onDrop={async (event) => {
                 const id = event.dataTransfer.getData("text/plain");
-                if (id) await setTaskStatus(id, status);
+                if (!id) return;
+                patch(id, { status });
+                await setTaskStatus(id, status);
               }}>
                 <header><strong>{status}</strong><span className="count">{column.length}</span></header>
-                {column.length === 0 ? <p className="lane-empty">Drop a task here</p> : column.map((task) => <TaskCard key={task.id} task={task} projects={projects} />)}
+                {column.length === 0 ? <p className="lane-empty">Drop a task here</p> : column.map((task) => <TaskCard key={task.id} task={task} onOpen={setOpenId} />)}
               </section>
             );
           })}
         </div>
       )}
+      {open ? (
+        <TaskSheet
+          task={open}
+          projects={projects}
+          bills={bills}
+          onClose={() => setOpenId(null)}
+          onPatch={(next) => patch(open.id, next)}
+          onDelete={async () => {
+            setItems((current) => dropTask(current, open.id));
+            setOpenId(null);
+            await deleteTask(open.id);
+            router.refresh();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
 
-function TaskColumn({ title, hint, tasks, projects, icon }: { title: string; hint: string; tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; icon: typeof ListTodo }) {
+function TaskColumn({ title, hint, tasks, onOpen, icon }: { title: string; hint: string; tasks: TaskRow[]; onOpen: (id: string) => void; icon: typeof ListTodo }) {
   return (
-    <section className="task-column glass">
+    <section className="task-column card">
       <header><h2>{title}</h2><span>{tasks.length}</span></header>
       <p className="faint">{hint}</p>
-      {tasks.length === 0 ? <EmptyState icon={icon} title={`Nothing ${title.toLowerCase()}`}>{title === "Today" ? "A task due today lands here." : "This lane stays clear until a due date falls in it."}</EmptyState> : tasks.map((task) => <TaskCard key={task.id} task={task} projects={projects} />)}
+      {tasks.length === 0 ? <EmptyState icon={icon} title={title === "No date" ? "Nothing without a date" : `Nothing ${title.toLowerCase()}`}>{title === "No date" ? "A task without a due date stays in this lane." : "This lane stays clear until a due date falls in it."}</EmptyState> : tasks.map((task) => <TaskCard key={task.id} task={task} onOpen={onOpen} />)}
     </section>
   );
 }
 
-function TaskCard({ task, projects }: { task: TaskRow; projects: Array<{ id: string; name: string }> }) {
-  const [item, setItem] = useState("");
+function TaskCard({ task, onOpen }: { task: TaskRow; onOpen: (id: string) => void }) {
   return (
     <article className="task-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", task.id)}>
-      <form action={saveTask} className="task-edit">
-        <input type="hidden" name="id" value={task.id} />
-        <input type="hidden" name="type" value={task.type || ""} />
-        <input type="hidden" name="notes" value={task.notes || ""} />
-        <input type="hidden" name="billId" value={task.billId || ""} />
-        <input className="task-title" name="title" defaultValue={task.title} aria-label="Title" onBlur={(event) => { if (event.target.value.trim() && event.target.value !== task.title) event.currentTarget.form?.requestSubmit(); }} />
-        <div className="task-meta">
-          <input type="date" name="due" defaultValue={task.due || ""} aria-label="Due" onChange={(event) => event.currentTarget.form?.requestSubmit()} />
-          <input type="datetime-local" name="reminder" defaultValue={task.reminderLocal || ""} aria-label="Reminder" onChange={(event) => event.currentTarget.form?.requestSubmit()} />
-          <select name="priority" defaultValue={task.priority || "Medium"} aria-label="Priority" onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+      <button type="button" className="task-title" onClick={() => onOpen(task.id)}>{task.title}</button>
+      <p className="faint">{task.due || "No date"}{task.priority ? ` · ${task.priority}` : ""} · {task.status}</p>
+      {task.billNumber || task.bdr ? <p className="task-bill">{billLabel({ bill_number: task.billNumber, bdr_number: task.bdr })}</p> : null}
+    </article>
+  );
+}
+
+function TaskSheet({ task, projects, bills, onClose, onPatch, onDelete }: { task: TaskRow; projects: Array<{ id: string; name: string }>; bills: BillChoice[]; onClose: () => void; onPatch: (next: Partial<TaskRow>) => void; onDelete: () => Promise<void> }) {
+  const [billQuery, setBillQuery] = useState("");
+  const [step, setStep] = useState("");
+  const matches = bills.filter((bill) => `${bill.label} ${bill.title || ""}`.toLowerCase().includes(billQuery.trim().toLowerCase())).slice(0, 8);
+
+  async function save(next: Partial<TaskRow>) {
+    const merged = { ...task, ...next };
+    onPatch(next);
+    const form = new FormData();
+    form.set("id", task.id);
+    form.set("title", merged.title);
+    form.set("type", merged.type || "");
+    form.set("due", merged.due || "");
+    form.set("status", merged.status);
+    form.set("priority", merged.priority || "");
+    form.set("reminder", merged.reminderLocal || "");
+    form.set("notes", merged.notes || "");
+    form.set("billId", merged.billId || "");
+    form.set("projectId", merged.projectId || "");
+    await saveTask(form);
+  }
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <form className="sheet" role="dialog" aria-label="Task" onClick={(event) => event.stopPropagation()} onSubmit={(event) => event.preventDefault()}>
+        <div className="row wrap">
+          <h2>Task</h2>
+          <button type="button" className="btn btn-sm spacer-left" onClick={onClose}>Close</button>
+        </div>
+        <label className="field">Title<input className="input" value={task.title} aria-label="Title" onChange={(event) => onPatch({ title: event.target.value })} onBlur={(event) => void save({ title: event.target.value })} /></label>
+        <label className="field">Due<input className="input" type="date" value={task.due || ""} aria-label="Due" onChange={(event) => void save({ due: event.target.value || null })} /></label>
+        <label className="field">Reminder<input className="input" type="datetime-local" value={task.reminderLocal || ""} aria-label="Reminder" onChange={(event) => void save({ reminderLocal: event.target.value || null })} /></label>
+        <label className="field">Priority
+          <select className="select" value={task.priority || "Medium"} aria-label="Priority" onChange={(event) => void save({ priority: event.target.value })}>
             {PRIORITIES.map((priority) => <option key={priority}>{priority}</option>)}
           </select>
-          <select name="status" defaultValue={task.status} aria-label="Status" onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+        </label>
+        <label className="field">Status
+          <select className="select" value={task.status} aria-label="Status" onChange={(event) => void save({ status: event.target.value })}>
             {COLUMNS.map((status) => <option key={status}>{status}</option>)}
           </select>
-          <select name="projectId" defaultValue={task.projectId || ""} aria-label="Project" onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+        </label>
+        <label className="field">Project
+          <select className="select" value={task.projectId || ""} aria-label="Project" onChange={(event) => void save({ projectId: event.target.value || null })}>
             <option value="">No project</option>
             {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
           </select>
-        </div>
-      </form>
-      {task.reminderLocal ? <p className="faint">Reminder {task.reminderLocal.replace("T", " ")} Pacific</p> : null}
-      {task.billNumber || task.bdr ? <p className="task-bill">{billLabel({ bill_number: task.billNumber, bdr_number: task.bdr })}</p> : null}
-      {task.checklist.length > 0 ? (
+        </label>
+        <label className="field">Bill
+          <input className="input" value={billQuery} placeholder={task.billNumber || task.bdr ? billLabel({ bill_number: task.billNumber, bdr_number: task.bdr }) : "Search bills"} aria-label="Bill" onChange={(event) => setBillQuery(event.target.value)} />
+        </label>
+        {billQuery.trim() ? (
+          <ul className="list">
+            {matches.map((bill) => (
+              <li key={bill.id}><button type="button" className="btn btn-sm" onClick={() => { setBillQuery(""); void save({ billId: bill.id, billNumber: bill.label, bdr: null }); }}>{bill.label} {bill.title || ""}</button></li>
+            ))}
+            <li><button type="button" className="btn btn-sm" onClick={() => { setBillQuery(""); void save({ billId: null, billNumber: null, bdr: null }); }}>Clear bill</button></li>
+          </ul>
+        ) : null}
+        <label className="field">Notes<textarea className="textarea" value={task.notes || ""} aria-label="Notes" onChange={(event) => onPatch({ notes: event.target.value })} onBlur={(event) => void save({ notes: event.target.value })} /></label>
+        <h3>Checklist</h3>
         <ul className="task-checks">
           {task.checklist.map((check, index) => (
-            <li key={`${check.text}-${index}`}><label><input type="checkbox" checked={check.done} onChange={() => toggleCheck(task.id, index)} /> <span>{check.text}</span></label></li>
+            <li key={`${check.text}-${index}`}>
+              <label>
+                <input type="checkbox" checked={check.done} onChange={() => {
+                  const checklist = task.checklist.map((item, itemIndex) => itemIndex === index ? { ...item, done: !item.done } : item);
+                  onPatch({ checklist });
+                  void toggleCheck(task.id, index);
+                }} />
+                <span>{check.text}</span>
+              </label>
+              <button type="button" className="btn btn-sm" onClick={() => {
+                onPatch({ checklist: task.checklist.filter((_, itemIndex) => itemIndex !== index) });
+                void removeCheckItem(task.id, index);
+              }}>Remove</button>
+            </li>
           ))}
         </ul>
-      ) : null}
-      <form className="check-add" action={async (form) => { await addCheckItem(task.id, String(form.get("item") || "")); setItem(""); }}>
-        <input name="item" value={item} onChange={(event) => setItem(event.target.value)} placeholder="Add a checklist step" aria-label="Checklist step" />
+        <div className="row">
+          <input className="input" value={step} placeholder="Add a checklist step" aria-label="Checklist step" onChange={(event) => setStep(event.target.value)} />
+          <button type="button" className="btn btn-sm" onClick={() => {
+            const text = step.trim();
+            if (!text) return;
+            onPatch({ checklist: [...task.checklist, { text, done: false }] });
+            setStep("");
+            void addCheckItem(task.id, text);
+          }}>Add</button>
+        </div>
+        <button type="button" className="btn" onClick={() => { if (window.confirm("Delete this task?")) void onDelete(); }}>Delete task</button>
       </form>
-    </article>
+    </div>
   );
 }

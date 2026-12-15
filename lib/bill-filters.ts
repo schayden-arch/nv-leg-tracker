@@ -23,6 +23,8 @@ export type FilterBill = {
   committeeId: string | null;
   tags: string[];
   lists: string[];
+  stage?: string | null;
+  hearings?: string[];
 };
 
 export const MULTI_KEYS = ["status", "party", "sponsor", "tag", "house", "committee", "priority", "position", "fiscal", "rtype"] as const;
@@ -137,7 +139,7 @@ export function filtersToQuery(filters: BillFilters, extra: Record<string, strin
   return query.toString();
 }
 
-export type SortKey = "number" | "title" | "status" | "sponsor" | "committee" | "requested" | "changed" | "priority" | "position";
+export type SortKey = "number" | "title" | "status" | "sponsor" | "committee" | "requested" | "changed" | "hearing" | "priority" | "position";
 export type SortDir = "asc" | "desc";
 
 function billNumberKey(bill: FilterBill): [number, string, number, string] {
@@ -163,9 +165,51 @@ export function compareBills(a: FilterBill, b: FilterBill, key: SortKey): number
     case "committee": return (a.committee || "~").localeCompare(b.committee || "~");
     case "requested": return (a.requested || "9999").localeCompare(b.requested || "9999");
     case "changed": return (a.changed || "0000").localeCompare(b.changed || "0000");
+    case "hearing": return (nextHearing(a) || "9999").localeCompare(nextHearing(b) || "9999");
     case "priority": return (PRIORITY_RANK[a.priority || ""] ?? 9) - (PRIORITY_RANK[b.priority || ""] ?? 9);
     case "position": return (POSITION_RANK[a.position || ""] ?? 9) - (POSITION_RANK[b.position || ""] ?? 9);
   }
+}
+
+export function nextHearing(bill: { hearings?: string[] | null }): string | null {
+  const days = (bill.hearings || []).filter(Boolean).sort();
+  return days[0] || null;
+}
+
+export type BoardGroup = "position" | "priority" | "stage";
+
+export function boardGroup(value: string): BoardGroup {
+  if (value === "priority" || value === "stage") return value;
+  return "position";
+}
+
+export function boardColumns(field: BoardGroup): string[] {
+  if (field === "priority") return ["High", "Medium", "Low", "None", UNSET];
+  if (field === "stage") return ["Watching", "Working", "Ready", "Done", UNSET];
+  return ["Support", "Oppose", "Watch", "Neutral", "Undecided", UNSET];
+}
+
+export function boardValue(bill: { position: string | null; priority: string | null; stage?: string | null }, field: BoardGroup): string {
+  const value = field === "position" ? bill.position : field === "priority" ? bill.priority : bill.stage;
+  return value || UNSET;
+}
+
+const VIEWS = ["table", "kanban", "calendar", "timeline"] as const;
+export type ExplorerView = (typeof VIEWS)[number];
+
+export function parseExplorerView(params: URLSearchParams | Record<string, string | string[] | undefined>): { view: ExplorerView; sort: SortKey; dir: SortDir; group: GroupKey } {
+  const get = (key: string): string => {
+    if (params instanceof URLSearchParams) return params.get(key) || "";
+    const value = params[key];
+    return Array.isArray(value) ? value[0] || "" : value || "";
+  };
+  const sorts: SortKey[] = ["number", "title", "status", "sponsor", "committee", "requested", "changed", "hearing", "priority", "position"];
+  const groups: GroupKey[] = ["none", "status", "party", "house", "committee", "priority", "position", "stage", "fiscal", "rtype", "tag", "sponsor"];
+  const view = VIEWS.includes(get("view") as ExplorerView) ? get("view") as ExplorerView : "table";
+  const sort = sorts.includes(get("sort") as SortKey) ? get("sort") as SortKey : "number";
+  const dir = get("dir") === "desc" ? "desc" : "asc";
+  const group = groups.includes(get("group") as GroupKey) ? get("group") as GroupKey : "none";
+  return { view, sort, dir, group };
 }
 
 export function sortBills<T extends FilterBill>(bills: T[], key: SortKey, dir: SortDir): T[] {
@@ -173,13 +217,13 @@ export function sortBills<T extends FilterBill>(bills: T[], key: SortKey, dir: S
   return dir === "desc" ? sorted.reverse() : sorted;
 }
 
-export type GroupKey = "none" | "status" | "party" | "house" | "committee" | "priority" | "position" | "fiscal" | "rtype" | "tag" | "sponsor";
+export type GroupKey = "none" | "status" | "party" | "house" | "committee" | "priority" | "position" | "stage" | "fiscal" | "rtype" | "tag" | "sponsor";
 
 export function groupBills<T extends FilterBill>(bills: T[], key: GroupKey, labels: Record<string, string> = {}): Array<{ key: string; label: string; rows: T[] }> {
   if (key === "none") return [{ key: "all", label: "All", rows: bills }];
   const groups = new Map<string, T[]>();
   for (const bill of bills) {
-    const value = valueOf(bill, key as MultiKey);
+    const value = key === "stage" ? bill.stage || UNSET : valueOf(bill, key);
     const keys = Array.isArray(value) ? (value.length ? value : ["Untagged"]) : [value];
     for (const item of keys) {
       const list = groups.get(item) || [];
