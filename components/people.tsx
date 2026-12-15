@@ -41,7 +41,7 @@ export function PeopleGrid({ people }: { people: PersonCard[] }) {
           </div>
           <button type="button" className="btn people-filter-close" onClick={() => setFilters(false)}>Done</button>
         </div>
-        <span className="faint">{shown.length} shown</span>
+        <span className="faint people-count">{shown.length} shown</span>
       </div>
       <div className="people-grid">
         {shown.map((person) => (

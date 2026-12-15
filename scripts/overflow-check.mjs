@@ -44,6 +44,7 @@ for (const width of widths) {
       continue;
     }
     await page.waitForSelector("h1", { timeout: 20000 }).catch(() => undefined);
+    if (await page.locator(".recharts-wrapper").count()) await page.waitForTimeout(800);
     const problems = await page.evaluate(() => {
       const vw = document.documentElement.clientWidth;
       const found = [];
@@ -193,6 +194,62 @@ for (const width of widths) {
         return extra;
       }));
     }
+    if (width === 390 && path === "/bills") {
+      await page.waitForFunction(() => document.querySelector(".filterbar")?.getAttribute("data-slots") === "search filters", { timeout: 10000 }).catch(() => undefined);
+    }
+    if (width === 390) {
+      problems.push(...await page.evaluate((current) => {
+        const extra = [];
+        const shown = (el) => {
+          if (!(el instanceof Element)) return false;
+          const style = getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+          const rect = el.getBoundingClientRect();
+          return rect.width >= 2 && rect.height >= 2;
+        };
+        for (const el of document.querySelectorAll(".btn, .chip, .segmented button, .menu-btn, .search-trigger, .nav-link, .bill-card-number, .sort, .card-head .link")) {
+          if (!shown(el)) continue;
+          const height = el.getBoundingClientRect().height;
+          if (height < 43.5) {
+            extra.push(`tap target ${Math.round(height)}px: ${(el.textContent || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 48)}`);
+            break;
+          }
+        }
+        if (current === "/") {
+          const track = document.querySelector(".session-track");
+          const legend = document.querySelector(".track-legend");
+          if (!track || getComputedStyle(track).display !== "none") extra.push("sine die rail is still horizontal");
+          if (!legend || getComputedStyle(legend).flexDirection !== "column") extra.push("sine die is not a vertical list");
+        }
+        if (current === "/bills") {
+          const bar = document.querySelector(".filterbar");
+          if (!bar) extra.push("filter bar is missing");
+          else {
+            if (bar.getBoundingClientRect().height > 80) extra.push(`filter bar is ${Math.round(bar.getBoundingClientRect().height)}px tall`);
+            if (bar.getAttribute("data-slots") !== "search filters") extra.push(`filter slots are ${bar.getAttribute("data-slots")}`);
+          }
+          const card = document.querySelector(".bill-card");
+          if (!card) extra.push("bills are not stacked cards");
+          else {
+            const text = card.textContent || "";
+            if (!card.querySelector(".bill-card-number")) extra.push("card missing number");
+            if (!card.querySelector(".bill-card-title")) extra.push("card missing title");
+            if (!card.querySelector(".bill-card-status")) extra.push("card missing status");
+            if (!text.includes("Next hearing")) extra.push("card missing next hearing");
+            if (!text.includes("Your position")) extra.push("card missing position");
+          }
+        }
+        if (current === "/bills/AB104") {
+          const controls = document.querySelector(".bill-controls");
+          if (!controls) extra.push("bill controls missing");
+          else {
+            const box = controls.getBoundingClientRect();
+            if (box.top < 0 || box.bottom > 844) extra.push(`bill controls sit below the fold (${Math.round(box.bottom)})`);
+          }
+        }
+        return extra;
+      }, path));
+    }
     if (path === "/bills") {
       const filters = page.getByRole("button", { name: /^Filters/ });
       if (await filters.count()) {
@@ -200,6 +257,18 @@ for (const width of widths) {
         const box = await page.locator(".select-pop .popover").first().boundingBox();
         if (!box) problems.push("Filters menu did not open");
         else if (box.x < -1 || box.x + box.width > width + 1) problems.push(`Filters menu extends past the screen (${Math.round(box.x)}–${Math.round(box.x + box.width)})`);
+        if (width === 390 && box) {
+          const sheet = await page.evaluate(() => {
+            const pop = document.querySelector(".select-pop .popover");
+            if (!pop) return "Filters did not open a sheet";
+            const style = getComputedStyle(pop);
+            const rect = pop.getBoundingClientRect();
+            if (style.position !== "fixed") return "Filters menu is not a bottom sheet";
+            if (rect.bottom < window.innerHeight - 80) return "Filters sheet is not at the bottom";
+            return "";
+          });
+          if (sheet) problems.push(sheet);
+        }
         await filters.click({ force: true });
       }
     }

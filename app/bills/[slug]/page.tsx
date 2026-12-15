@@ -48,10 +48,8 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
     <>
       <header className="bill-hero card">
         <p className="kicker"><Link href="/bills">Bills</Link> · {label}{bill.house ? ` · ${bill.house}` : ""}{committee ? ` · ${committee.name}` : ""}</p>
-        <div className="bill-title">
-          <h1>{label}</h1>
-          <p>{bill.title || "Untitled request"}</p>
-        </div>
+        <h1 className="bill-name">{label}</h1>
+        <p className="bill-dek">{bill.title || "Untitled request"}</p>
         <div className="bill-flags">
           <StatusPill status={bill.status} />
           {committee ? <span className="pill">{committee.name}</span> : null}
