@@ -13,7 +13,8 @@ import TaskList from "@tiptap/extension-task-list";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { CheckSquare, Heading2, List, ListOrdered, Minus, Table as TableIcon } from "lucide-react";
-import { saveDocument } from "@/lib/workspace-actions";
+import { draftKey, noteFingerprint, retryDelay, safeMentionHref } from "@/lib/note-save";
+import { restoreDocument, saveDocument } from "@/lib/workspace-actions";
 
 type MentionItem = { id: string; label: string; href: string };
 
@@ -93,15 +94,19 @@ const mention = Mention.extend({
     },
   },
   renderHTML({ node }) {
-    return ["a", { class: "mention", href: node.attrs.href || node.attrs.id, "data-id": node.attrs.id }, `@${node.attrs.label || node.attrs.id}`];
+    const href = safeMentionHref(node.attrs.href) || safeMentionHref(node.attrs.id);
+    const label = `@${node.attrs.label || node.attrs.id}`;
+    if (!href) return ["span", { class: "mention", "data-id": node.attrs.id }, label];
+    return ["a", { class: "mention", href, "data-id": node.attrs.id }, label];
   },
 });
+
+type Version = { id?: string; savedAt: string };
 
 export function NoteEditor({
   ownerType,
   ownerId,
   initial,
-  plainText = "",
   updatedAt,
   versions,
 }: {
@@ -110,13 +115,85 @@ export function NoteEditor({
   initial: unknown;
   plainText?: string;
   updatedAt: string | null;
-  versions: Array<{ savedAt: string }>;
+  versions: Version[];
 }) {
-  const [state, setState] = useState<"saved" | "saving" | "idle">(updatedAt ? "saved" : "idle");
+  const [state, setState] = useState<"saved" | "saving" | "retrying" | "idle">(updatedAt ? "saved" : "idle");
   const [when, setWhen] = useState(updatedAt);
   const [history, setHistory] = useState(versions);
+  const saved = useRef(noteFingerprint(initial));
   const timer = useRef<number | null>(null);
-  const savedText = useRef(plainText);
+  const pending = useRef<{ fingerprint: string; blocks: unknown; text: string } | null>(null);
+  const writing = useRef(Promise.resolve());
+  const flushRef = useRef<() => Promise<void>>(async () => {});
+  const restored = useRef(false);
+  const key = draftKey(ownerType, ownerId);
+
+  function remember(payload: { fingerprint: string; blocks: unknown; text: string }) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(payload));
+    } catch {
+      /* a full disk must not block the editor */
+    }
+  }
+
+  function forget() {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function persist(payload: { fingerprint: string; blocks: unknown; text: string }) {
+    const result = await saveDocument(ownerType, ownerId, payload.blocks, payload.text);
+    saved.current = payload.fingerprint;
+    pending.current = pending.current?.fingerprint === payload.fingerprint ? null : pending.current;
+    forget();
+    setWhen(result.updatedAt);
+    if (result.version) setHistory((items) => [result.version as Version, ...items].slice(0, 12));
+    setState("saved");
+  }
+
+  function drain() {
+    const run = async () => {
+      while (pending.current && pending.current.fingerprint !== saved.current) {
+        const next = pending.current;
+        pending.current = null;
+        try {
+          await persist(next);
+        } catch {
+          if (!pending.current) pending.current = next;
+          remember(next);
+          setState("retrying");
+          throw new Error("not saved");
+        }
+      }
+    };
+    writing.current = writing.current.then(run, run);
+    return writing.current;
+  }
+
+  function queue(payload: { fingerprint: string; blocks: unknown; text: string }) {
+    if (payload.fingerprint === saved.current && !pending.current) return;
+    pending.current = payload;
+    setState("saving");
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      void drain();
+    }, 700);
+  }
+
+  async function flush() {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+    try {
+      await drain();
+    } catch {
+      /* the retry loop keeps the draft */
+    }
+  }
+
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -134,22 +211,79 @@ export function NoteEditor({
     content: { type: "doc", content: Array.isArray(initial) && initial.length ? initial : [{ type: "paragraph" }] },
     editorProps: { attributes: { class: "note-body" } },
     onUpdate: ({ editor: current }) => {
-      const text = current.getText();
-      if (text === savedText.current) return;
-      setState("saving");
-      if (timer.current) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(async () => {
-        const json = current.getJSON();
-        const result = await saveDocument(ownerType, ownerId, json.content || [], text);
-        savedText.current = text;
-        setWhen(result.updatedAt);
-        setHistory((items) => [{ savedAt: result.updatedAt }, ...items].slice(0, 12));
-        setState("saved");
-      }, 700);
+      const blocks = current.getJSON().content || [];
+      const fingerprint = noteFingerprint(blocks);
+      if (fingerprint === saved.current) return;
+      queue({ fingerprint, blocks, text: current.getText() });
     },
   });
 
-  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  flushRef.current = flush;
+
+  useEffect(() => {
+    const run = () => { void flushRef.current(); };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") run();
+    };
+    window.addEventListener("pagehide", run);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", run);
+      document.removeEventListener("visibilitychange", onHide);
+      void flushRef.current();
+    };
+  }, [ownerType, ownerId]);
+
+  useEffect(() => {
+    if (!editor || restored.current) return;
+    restored.current = true;
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as { fingerprint?: string; blocks?: unknown; text?: string };
+      if (!draft.fingerprint || draft.fingerprint === saved.current || !Array.isArray(draft.blocks)) return;
+      editor.commands.setContent({ type: "doc", content: draft.blocks });
+      queue({ fingerprint: draft.fingerprint, blocks: draft.blocks, text: draft.text || "" });
+      setState("retrying");
+    } catch {
+      /* a broken draft is ignored */
+    }
+  }, [editor, key]);
+
+  useEffect(() => {
+    if (state !== "retrying") return;
+    let attempt = 0;
+    let stopped = false;
+    let handle = 0;
+    const tick = () => {
+      handle = window.setTimeout(async () => {
+        if (stopped) return;
+        await flush();
+        if (stopped || !pending.current) return;
+        attempt += 1;
+        tick();
+      }, retryDelay(attempt));
+    };
+    tick();
+    return () => {
+      stopped = true;
+      window.clearTimeout(handle);
+    };
+  }, [state, ownerType, ownerId]);
+
+  async function restore(id: string) {
+    const result = await restoreDocument(ownerType, ownerId, id);
+    const blocks = Array.isArray(result.blocks) ? result.blocks : [];
+    editor?.commands.setContent({ type: "doc", content: blocks });
+    saved.current = noteFingerprint(blocks);
+    pending.current = null;
+    forget();
+    setWhen(result.updatedAt);
+    setHistory((items) => [result.version, ...items].slice(0, 12));
+    setState("saved");
+  }
+
+  const status = state === "saving" ? "Saving…" : state === "retrying" ? "Not saved, retrying" : state === "saved" && when ? `Saved ${new Date(when).toLocaleString()}` : "Autosave";
 
   return (
     <div className="note-editor">
@@ -161,13 +295,18 @@ export function NoteEditor({
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon /></button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus /></button>
         <span className="spacer" />
-        <span className="faint" style={{ fontSize: 12 }}>{state === "saving" ? "Saving…" : state === "saved" && when ? `Saved ${new Date(when).toLocaleString()}` : "Autosave"}</span>
+        <span className="faint" style={{ fontSize: 12 }}>{status}</span>
       </div>
       <EditorContent editor={editor} />
       {history.length ? (
         <div className="note-versions">
           {history.slice(0, 6).map((version) => (
-            <span key={version.savedAt}>{new Date(version.savedAt).toLocaleString()}</span>
+            <span key={version.id || version.savedAt}>
+              {new Date(version.savedAt).toLocaleString()}
+              {version.id ? (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => void restore(version.id as string)}>Restore</button>
+              ) : null}
+            </span>
           ))}
         </div>
       ) : null}
