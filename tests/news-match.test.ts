@@ -25,5 +25,9 @@ describe("bill matching", () => {
     const tokens = significantTokens(bills[0].title);
     expect(tokens).toContain("occupational");
     expect(matchBills("A look at occupational licensing boards in Carson City", bills, "2026-12-01", "2026-11-01")).toEqual([{ id: "ab", match: "keyword" }]);
+    const common = Array.from({ length: 12 }, (_, index) => ({ id: `h${index}`, bill_number: null, bdr_number: `1-${index}`, title: "Revises provisions relating to health care for children" }));
+    const unique = { id: "u", bill_number: "SB44", bdr_number: "9-1", title: "Revises provisions relating to the Carson Water Subconservancy District" };
+    expect(matchBills("ICE detention threatens health care for children", [...common, unique], "2026-12-01", "2026-11-01")).toEqual([]);
+    expect(matchBills("The Carson Water Subconservancy District asked for funding", [...common, unique], "2026-12-01", "2026-11-01")).toEqual([{ id: "u", match: "keyword" }]);
   });
 });

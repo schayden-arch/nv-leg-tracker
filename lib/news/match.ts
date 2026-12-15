@@ -34,8 +34,21 @@ export function bdrPattern(bdr: string): RegExp | null {
   return new RegExp(`BDR\\s*${match[1]}\\s*[-–]\\s*${match[2]}(?!\\d)`, "i");
 }
 
-export function matchBills(text: string, bills: BillRef[], published: string | null, since: string): MatchHit[] {
+function documentFrequency(bills: BillRef[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const bill of bills) {
+    for (const token of new Set(significantTokens(bill.title).filter((word) => word.length >= 7))) {
+      counts.set(token, (counts.get(token) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
+// A keyword link needs two rare words from the bill title. Words that show up on
+// many requests ("health", "public", "water") are not enough on their own.
+export function matchBills(text: string, bills: BillRef[], published: string | null, since: string, maxDocumentFrequency = 4): MatchHit[] {
   if (!published || published.slice(0, 10) < since) return [];
+  const frequency = documentFrequency(bills);
   const hits: MatchHit[] = [];
   const seen = new Set<string>();
   for (const bill of bills) {
@@ -53,7 +66,7 @@ export function matchBills(text: string, bills: BillRef[], published: string | n
   }
   for (const bill of bills) {
     if (seen.has(bill.id)) continue;
-    const tokens = significantTokens(bill.title);
+    const tokens = significantTokens(bill.title).filter((token) => token.length >= 7 && (frequency.get(token) || 0) <= maxDocumentFrequency);
     if (tokens.length < 2) continue;
     const found = tokens.filter((token) => new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text));
     if (found.length >= 2) hits.push({ id: bill.id, match: "keyword" });

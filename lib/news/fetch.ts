@@ -105,7 +105,7 @@ async function storeItem(source: NewsSource, item: ReturnType<typeof parseFeed>[
   return links.length;
 }
 
-export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typeof fetch; includePerBill?: boolean } = {}): Promise<FetchReport> {
+export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typeof fetch; includePerBill?: boolean; perBillBatch?: number } = {}): Promise<FetchReport> {
   const started = Date.now();
   const budget = options.budgetMs ?? CONFIG.settings.timeBudgetSeconds * 1000;
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -113,7 +113,7 @@ export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typ
   const jobs: Array<{ source: NewsSource; query: string; url: string; focus: string | null }> = [];
   for (const source of enabledSources("global")) jobs.push({ source, query: "", url: source.url, focus: null });
   if (options.includePerBill !== false) {
-    const numbered = catalog.filter((bill) => bill.bill_number).slice(0, CONFIG.settings.perBillBatch);
+    const numbered = catalog.filter((bill) => bill.bill_number).slice(0, options.perBillBatch ?? CONFIG.settings.perBillBatch);
     for (const source of enabledSources("per_bill")) {
       for (const bill of numbered) {
         for (const term of queryTerms(bill)) {
