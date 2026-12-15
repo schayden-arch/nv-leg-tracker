@@ -36,6 +36,7 @@ export function TaskBoard({ tasks, projects, projectId }: { tasks: TaskRow[]; pr
         <Plus size={16} />
         <input name="title" placeholder="Add a task" required aria-label="Task" />
         <input type="date" name="due" aria-label="Due date" />
+        <input type="datetime-local" name="reminder" aria-label="Reminder" />
         <select name="priority" defaultValue="Medium" aria-label="Priority">{PRIORITIES.map((item) => <option key={item}>{item}</option>)}</select>
         <input type="hidden" name="status" value="To Do" />
         {projectId ? <input type="hidden" name="projectId" value={projectId} /> : (
@@ -91,10 +92,10 @@ function TaskCard({ task, projects }: { task: TaskRow; projects: Array<{ id: str
         <input type="hidden" name="type" value={task.type || ""} />
         <input type="hidden" name="notes" value={task.notes || ""} />
         <input type="hidden" name="billId" value={task.billId || ""} />
-        <input type="hidden" name="reminder" value={task.reminderAt ? task.reminderAt.slice(0, 16) : ""} />
         <input className="task-title" name="title" defaultValue={task.title} aria-label="Title" onBlur={(event) => { if (event.target.value.trim() && event.target.value !== task.title) event.currentTarget.form?.requestSubmit(); }} />
         <div className="task-meta">
           <input type="date" name="due" defaultValue={task.due || ""} aria-label="Due" onChange={(event) => event.currentTarget.form?.requestSubmit()} />
+          <input type="datetime-local" name="reminder" defaultValue={task.reminderLocal || ""} aria-label="Reminder" onChange={(event) => event.currentTarget.form?.requestSubmit()} />
           <select name="priority" defaultValue={task.priority || "Medium"} aria-label="Priority" onChange={(event) => event.currentTarget.form?.requestSubmit()}>
             {PRIORITIES.map((priority) => <option key={priority}>{priority}</option>)}
           </select>
@@ -107,6 +108,7 @@ function TaskCard({ task, projects }: { task: TaskRow; projects: Array<{ id: str
           </select>
         </div>
       </form>
+      {task.reminderLocal ? <p className="faint">Reminder {task.reminderLocal.replace("T", " ")} Pacific</p> : null}
       {task.billNumber || task.bdr ? <p className="task-bill">{task.billNumber || task.bdr}</p> : null}
       {task.checklist.length > 0 ? (
         <ul className="task-checks">

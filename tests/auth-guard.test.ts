@@ -113,6 +113,7 @@ describe("production access", () => {
       async () => (await import("@/app/api/jobs/fetch-news/route")).POST(request),
       async () => (await import("@/app/api/export/route")).GET(),
       async () => (await import("@/app/api/jobs/export/route")).POST(request),
+      async () => (await import("@/app/api/jobs/reminders/route")).POST(request),
     ];
     for (const run of routes) await expectClosed(run);
     const { dashboard, getBill } = await import("@/lib/queries");

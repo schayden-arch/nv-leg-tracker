@@ -37,6 +37,7 @@ export type TaskRow = {
   status: string;
   priority: string | null;
   reminderAt: string | null;
+  reminderLocal: string | null;
   notes: string | null;
   checklist: Array<{ text: string; done: boolean }>;
   billId: string | null;
@@ -50,7 +51,8 @@ export async function listTasks(): Promise<TaskRow[]> {
   await requirePerson();
   const result = await getPool().query(
     `select t.id, t.title, t.type, t.due_date::text as due, coalesce(t.status, 'To Do') as status, t.priority,
-            t.reminder_at, t.notes, t.checklist, t.bill_id, b.bill_number, b.bdr_number, t.project_id, p.name as project_name
+            t.reminder_at, to_char(t.reminder_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD"T"HH24:MI') as reminder_local,
+            t.notes, t.checklist, t.bill_id, b.bill_number, b.bdr_number, t.project_id, p.name as project_name
      from tasks t
      left join bills b on b.id = t.bill_id
      left join projects p on p.id = t.project_id
@@ -64,6 +66,7 @@ export async function listTasks(): Promise<TaskRow[]> {
     status: row.status,
     priority: row.priority,
     reminderAt: row.reminder_at ? new Date(row.reminder_at).toISOString() : null,
+    reminderLocal: row.reminder_local,
     notes: row.notes,
     checklist: Array.isArray(row.checklist) ? row.checklist : [],
     billId: row.bill_id,

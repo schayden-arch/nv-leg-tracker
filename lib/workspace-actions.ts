@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { STATUS_ORDER, billHref } from "@/lib/format";
+import { STATUS_ORDER, billHref, pacificTimestamp } from "@/lib/format";
 import { shouldSnapshot } from "@/lib/note-save";
 import { fileStore } from "@/lib/storage";
 
@@ -158,7 +158,7 @@ export async function saveTask(formData: FormData) {
   if (!TASK_STATUS.has(status) || (priority && !PRIORITIES.has(priority))) return;
   const id = text(formData.get("id"));
   const due = text(formData.get("due"));
-  const reminder = text(formData.get("reminder"));
+  const reminder = pacificTimestamp(text(formData.get("reminder")));
   const billId = text(formData.get("billId"));
   const projectId = text(formData.get("projectId"));
   const notes = text(formData.get("notes"));
@@ -166,14 +166,19 @@ export async function saveTask(formData: FormData) {
   const db = getPool();
   if (id) {
     await db.query(
-      `update tasks set title=$2, type=$3, due_date=$4, status=$5, priority=$6, reminder_at=$7, notes=$8, bill_id=$9, project_id=$10, updated_at=now()
+      `update tasks set title=$2, type=$3, due_date=$4, status=$5, priority=$6,
+         reminder_at = case when $7::text is null then null else $7::timestamp at time zone 'America/Los_Angeles' end,
+         reminder_sent = case
+           when tasks.reminder_at is distinct from (case when $7::text is null then null else $7::timestamp at time zone 'America/Los_Angeles' end)
+           then false else tasks.reminder_sent end,
+         notes=$8, bill_id=$9, project_id=$10, updated_at=now()
        where id=$1`,
       [id, title, type, due, status, priority, reminder, notes, billId, projectId],
     );
   } else {
     await db.query(
       `insert into tasks (title, type, due_date, status, priority, reminder_at, notes, bill_id, project_id)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+       values ($1,$2,$3,$4,$5, case when $6::text is null then null else $6::timestamp at time zone 'America/Los_Angeles' end, $7,$8,$9)`,
       [title, type, due, status, priority, reminder, notes, billId, projectId],
     );
   }
