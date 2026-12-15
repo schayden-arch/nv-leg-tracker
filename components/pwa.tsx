@@ -6,7 +6,7 @@ export function Installer({ registerOnly = false }: { registerOnly?: boolean }) 
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     const timer = window.setInterval(async () => {
-      if (Notification.permission !== "granted") return;
+      if (!notificationsGranted()) return;
       const response = await fetch("/api/reminders", { cache: "no-store" });
       if (!response.ok) return;
       const due = await response.json();
@@ -18,6 +18,7 @@ export function Installer({ registerOnly = false }: { registerOnly?: boolean }) 
   }, []);
 
   async function enable() {
+    if (typeof Notification === "undefined") return;
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return;
     const key = await fetch("/api/push/key").then((response) => response.json());
@@ -41,6 +42,10 @@ export function Installer({ registerOnly = false }: { registerOnly?: boolean }) 
       Enable reminders
     </button>
   );
+}
+
+export function notificationsGranted(): boolean {
+  return typeof Notification !== "undefined" && Notification.permission === "granted";
 }
 
 function urlBase64ToUint8Array(value: string) {

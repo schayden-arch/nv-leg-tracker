@@ -1,6 +1,6 @@
 import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
-import { fileStore } from "@/lib/storage";
+import { contentDisposition, fileStore } from "@/lib/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     headers: {
       "content-type": file.contentType,
       "content-length": String(file.byteSize),
-      "content-disposition": `${download ? "attachment" : "inline"}; filename="${file.filename.replace(/"/g, "")}"`,
+      "content-disposition": contentDisposition(file.filename, download),
+      "content-security-policy": "sandbox",
       "cache-control": "private, max-age=3600",
       "x-content-type-options": "nosniff",
     },

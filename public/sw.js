@@ -1,4 +1,4 @@
-const SHELL = ["/", "/offline.html", "/icons/icon-192.png"];
+const SHELL = ["/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open("bill-desk-shell").then((cache) => cache.addAll(SHELL)));

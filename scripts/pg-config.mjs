@@ -1,12 +1,23 @@
+import { readFileSync } from "node:fs";
+
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const SSL_QUERY_KEYS = ["sslmode", "ssl", "sslcert", "sslkey", "sslrootcert", "sslnegotiation", "uselibpqcompat"];
 
-export function pgClientConfig(connectionString) {
+export function configuredCertificate() {
+  const inline = (process.env.DATABASE_CA || "").trim();
+  if (inline) return inline;
+  const path = (process.env.PGSSLROOTCERT || "").trim();
+  if (!path) return "";
+  return readFileSync(path, "utf8");
+}
+
+export function pgClientConfig(connectionString, ca = configuredCertificate()) {
   const connection = connectionString.trim();
   if (isLocalConnection(connection)) return { connectionString: connection };
+  const certificate = ca.trim();
   return {
     connectionString: withoutSslQuery(connection),
-    ssl: { rejectUnauthorized: false },
+    ssl: certificate ? { rejectUnauthorized: true, ca: certificate } : { rejectUnauthorized: true },
   };
 }
 
@@ -20,8 +31,7 @@ function isLocalConnection(connectionString) {
 
 function connectionHost(connectionString) {
   try {
-    const url = new URL(connectionString);
-    return decodeURIComponent(url.hostname.replace(/^\[|\]$/g, "")).toLowerCase();
+    return decodeURIComponent(new URL(connectionString).hostname.replace(/^\[|\]$/g, "")).toLowerCase();
   } catch {
     const match = connectionString.match(/(?:^|\s)host=(\S+)/i);
     return match ? match[1].toLowerCase() : null;
