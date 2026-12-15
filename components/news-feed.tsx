@@ -3,18 +3,34 @@
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Newspaper, RefreshCw } from "lucide-react";
 import { EmptyState } from "@/components/ui";
+import { attachNewsToBill, dismissNewsLink, pinNewsLink } from "@/lib/news/actions";
 import { formatWhen } from "@/lib/format";
 import { SENTIMENT_COLORS } from "@/lib/palette";
 import type { FeedCard } from "@/lib/news/read";
+import { shouldRefresh, visibleCards } from "@/lib/news/view";
 
 const TYPES = ["news", "press_release", "op_ed", "social"] as const;
+const READ_KEY = "bill-desk-news-read";
+
+function Mark({ domain }: { domain: string | null }) {
+  const [off, setOff] = useState(false);
+  const host = (domain || "").toLowerCase().replace(/^www\./, "");
+  if (!host || off) return <span className="favicon-fallback" aria-hidden="true">{(host || "N").slice(0, 1).toUpperCase()}</span>;
+  return <img className="favicon" alt="" src={`/favicons/${host}.svg`} onError={() => setOff(true)} />;
+}
 
 export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: FeedCard[]; billId?: string; title?: string }) {
   const [items, setItems] = useState(initial);
   const [type, setType] = useState("");
+  const [source, setSource] = useState("");
+  const [query, setQuery] = useState("");
   const [sentiment, setSentiment] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [readIds, setReadIds] = useState<string[]>([]);
   const [fresh, setFresh] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [billNo, setBillNo] = useState<Record<string, string>>({});
+  const [note, setNote] = useState<Record<string, string>>({});
 
   async function reload() {
     setLoading(true);
@@ -30,29 +46,69 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
   }
 
   useEffect(() => {
-    const timer = window.setInterval(reload, 60000);
-    return () => window.clearInterval(timer);
-    // The feed refreshes itself once a minute while the page is open.
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(READ_KEY) || "[]");
+      if (Array.isArray(saved)) setReadIds(saved.filter((item) => typeof item === "string"));
+    } catch {
+      setReadIds([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    let timer = 0;
+    function arm() {
+      window.clearInterval(timer);
+      if (!shouldRefresh(document.visibilityState)) return;
+      timer = window.setInterval(() => {
+        if (shouldRefresh(document.visibilityState)) void reload();
+      }, 60000);
+    }
+    document.addEventListener("visibilitychange", arm);
+    arm();
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", arm);
+    };
+    // Reload on its own while this tab is visible.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [billId]);
 
+  function markRead(id: string) {
+    setReadIds((current) => {
+      if (current.includes(id)) return current;
+      const next = [...current, id];
+      window.localStorage.setItem(READ_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  const sentiments = useMemo(() => [...new Set(items.map((item) => item.sentiment).filter((item): item is string => Boolean(item)))], [items]);
+  const sources = useMemo(() => [...new Set(items.map((item) => item.sourceName))].sort((a, b) => a.localeCompare(b)), [items]);
   const shown = useMemo(
-    () => items.filter((item) => (!type || item.sourceType === type) && (!sentiment || item.sentiment === sentiment)),
-    [items, type, sentiment],
+    () => visibleCards(items, { type, source, query, sentiment, unreadOnly, readIds }),
+    [items, type, source, query, sentiment, unreadOnly, readIds],
   );
 
   return (
     <div>
-      <div className="row wrap" style={{ marginBottom: 12 }}>
+      <div className="row wrap news-head">
         <span className="live-dot" />
-        <strong style={{ fontSize: 13 }}>{title}</strong>
-        <span className="faint" style={{ fontSize: 12 }}>{fresh ? `Updated ${formatWhen(fresh)}` : "Ranked by recency, source, and match"}</span>
-        <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: "auto" }} onClick={reload} disabled={loading}><RefreshCw size={14} />{loading ? "Refreshing" : "Refresh"}</button>
+        <strong>{title}</strong>
+        <span className="faint">{fresh ? `Updated ${formatWhen(fresh)}` : "Newest coverage first"}</span>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void reload()} disabled={loading}><RefreshCw size={14} />{loading ? "Refreshing" : "Refresh"}</button>
       </div>
-      <div className="row wrap" style={{ marginBottom: 12 }}>
+      <div className="news-tools">
+        <input className="input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search headlines" aria-label="Search headlines" />
+        <select className="select" value={source} onChange={(event) => setSource(event.target.value)} aria-label="Source">
+          <option value="">All sources</option>
+          {sources.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <button type="button" className={`chip ${unreadOnly ? "on" : ""}`} onClick={() => setUnreadOnly((value) => !value)}>Unread</button>
+      </div>
+      <div className="row wrap news-head">
         <button type="button" className={`chip ${type === "" ? "on" : ""}`} onClick={() => setType("")}>All types</button>
         {TYPES.map((item) => <button key={item} type="button" className={`chip ${type === item ? "on" : ""}`} onClick={() => setType(item)}>{item.replace("_", " ")}</button>)}
-        {["support", "oppose", "neutral", "mixed"].map((item) => (
+        {sentiments.map((item) => (
           <button key={item} type="button" className={`chip ${sentiment === item ? "on" : ""}`} onClick={() => setSentiment(sentiment === item ? "" : item)}>{item}</button>
         ))}
       </div>
@@ -60,21 +116,57 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
         <EmptyState icon={Newspaper} title="No coverage in this cut">Stories arrive from the RSS fetch and from the outside scan. The scan supplies summaries. This app does not call a model.</EmptyState>
       ) : (
         <ul className="list">
-          {shown.map((item) => (
-            <li key={item.id} className="news-card">
-              <div className="row" style={{ gap: 10 }}>
-                {item.domain ? <img className="favicon" alt="" src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(item.domain)}&sz=64`} /> : <Newspaper size={16} />}
-                <span className="main-text">
-                  <strong>{item.sourceName}</strong>
-                  <small>{item.sourceType.replace("_", " ")}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)} · rank {item.rank}</small>
-                </span>
-                {item.sentiment ? <span className="pill" style={{ ["--c" as string]: SENTIMENT_COLORS[item.sentiment] || "#94a3b8" }}>{item.sentiment}</span> : null}
-              </div>
-              {item.title ? <a className="news-title" href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalLink size={13} /></a> : null}
-              <p className="news-summary">{item.summary || item.excerpt || "No excerpt."}</p>
-              {item.summary ? null : item.excerpt ? <p className="faint" style={{ fontSize: 11.5, marginTop: 4 }}>Excerpt, no summary yet.</p> : null}
-            </li>
-          ))}
+          {shown.map((item) => {
+            const possible = Boolean(billId) && item.match === "keyword";
+            const label = item.title || item.excerpt || item.sourceName;
+            return (
+              <li key={item.id} className={`news-card${readIds.includes(item.id) ? " is-read" : ""}`}>
+                <div className="row">
+                  <Mark domain={item.domain} />
+                  <span className="main-text">
+                    <strong>{item.sourceName}</strong>
+                    <small>{item.sourceType.replace("_", " ")}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)}</small>
+                  </span>
+                  {item.sentiment ? <span className="pill" style={{ ["--c" as string]: SENTIMENT_COLORS[item.sentiment] || "#94a3b8" }}>{item.sentiment}</span> : null}
+                  {possible ? <span className="pill">Possible match</span> : null}
+                </div>
+                {item.url ? (
+                  <a className="news-title" href={item.url} target="_blank" rel="noreferrer" onClick={() => markRead(item.id)}>{label} <ExternalLink size={13} /></a>
+                ) : (
+                  <strong className="news-title">{label}</strong>
+                )}
+                {item.title && (item.summary || item.excerpt) ? <p className="news-summary">{item.summary || item.excerpt}</p> : null}
+                {!item.title && item.summary ? <p className="news-summary">{item.summary}</p> : null}
+                {item.alsoIn.length > 0 ? <p className="also-in">Also in {item.alsoIn.join(", ")}</p> : null}
+                {possible && billId ? (
+                  <div className="news-actions">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
+                      void dismissNewsLink(item.recordId, billId).then(() => setItems((current) => current.filter((row) => row.id !== item.id)));
+                    }}>Not this bill</button>
+                    <button type="button" className="btn btn-sm" onClick={() => {
+                      void pinNewsLink(item.recordId, billId).then(() => setItems((current) => current.map((row) => row.id === item.id ? { ...row, match: "pinned" } : row)));
+                    }}>Pin</button>
+                  </div>
+                ) : null}
+                {!billId && item.kind === "news" ? (
+                  <form className="news-actions" onSubmit={(event) => {
+                    event.preventDefault();
+                    const number = billNo[item.id] || "";
+                    void attachNewsToBill(item.recordId, number).then(() => {
+                      setNote((current) => ({ ...current, [item.id]: `Attached to ${number.replace(/\s+/g, "").toUpperCase()}` }));
+                      setBillNo((current) => ({ ...current, [item.id]: "" }));
+                    }).catch((error: unknown) => {
+                      setNote((current) => ({ ...current, [item.id]: error instanceof Error ? error.message : "Could not attach" }));
+                    });
+                  }}>
+                    <input className="input" value={billNo[item.id] || ""} onChange={(event) => setBillNo((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="AB104" aria-label={`Attach ${item.sourceName} to a bill`} />
+                    <button type="submit" className="btn btn-sm">Attach to bill</button>
+                    {note[item.id] ? <span className="faint">{note[item.id]}</span> : null}
+                  </form>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

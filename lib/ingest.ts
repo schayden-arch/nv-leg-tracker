@@ -5,7 +5,8 @@ import { humanFieldsIn } from "@/lib/human";
 import { matchLegislator } from "@/lib/names";
 import { recordAlert } from "@/lib/alerts";
 import { billHref } from "@/lib/format";
-import { isLegislativeCoverage } from "@/lib/news/relevance";
+import { dedupeKey } from "@/lib/news/dedupe";
+import { isLegislativeCoverage, isNevadaPoliticsFeed } from "@/lib/news/relevance";
 import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
 const STATUSES = new Set([
   "BDR", "Prefiled", "Introduced", "In Committee", "Passed Committee",
@@ -765,8 +766,16 @@ async function ingestOneNews(row: Row) {
     const excerpt = has(row, "excerpt") ? text(row, "excerpt") : ((existing?.excerpt as string | null) ?? "");
     const summary = has(row, "aiSummary") ? text(row, "aiSummary") : ((existing?.ai_summary as string | null) ?? "");
     const haystack = [title, excerpt, summary].filter(Boolean).join(" ");
-    if (!isLegislativeCoverage(haystack, { linked: payloadLinks + storedLinks > 0 })) {
+    if (!isLegislativeCoverage(haystack, { linked: payloadLinks + storedLinks > 0, nevadaFeed: isNevadaPoliticsFeed(domain, has(row, "source") ? text(row, "source") : null) })) {
       throw new Error("not Nevada legislative or political coverage");
+    }
+    const publishedAt = has(row, "publishedAt")
+      ? (row.publishedAt == null ? null : when(row, "publishedAt"))
+      : (existing?.published_at ? new Date(existing.published_at as string).toISOString() : null);
+    const storyKey = dedupeKey(title, domain, publishedAt);
+    if (!existing && storyKey) {
+      const byKey = (await client.query("select * from news_items where dedupe_key = $1", [storyKey])).rows[0];
+      if (byKey) existing = byKey;
     }
     if (existing && existing.url !== url) {
       const taken = await client.query("select id from news_items where url = $1 and id <> $2", [url, existing.id]);
@@ -783,6 +792,8 @@ async function ingestOneNews(row: Row) {
     if (has(row, "sentiment")) patch.sentiment = row.sentiment == null ? null : String(row.sentiment);
     if (has(row, "aiSummary")) patch.ai_summary = blocked ? null : text(row, "aiSummary");
     patch.source_domain = domain;
+    if (storyKey) patch.dedupe_key = storyKey;
+    patch.relevant = true;
     patch.source_type = sourceType;
     patch.no_ai = blocked;
     patch.source_weight = weightForDomain(domain) ?? CONFIG.settings.ingestDefaultWeight;
@@ -794,8 +805,8 @@ async function ingestOneNews(row: Row) {
       const inserted = await client.query(
         `insert into news_items (
            url, canonical_url, source_name, source_domain, source_type, author, published_at, title, excerpt,
-           sentiment, ai_summary, no_ai, source_weight, engagement
-         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb) returning id`,
+           sentiment, ai_summary, no_ai, source_weight, engagement, dedupe_key, relevant
+         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,true) returning id`,
         [
           url,
           patch.canonical_url ?? null,
@@ -811,6 +822,7 @@ async function ingestOneNews(row: Row) {
           blocked,
           patch.source_weight,
           patch.engagement ?? null,
+          storyKey,
         ],
       );
       id = inserted.rows[0].id as string;

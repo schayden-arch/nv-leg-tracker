@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { engagementFactor, importanceScore, rankScore, recencyFactor, strongerMatch } from "@/lib/news/rank";
+import { engagementFactor, importanceScore, independentBoost, rankScore, recencyFactor, strongerMatch } from "@/lib/news/rank";
 import { weightForDomain } from "@/lib/news/sources";
 
 const now = new Date("2027-03-01T18:00:00Z");
@@ -49,5 +49,15 @@ describe("ranking", () => {
   it("keeps the stronger match", () => {
     expect(strongerMatch("keyword", "bill_number")).toBe("bill_number");
     expect(strongerMatch(null, "bdr_number")).toBe("bdr_number");
+    expect(strongerMatch("keyword", "pinned")).toBe("pinned");
+  });
+
+  it("boosts the Independent for 36 hours and then lets a fresh story pass it", () => {
+    expect(independentBoost(hoursAgo(2), now, "thenevadaindependent.com", "The Nevada Independent")).toBe(15);
+    expect(independentBoost(hoursAgo(120), now, "thenevadaindependent.com", "The Nevada Independent")).toBe(0);
+    expect(independentBoost(hoursAgo(2), now, "reviewjournal.com", "Review-Journal")).toBe(0);
+    const freshOther = rankScore({ sourceWeight: weightForDomain("reviewjournal.com")!, match: "bill_number", engagement: null, publishedAt: hoursAgo(1) }, now);
+    const oldIndependent = rankScore({ sourceWeight: weightForDomain("thenevadaindependent.com")!, match: "bill_number", engagement: null, publishedAt: hoursAgo(120) }, now);
+    expect(freshOther).toBeGreaterThan(oldIndependent);
   });
 });

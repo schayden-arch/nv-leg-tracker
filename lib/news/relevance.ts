@@ -6,7 +6,6 @@ const BILL_NUMBER = /\b(?:AB|SB|ACR|SCR|AJR|SJR)\s*\d{1,4}\b/i;
 const BDR_NUMBER = /\bBDR\s*\d+\s*[-–]\s*\d+\b/i;
 
 const ANCHOR = [
-  /\blawmakers?\b/i,
   /\bpre-?files?\b/i,
   /\bprefiled\b/i,
   /\bbill draft\b/i,
@@ -18,20 +17,55 @@ const ANCHOR = [
   /\blegislative building\b/i,
   /\blegislative session\b/i,
   /\bnevada legislature\b/i,
-  /\bthe legislature\b/i,
-  /\blegislature\b/i,
   /\bnelis\b/i,
-  /\b(?:assembly|senate)\s+bill\b/i,
   BILL_NUMBER,
   BDR_NUMBER,
   /\bLCB\b/,
 ];
 
+// These words show up in other states, in Congress, and in school events.
+// They count only with Nevada context.
+const GENERIC = [
+  /\blawmakers?\b/i,
+  /\bthe legislature\b/i,
+  /\blegislature\b/i,
+  /\b(?:assembly|senate)\s+bill\b/i,
+  /\bsenators?\b/i,
+  /\belection officials?\b/i,
+  /\bassembly\b/i,
+];
+
+const OTHER_STATE = /\b(?:alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming)\b/i;
+const FEDERAL = /\b(?:congress|u\.s\. senate|united states senate|\bus senate\b|faa|federal aviation|department of homeland security|capitol hill)\b/i;
+const NEVADA_PLACE = /\b(?:nevada|carson city)\b/i;
+const NEVADA_BODY = /\b(?:board of education|gaming control board|public utilities commission)\b/i;
+
+const NEVADA_FEEDS = new Set([
+  "thenevadaindependent.com",
+  "nevadacurrent.com",
+  "reviewjournal.com",
+  "lasvegassun.com",
+  "thisisreno.com",
+  "knpr.org",
+  "kunr.org",
+  "ktnv.com",
+  "8newsnow.com",
+  "news3lv.com",
+  "fox5vegas.com",
+  "kolotv.com",
+  "nevadaappeal.com",
+  "elkodaily.com",
+  "thenevadaglobe.com",
+  "nevadaglobe.com",
+  "rgj.com",
+  "2news.com",
+  "mynews4.com",
+]);
+
 const SOFT = [
-  /\bassembly(?:member|man|woman|women)?\b/i,
+  /\bassembly(?:member|man|woman|women)\b/i,
   /\bstate senate\b/i,
   /\bnevada senate\b/i,
-  /\bsenators?\b/i,
   /\bgovernor\b/i,
   /\blombardo\b/i,
   /\bcapitol\b/i,
@@ -41,7 +75,6 @@ const SOFT = [
   /\battorney general\b/i,
   /\bstate treasurer\b/i,
   /\bstate controller\b/i,
-  /\belection officials?\b/i,
   /\bregistrar of voters\b/i,
   /\btax abatement\b/i,
   /\bdepartment of (?:motor vehicles|education|taxation|transportation|corrections|wildlife|health|employment)\b/i,
@@ -146,9 +179,12 @@ export function isNevadaIndependent(domain: string | null | undefined, sourceNam
   return host === "thenevadaindependent.com" || /nevada independent/i.test(sourceName || "");
 }
 
-function nevadaLegislature(text: string): boolean {
-  if (hit(text, ANCHOR)) return true;
-  return /\b(legislat(?:ure|ive|ors?)|lawmakers?)\b/i.test(text) && /\b(nevada|lombardo)\b/i.test(text);
+export function isNevadaPoliticsFeed(domain: string | null | undefined, sourceName: string | null | undefined): boolean {
+  if (isNevadaIndependent(domain, sourceName)) return true;
+  const host = (domain || "").toLowerCase().replace(/^www\./, "");
+  if (!host || host === "news.google.com") return false;
+  if (host.endsWith(".nv.gov") || host === "leg.state.nv.us") return true;
+  return NEVADA_FEEDS.has(host);
 }
 
 function carsonPolitics(text: string): boolean {
@@ -156,14 +192,23 @@ function carsonPolitics(text: string): boolean {
   return /\bcarson city\b/i.test(text) && /\b(republicans?|democrats?|gop|lawmakers?|legislat|governor|lombardo|bills?|session|capitol|assembly|senate|ballot|election)\b/i.test(text);
 }
 
-export function isLegislativeCoverage(text: string, options?: { names?: string[]; linked?: boolean }): boolean {
+export function isLegislativeCoverage(text: string, options?: { names?: string[]; linked?: boolean; nevadaFeed?: boolean }): boolean {
   if (options?.linked) return true;
   const body = text || "";
   const names = options?.names ?? [];
-  const anchor = nevadaLegislature(body);
   const named = legislatorMention(body, names);
   const governor = /\b(?:governor|lombardo)\b/i.test(body);
-  if (!(anchor || named || governor || carsonPolitics(body) || hit(body, SOFT))) return false;
+  const place = NEVADA_PLACE.test(body);
+  const feed = options?.nevadaFeed === true;
+  const context = place || named || governor || feed;
+  const specific = hit(body, ANCHOR);
+  const generic = hit(body, GENERIC) && context;
+  const bodyInNevada = place && NEVADA_BODY.test(body);
+  const anchor = specific || generic || bodyInNevada;
+  const foreign = OTHER_STATE.test(body) || FEDERAL.test(body);
+  if (foreign && !place && !named && !governor && !specific && !feed) return false;
+  const soft = hit(body, SOFT) && !foreign;
+  if (!(anchor || named || governor || carsonPolitics(body) || soft)) return false;
   if (FLUFF.test(body) && !anchor) return false;
   if (hit(body, SPORTS) && !anchor) return false;
   if (hit(body, ENTERTAINMENT) && !anchor) return false;

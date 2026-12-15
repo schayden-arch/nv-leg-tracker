@@ -1,18 +1,18 @@
-import { getPool } from "@/lib/db";
-import { isLegislativeCoverage } from "@/lib/news/relevance";
+import pg from "pg";
+import { purgeIrrelevantNews } from "../lib/news/purge.ts";
+import { pgClientConfig } from "./pg-config.mjs";
 
-const db = getPool();
-const names = (await db.query<{ name: string }>("select name from legislators where name not ilike 'vacant%'")).rows.map((row) => row.name);
-const rows = await db.query<{ id: string; title: string | null; excerpt: string | null; ai_summary: string | null; linked: boolean }>(
-  `select n.id::text, n.title, n.excerpt, n.ai_summary,
-          exists (
-            select 1 from news_item_bills l
-            where l.news_item_id = n.id and l.match in ('bill_number', 'bdr_number')
-          ) as linked
-   from news_items n`,
-);
-const drop = rows.rows.filter((row) => !isLegislativeCoverage(`${row.title || ""} ${row.excerpt || ""} ${row.ai_summary || ""}`, { names, linked: row.linked })).map((row) => row.id);
-if (drop.length) await db.query("delete from news_items where id = any($1::uuid[])", [drop]);
-const left = await db.query("select count(*)::int as n from news_items");
-console.log(JSON.stringify({ checked: rows.rows.length, removed: drop.length, kept: left.rows[0].n }));
-await db.end();
+const url = process.env.DATABASE_URL?.trim() ?? "";
+if (url === "") {
+  console.log(JSON.stringify({ checked: 0, removed: 0, kept: 0, skipped: true }));
+  process.exit(0);
+}
+
+const client = new pg.Client(pgClientConfig(process.env.DATABASE_URL_UNPOOLED?.trim() || url));
+await client.connect();
+try {
+  const names = (await client.query<{ name: string }>("select name from legislators where name not ilike 'vacant%'")).rows.map((row) => row.name);
+  console.log(JSON.stringify(await purgeIrrelevantNews(client, names)));
+} finally {
+  await client.end();
+}

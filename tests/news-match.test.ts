@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billNumberPattern, matchBills, significantTokens } from "@/lib/news/match";
+import { billNumberPattern, compileMatcher, matchBills, significantTokens } from "@/lib/news/match";
 
 const bills = [
   { id: "ab", bill_number: "AB104", bdr_number: "52-596", title: "Revises provisions relating to occupational licensing boards" },
@@ -29,5 +29,22 @@ describe("bill matching", () => {
     const unique = { id: "u", bill_number: "SB44", bdr_number: "9-1", title: "Revises provisions relating to the Carson Water Subconservancy District" };
     expect(matchBills("ICE detention threatens health care for children", [...common, unique], "2026-12-01", "2026-11-01")).toEqual([]);
     expect(matchBills("The Carson Water Subconservancy District asked for funding", [...common, unique], "2026-12-01", "2026-11-01")).toEqual([{ id: "u", match: "keyword" }]);
+  });
+
+  it("matches 50 feeds against 1,100 bills in under 5 seconds", () => {
+    const catalog = Array.from({ length: 1100 }, (_, index) => ({
+      id: `b${index}`,
+      bill_number: index % 3 === 0 ? null : `AB${index}`,
+      bdr_number: `${(index % 80) + 1}-${index + 10}`,
+      title: `Revises provisions relating to topic${index} occupational district${index % 40} program${index % 25}`,
+    }));
+    const started = performance.now();
+    const match = compileMatcher(catalog, "2026-11-01");
+    for (let feed = 0; feed < 50; feed += 1) {
+      for (let item = 0; item < 10; item += 1) {
+        match(`Nevada coverage of AB${feed} and topic${item} occupational district${item}`, "2026-12-02");
+      }
+    }
+    expect(performance.now() - started).toBeLessThan(5000);
   });
 });
