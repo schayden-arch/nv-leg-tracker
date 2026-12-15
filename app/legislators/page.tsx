@@ -1,8 +1,10 @@
+import { requirePage } from "@/lib/auth";
 import { PeopleGrid } from "@/components/people";
 import { PageHead } from "@/components/ui";
 import { listLegislators } from "@/lib/queries";
 
 export default async function LegislatorsPage() {
+  await requirePage();
   const people = await listLegislators();
   return (
     <>

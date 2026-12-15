@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PersonPhoto } from "@/components/avatar";
@@ -6,6 +7,7 @@ import { billHref } from "@/lib/format";
 import { getLegislator } from "@/lib/queries";
 
 export default async function LegislatorPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePage();
   const { id } = await params;
   const data = await getLegislator(id);
   if (!data) notFound();

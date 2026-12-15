@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import { BillsExplorer } from "@/components/bills-explorer";
 import { PageHead } from "@/components/ui";
 import { parseFilters } from "@/lib/bill-filters";
@@ -5,6 +6,7 @@ import { explorerBills, filterOptions, sessionTimeline } from "@/lib/queries";
 import { listViews } from "@/lib/workspace";
 
 export default async function BillsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requirePage();
   const params = await searchParams;
   const [bills, options, views, events] = await Promise.all([explorerBills(), filterOptions(), listViews("bills"), sessionTimeline()]);
   return (

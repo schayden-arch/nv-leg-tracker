@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { CalendarClock, FileText, Gavel, Landmark, Megaphone, ScrollText, Star, Timer } from "lucide-react";
 import { SentimentDonut, SocialVolume } from "@/components/charts";
@@ -9,6 +10,7 @@ import { SESSION, STATUS_ORDER, billHref, countdownLabel, daysUntil, formatDay, 
 import { dashboard, insights } from "@/lib/queries";
 
 export default async function HomePage() {
+  await requirePage();
   const [data, more] = await Promise.all([dashboard(), insights()]);
   const counts = new Map(data.status.map((row) => [row.status, row.n]));
   const funnel = STATUS_ORDER.map((status) => ({ status, n: counts.get(status) ?? 0 }));

@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
@@ -6,6 +7,7 @@ import { billHref, formatWhen } from "@/lib/format";
 import { getCommittee } from "@/lib/queries";
 
 export default async function CommitteePage({ params }: { params: Promise<{ slug: string }> }) {
+  await requirePage();
   const { slug } = await params;
   const data = await getCommittee(slug);
   if (!data) notFound();

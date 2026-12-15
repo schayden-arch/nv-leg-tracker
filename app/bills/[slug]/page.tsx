@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Attachments } from "@/components/attachments";
@@ -13,6 +14,7 @@ import { fileStore } from "@/lib/storage";
 import { getDocument } from "@/lib/workspace";
 
 export default async function BillPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requirePage();
   const { slug } = await params;
   const data = await getBill(slug);
   if (!data) notFound();

@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { FolderKanban, Plus } from "lucide-react";
 import { EmptyState, PageHead } from "@/components/ui";
@@ -5,6 +6,7 @@ import { saveProject } from "@/lib/workspace-actions";
 import { listProjects } from "@/lib/workspace";
 
 export default async function ProjectsPage() {
+  await requirePage();
   const projects = await listProjects();
   return (
     <>

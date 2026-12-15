@@ -1,3 +1,4 @@
+import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { importanceScore, rankScore, type MatchKind } from "@/lib/news/rank";
 import { isLegislativeCoverage, isNevadaIndependent } from "@/lib/news/relevance";
@@ -31,6 +32,7 @@ function byRank(a: FeedCard, b: FeedCard): number {
 }
 
 export async function newsFeed(options: { billId?: string; limit?: number } = {}): Promise<FeedCard[]> {
+  await requirePerson();
   const db = getPool();
   const limit = options.limit ?? 60;
   const names = (await db.query<{ name: string }>("select name from legislators where name not ilike 'vacant%'")).rows.map((row) => row.name);

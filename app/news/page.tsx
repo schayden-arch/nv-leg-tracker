@@ -1,8 +1,10 @@
+import { requirePage } from "@/lib/auth";
 import { NewsFeed } from "@/components/news-feed";
 import { PageHead } from "@/components/ui";
 import { newsFeed } from "@/lib/news/read";
 
 export default async function NewsPage() {
+  await requirePage();
   const items = await newsFeed({ limit: 80 });
   return (
     <>

@@ -1,9 +1,11 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { PageHead } from "@/components/ui";
 import { listCommittees } from "@/lib/queries";
 
 export default async function CommitteesPage() {
+  await requirePage();
   const committees = await listCommittees();
   return (
     <>
