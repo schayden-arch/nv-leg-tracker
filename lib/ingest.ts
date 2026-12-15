@@ -5,7 +5,7 @@ import { humanFieldsIn } from "@/lib/human";
 import { matchLegislator } from "@/lib/names";
 import { recordAlert } from "@/lib/alerts";
 import { billHref } from "@/lib/format";
-import { isLegislativeCoverage } from "@/lib/news/relevance";
+import { isLegislativeCoverage, isNevadaPoliticsFeed } from "@/lib/news/relevance";
 import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
 const STATUSES = new Set([
   "BDR", "Prefiled", "Introduced", "In Committee", "Passed Committee",
@@ -765,7 +765,7 @@ async function ingestOneNews(row: Row) {
     const excerpt = has(row, "excerpt") ? text(row, "excerpt") : ((existing?.excerpt as string | null) ?? "");
     const summary = has(row, "aiSummary") ? text(row, "aiSummary") : ((existing?.ai_summary as string | null) ?? "");
     const haystack = [title, excerpt, summary].filter(Boolean).join(" ");
-    if (!isLegislativeCoverage(haystack, { linked: payloadLinks + storedLinks > 0 })) {
+    if (!isLegislativeCoverage(haystack, { linked: payloadLinks + storedLinks > 0, nevadaFeed: isNevadaPoliticsFeed(domain, has(row, "source") ? text(row, "source") : null) })) {
       throw new Error("not Nevada legislative or political coverage");
     }
     if (existing && existing.url !== url) {

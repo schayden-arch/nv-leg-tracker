@@ -2,7 +2,7 @@ import { getPool } from "@/lib/db";
 import { jobDelayMinutes, oldestCursor, pickBillBatch, type BillSearchMeta } from "@/lib/news/coverage";
 import { compileMatcher, type BillRef } from "@/lib/news/match";
 import { mapLimited } from "@/lib/news/pool";
-import { isLegislativeCoverage } from "@/lib/news/relevance";
+import { isLegislativeCoverage, isNevadaPoliticsFeed } from "@/lib/news/relevance";
 import { parseFeed } from "@/lib/news/rss";
 import { CONFIG, enabledSources, expandUrl, hostOf, itemWeight, noAiDomain, queryTerms, type NewsSource } from "@/lib/news/sources";
 
@@ -197,7 +197,7 @@ export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typ
         if (job.focus) links = links.filter((link) => link.id === job.focus);
         if (job.source.scope === "per_bill" && links.length === 0) continue;
         const anchored = links.some((link) => link.match === "bill_number" || link.match === "bdr_number");
-        if (!isLegislativeCoverage(haystack, { names, linked: anchored })) continue;
+        if (!isLegislativeCoverage(haystack, { names, linked: anchored, nevadaFeed: isNevadaPoliticsFeed(job.source.domain, job.source.name) })) continue;
         entry.linked += await storeItem(job.source, item, links);
       }
       await saveCursor(job.source.id, job.query, {

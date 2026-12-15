@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLegislativeCoverage, isNevadaIndependent, legislatorMention } from "@/lib/news/relevance";
+import { isLegislativeCoverage, isNevadaIndependent, isNevadaPoliticsFeed, legislatorMention } from "@/lib/news/relevance";
 
 const names = ["Nicole J. Cannizzaro", "Brittney M. Miller", "Duy Nguyen", "Kamilah A. Bywaters", "C.H. Miller"];
 
@@ -15,11 +15,11 @@ describe("legislative coverage filter", () => {
     expect(isLegislativeCoverage("Senator Cannizzaro is the majority leader", { names })).toBe(true);
     expect(isLegislativeCoverage("Assemblywoman Brittney Miller introduces a school meals measure", { names })).toBe(true);
     expect(isLegislativeCoverage("Lombardo meets advisers at the White House")).toBe(true);
-    expect(isLegislativeCoverage("Lawmakers take up officer-involved shootings")).toBe(true);
+    expect(isLegislativeCoverage("Nevada lawmakers take up officer-involved shootings")).toBe(true);
     expect(isLegislativeCoverage("Coverage note", { linked: true })).toBe(true);
     expect(isLegislativeCoverage("Lombardo amends an emergency order over the Carlin Tunnels")).toBe(true);
     expect(isLegislativeCoverage("Outnumbered in Carson City, Republicans weigh a watchdog role")).toBe(true);
-    expect(isLegislativeCoverage("What the 2027 Legislature will bring back")).toBe(true);
+    expect(isLegislativeCoverage("What the 2027 Nevada Legislature will bring back")).toBe(true);
   });
 
   it("drops sports, crime, entertainment, and national stories", () => {
@@ -40,6 +40,28 @@ describe("legislative coverage filter", () => {
     expect(isLegislativeCoverage("Westbound Carlin Tunnel closure expected after a multi-vehicle crash")).toBe(false);
     expect(isLegislativeCoverage("Shutdown averted: Republicans face a final legislative sprint before Democrats take Congress")).toBe(false);
     expect(isLegislativeCoverage("ECSD Attendance Committee to review changes to attendance policy")).toBe(false);
+  });
+
+  it("drops other states, Congress, federal agencies, and a school assembly", () => {
+    expect(isLegislativeCoverage("Utah legislature passes bill restricting social media")).toBe(false);
+    expect(isLegislativeCoverage("Lawmakers in Texas pass property tax relief")).toBe(false);
+    expect(isLegislativeCoverage("Senate bill on border security advances in Congress")).toBe(false);
+    expect(isLegislativeCoverage("Arizona election officials certify results")).toBe(false);
+    expect(isLegislativeCoverage("Senators Rosen and Cortez Masto press FAA on airport delays")).toBe(false);
+    expect(isLegislativeCoverage("School assembly honors veterans in Henderson")).toBe(false);
+    expect(isLegislativeCoverage("Lawmakers take up officer-involved shootings")).toBe(false);
+  });
+
+  it("keeps Nevada government and a story linked by bill or BDR number", () => {
+    expect(isLegislativeCoverage("Nevada lawmakers approve bill making fentanyl trafficking a felony")).toBe(true);
+    expect(isLegislativeCoverage("Nevada Board of Education approves new graduation requirements")).toBe(true);
+    expect(isLegislativeCoverage("Utah legislature passes bill restricting social media", { linked: true })).toBe(true);
+    expect(isLegislativeCoverage("See BDR 52-596 for the draft")).toBe(true);
+    expect(isLegislativeCoverage("Lawmakers release a budget preview", { nevadaFeed: true })).toBe(true);
+    expect(isLegislativeCoverage("Lawmakers release a budget preview")).toBe(false);
+    expect(isNevadaPoliticsFeed("thenevadaindependent.com", "The Nevada Independent")).toBe(true);
+    expect(isNevadaPoliticsFeed("news.google.com", "Google News")).toBe(false);
+    expect(isNevadaPoliticsFeed("gov.nv.gov", "Office of the Governor")).toBe(true);
   });
 
   it("recognizes the Independent and a titled legislator", () => {

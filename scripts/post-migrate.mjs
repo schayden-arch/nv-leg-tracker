@@ -50,3 +50,9 @@ try {
 } finally {
   await db.end();
 }
+
+const purge = spawnSync(process.execPath, ["--experimental-strip-types", "--import", "./scripts/register-news.mjs", "scripts/purge-irrelevant-news.ts"], {
+  stdio: "inherit",
+  env: { ...process.env, NODE_NO_WARNINGS: "1" },
+});
+if (purge.status !== 0) process.exit(purge.status ?? 1);
