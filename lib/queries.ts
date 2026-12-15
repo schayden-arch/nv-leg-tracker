@@ -1132,6 +1132,34 @@ export async function getHearing(id: string) {
   };
 }
 
+export async function calendarExport() {
+  await requirePerson();
+  const db = getPool();
+  const [hearings, deadlines, tasks] = await Promise.all([
+    db.query(
+      `select distinct h.id, h.starts_at, c.name as committee
+       from hearings h
+       join committees c on c.id = h.committee_id
+       join agenda_items a on a.hearing_id = h.id
+       join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       where ${YOURS}
+       order by h.starts_at`,
+    ),
+    db.query("select name, deadline_date::text as day, description from deadlines order by deadline_date"),
+    db.query("select id, title, due_date::text as day from tasks where due_date is not null order by due_date"),
+  ]);
+  return {
+    hearings: hearings.rows.map((row) => ({
+      id: row.id as string,
+      startsAt: new Date(row.starts_at).toISOString(),
+      summary: row.committee as string,
+    })),
+    deadlines: deadlines.rows as Array<{ name: string; day: string; description: string | null }>,
+    tasks: tasks.rows as Array<{ id: string; title: string; day: string }>,
+  };
+}
+
 export async function calendar(month: string) {
   await requirePerson();
   const db = getPool();
