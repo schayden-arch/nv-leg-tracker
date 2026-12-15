@@ -211,12 +211,14 @@ export async function calendarAll() {
       `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
               h.type, h.event, h.outcome, c.name as committee,
               coalesce(json_agg(json_build_object(
-                'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title
+                'id', b.id, 'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title,
+                'yours', (s.priority is not null or s.position is not null or exists (select 1 from watchlist_bills w where w.bill_id = b.id))
               ) order by a.sort_order) filter (where b.id is not null), '[]') as agenda
        from hearings h
        join committees c on c.id = h.committee_id
        left join agenda_items a on a.hearing_id = h.id
        left join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
        group by h.id, c.name
        order by h.starts_at`,
     ),
@@ -225,7 +227,7 @@ export async function calendarAll() {
   return {
     hearings: hearings.rows.map((row) => ({ ...row, starts_at: new Date(row.starts_at).toISOString(), day: String(row.day) })) as Array<{
       id: string; starts_at: string; day: string; type: string | null; event: string | null; outcome: string | null; committee: string;
-      agenda: Array<{ bill_number: string | null; bdr_number: string; title: string | null }>;
+      agenda: Array<{ id: string; bill_number: string | null; bdr_number: string; title: string | null; yours: boolean }>;
     }>,
     deadlines: deadlines.rows as Array<{ name: string; deadline_date: string; description: string | null }>,
   };
