@@ -235,6 +235,72 @@ Sends reminders that are due. The header is `Authorization: Bearer $INGEST_TOKEN
 
 Same JSON as `GET /api/export`. The header is `Authorization: Bearer $INGEST_TOKEN`. The file is the human data: stances, notes, tasks, projects, pages, views, watchlists, legislator notes, and file names. File bytes are not included.
 
+## POST /api/jobs/bill-text
+
+Stores NELIS bill PDFs. The same bearer token as the other jobs. The token stays in the environment. This route does not change the Airtable bill scan.
+
+The Nevada Legislature bot posts its feed unchanged: a JSON array of bill entries. Send the full list or only the entries that changed. The body can be up to 4 MB and 1,500 entries. The seed copy of the 2026-12-15 list is `data/bill-pdf-backfill-2026-12-15.json`.
+
+```json
+[
+  {
+    "bill": "AB 1",
+    "bill_raw": "AB1",
+    "bdr": "43 156",
+    "bill_key": "13014",
+    "nelis_url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13014/Overview",
+    "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+    "version": "As Introduced",
+    "versions": [
+      {
+        "version": "As Introduced",
+        "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
+        "posted_date": null,
+        "http_status": 200,
+        "pdf_ok": true
+      }
+    ],
+    "text_posted": true,
+    "checked_at": "2026-12-15T14:31:58-08:00",
+    "airtable_record_id": "recEXAMPLE",
+    "on_prefiled_list": true,
+    "notes": []
+  }
+]
+```
+
+`bill_raw` is the upsert key (`AB1`, `SB96`). A bill already stored under that number, or under `bdr` when the number is still blank, is updated in place. `bill_key` matches a NELIS overview URL that contains `/Bill/{bill_key}/`. A bill that is in the feed and not in the desk is created from `bill_raw`, `bdr`, `nelis_url`, `airtable_record_id`, and `on_prefiled_list`, and listed in `created`. An entry with no matching row and no `bdr` is returned in `failed` and is not dropped. `notes` are not written onto the bill.
+
+Each object in `versions` is fetched. `pdf_url` on the entry is used when `versions` is empty. `version` is stored as the label. Kind and order come from that string: `As Introduced` or `Introduced` is introduced, `1st Reprint` or `Reprint 2` is that reprint, an amendment phrase with a number is that amendment, and `Enrolled` or `As Enrolled` is enrolled. A phrase the desk cannot classify is returned as a failed result. A version with `pdf_ok: false` or an `http_status` other than 200 is recorded as missing and is not fetched.
+
+`pdf_url` must be `https` on `www.leg.state.nv.us`, `leg.state.nv.us`, or `archive.leg.state.nv.us`, and the path must end in `.pdf`. Any other host is rejected and not fetched. Redirects stay on those hosts. An unchanged file is skipped when the ETag or Last-Modified header matches, or when the sha256 matches a copy already stored for that bill. The same bytes with a new NELIS label keep one row and take the new label. A new hash is a new version. The PDF bytes stay in the database and are served only to a signed-in viewer at `GET /api/bill-text/{id}`.
+
+A newly stored version writes a change-log row. A watched bill also gets a `version` alert. Creating a bill from the feed writes a change-log row and does not alert.
+
+```json
+{
+  "ok": true,
+  "scanned": 0,
+  "fetched": 1,
+  "unchanged": 213,
+  "missing": 0,
+  "extractFailed": 0,
+  "failed": [],
+  "created": [{ "bill": "SB96", "bdr": "17 40", "id": "…" }],
+  "results": [
+    { "ok": true, "bill": "AB1", "version_label": "As Introduced", "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf", "action": "unchanged" }
+  ]
+}
+```
+
+`action` is `stored`, `unchanged`, or `missing`. A failed version has `"ok": false` and an `error`. The array returns HTTP 200 with a result per version. A missing or wrong token returns 401 and `{ "error": "unauthorized" }`.
+
+`{}` or `{ "scan": true }` still checks numbered bills by the NELIS filename pattern (`SB105.pdf`, `SB105_R1.pdf`, `SB105_EN.pdf`) and stops at the first missing reprint. That scan does not guess amendment filenames. A short push still works and does not scan unless `scan` is true. More than 200 short items returns 400.
+
+```json
+{ "scan": false, "items": [ { "bill": "SB105", "version_label": "1st Reprint", "url": "https://www.leg.state.nv.us/Session/84th2027/Bills/SB/SB105_R1.pdf" } ] }
+```
+
 ## POST /api/jobs/fetch-news
 
 Same bearer token. There is no in-app scheduler, so an outside job calls this. `?perBill=0` fetches only the standing feeds. A run stops at its time budget and continues on the next call. Items that are not Nevada legislative or political coverage are skipped. The Nevada Independent stays the highest-weighted source.

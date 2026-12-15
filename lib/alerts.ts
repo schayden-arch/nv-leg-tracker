@@ -3,7 +3,7 @@ import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { notify } from "@/lib/push";
 
-export const ALERT_KINDS = ["hearing", "status", "vote", "amendment", "version", "fiscal"] as const;
+export const ALERT_KINDS = ["hearing", "status", "vote", "amendment", "version", "fiscal", "annotation"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 export async function recordAlert(

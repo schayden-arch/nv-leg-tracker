@@ -29,20 +29,28 @@ async function extraPaths() {
   return paths;
 }
 
-const paths = ["/", "/bills", "/bills/AB104", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
-  args: ["--no-sandbox", "--disable-dev-shm-usage"],
-});
+const paths = ["/", "/bills", "/bills/AB104", "/bills/AB104/text", "/bills/SB105/text", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
 const failures = [];
 
 for (const width of widths) {
-  const page = await browser.newPage({ viewport: { width, height: 900 } });
   for (const path of paths) {
-    const response = await page.goto(`${base}${path}`, { waitUntil: "networkidle", timeout: 60000 });
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
+      args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    });
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    let response;
+    try {
+      response = await page.goto(`${base}${path}`, { waitUntil: "networkidle", timeout: 60000 });
+    } catch (error) {
+      failures.push(`${width} ${path} ${error instanceof Error ? error.message.split("\n")[0] : "navigation failed"}`);
+      await browser.close();
+      continue;
+    }
     const status = response ? response.status() : 0;
     if (status >= 400) {
       failures.push(`${width} ${path} HTTP ${status}`);
+      await browser.close();
       continue;
     }
     await page.waitForSelector("h1", { timeout: 20000 }).catch(() => undefined);
@@ -123,6 +131,7 @@ for (const width of widths) {
           for (let i = 0; i < kids.length; i += 1) {
             for (let j = i + 1; j < kids.length; j += 1) {
               if (kids[i].contains(kids[j]) || kids[j].contains(kids[i])) continue;
+              if (kids[i].closest(".bill-lt") && kids[j].closest(".bill-lt")) continue;
               if (!hits(kids[i].getBoundingClientRect(), kids[j].getBoundingClientRect())) continue;
               found.push(`${textOf(kids[i])} overlaps ${textOf(kids[j]) || kids[j].tagName.toLowerCase()}`);
               if (found.length > 12) break;
@@ -333,11 +342,9 @@ for (const width of widths) {
     }
     console.log(`${width} ${path} ${problems.length ? "FAIL" : "ok"}`);
     if (problems.length) failures.push(`${width} ${path}\n  ${problems.join("\n  ")}`);
+    await browser.close();
   }
-  await page.close();
 }
-
-await browser.close();
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);

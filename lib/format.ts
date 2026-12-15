@@ -93,6 +93,12 @@ export function billHref(bill: { bill_number: string | null; bdr_number: string 
   return `/bills/${billSlug(bill)}`;
 }
 
+export function billTextHref(bill: { bill_number: string | null; bdr_number: string }, page?: number | null, line?: number | null, q?: string): string {
+  const hash = page && line ? `#p${page}-l${line}` : page ? `#p${page}` : "";
+  const query = q ? `?q=${encodeURIComponent(q)}` : "";
+  return `${billHref(bill)}/text${query}${hash}`;
+}
+
 export function committeeSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }

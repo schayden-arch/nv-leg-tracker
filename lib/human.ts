@@ -26,6 +26,10 @@ export const HUMAN_FIELDS = [
   "checklist",
   "savedview",
   "savedviews",
+  "highlight",
+  "highlights",
+  "annotation",
+  "annotations",
 ] as const;
 
 const HUMAN = new Set<string>(HUMAN_FIELDS);

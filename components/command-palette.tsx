@@ -9,6 +9,7 @@ import type { NavGroup } from "@/lib/nav";
 import { useSave } from "@/components/toaster";
 import { addBillSlugToList } from "@/lib/actions";
 import { currentBillSlug } from "@/lib/shortcuts";
+import { HighlightMarks } from "@/components/snippet";
 import { StatusDot } from "@/components/status-dot";
 
 type Hit = { href: string; label: string; detail: string };
@@ -21,9 +22,10 @@ type Result = {
   projects: Hit[];
   pages: Hit[];
   news: Hit[];
+  texts: Hit[];
 };
 
-const EMPTY: Result = { bills: [], legislators: [], committees: [], notes: [], tasks: [], projects: [], pages: [], news: [] };
+const EMPTY: Result = { bills: [], legislators: [], committees: [], notes: [], tasks: [], projects: [], pages: [], news: [], texts: [] };
 
 export function CommandPalette({ open, onOpenChange, groups, pathname }: { open: boolean; onOpenChange: (open: boolean) => void; groups: NavGroup[]; pathname: string }) {
   const router = useRouter();
@@ -95,7 +97,7 @@ function go(href: string) {
     ...(slug ? [{ id: "add-list", label: "Add current bill to list", run: () => setListing(true) }] : []),
     { id: "next-hearing", label: "Go to next hearing", run: () => { void openNext(); } },
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
-  const groupsEmpty = results.bills.length + results.legislators.length + results.committees.length + results.notes.length + results.tasks.length + results.projects.length + results.pages.length + results.news.length === 0;
+  const groupsEmpty = results.bills.length + results.legislators.length + results.committees.length + results.notes.length + results.tasks.length + results.projects.length + results.pages.length + results.news.length + results.texts.length === 0;
   const nothing = q && !loading && pages.length === 0 && actions.length === 0 && groupsEmpty;
 
   async function openNext() {
@@ -190,6 +192,19 @@ function go(href: string) {
                   {!listing ? <HitGroup heading="Tasks" icon={<SquareCheck />} items={results.tasks} go={go} /> : null}
                   {!listing ? <HitGroup heading="Projects" icon={<ArrowRight />} items={results.projects} go={go} /> : null}
                   {!listing ? <HitGroup heading="Pages" icon={<FileText />} items={results.pages} go={go} /> : null}
+                  {!listing && results.texts.length ? (
+                    <Command.Group heading="Bill text">
+                      {results.texts.map((item) => (
+                        <Command.Item key={item.href} value={`text-${item.href}`} onSelect={() => go(item.href)}>
+                          <ScrollText />
+                          <span className="cmdk-hit">
+                            <span className="cmdk-hit-label">{item.label}</span>
+                            <span className="cmdk-snippet"><HighlightMarks text={item.detail} /></span>
+                          </span>
+                        </Command.Item>
+                      ))}
+                    </Command.Group>
+                  ) : null}
                   {!listing ? <HitGroup heading="News" icon={<Newspaper />} items={results.news} go={go} /> : null}
                   {!listing && pages.length ? (
                     <Command.Group heading="Go to">
@@ -206,7 +221,7 @@ function go(href: string) {
                   <span className="row"><CornerDownLeft size={12} /> open</span>
                   <span>↑↓ move</span>
                   <span>esc close</span>
-                  <span className="spacer-left">{loading ? "Searching…" : "Bills, notes, tasks, news"}</span>
+                  <span className="spacer-left">{loading ? "Searching…" : "Bills, text, notes, tasks, news"}</span>
                 </div>
               </Command>
             </motion.div>
