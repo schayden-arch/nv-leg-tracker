@@ -43,7 +43,7 @@ export function SessionTrack({ deadlines }: { deadlines: Array<{ name: string; d
         ))}
         <li><strong>Today</strong><small>{shortDay(today)}</small></li>
       </ul>
-      <div className="row wrap muted" style={{ marginTop: 12, fontSize: 12.5, justifyContent: "space-between" }}>
+      <div className="row wrap muted track-foot">
         <span>Dec 1, 2026</span>
         <span>{daysUntil(SESSION.convenes) > 0 ? `${daysUntil(SESSION.convenes)} days to convene · ${daysUntil(SESSION.sineDie)} days to sine die` : `${Math.max(0, daysUntil(SESSION.sineDie))} days to sine die`}</span>
         <span>May 31, 2027</span>

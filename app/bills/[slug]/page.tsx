@@ -101,7 +101,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
               <ul className="list">
                 {data.hearings.map((hearing) => (
                   <li key={hearing.id} className="list-row">
-                    <Link href={`/hearings/${hearing.id}`}>
+                    <Link className="hearing-meta" href={`/hearings/${hearing.id}`}>
                       <strong>{formatWhen(hearing.starts_at)}</strong>
                       <span>{hearing.committee}{hearing.type ? ` · ${hearing.type}` : ""} · Agenda {Number(hearing.sort_order) + 1}</span>
                       {hearing.outcome ? <small>{hearing.outcome}{hearing.vote_count ? ` · ${hearing.vote_count}` : ""}</small> : null}

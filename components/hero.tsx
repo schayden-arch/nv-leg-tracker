@@ -32,8 +32,8 @@ export function Hero({
   aside?: React.ReactNode;
 }) {
   const meta = IMAGES[image];
-  return (
-    <section className={`hero ${desk ? "desk" : ""} ${compact ? "compact" : ""}`}>
+  const photo = (
+    <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="hero-img" src={meta.src} srcSet={`${meta.srcSmall} 800w, ${meta.src} 1600w`} sizes="(max-width: 900px) 100vw, 1200px" alt="" fetchPriority="high" />
       <div className="hero-inner">
@@ -45,6 +45,19 @@ export function Hero({
         </div>
         {aside}
       </div>
+    </>
+  );
+  if (desk) {
+    return (
+      <section className="hero desk">
+        <div className="hero-frame">{photo}</div>
+        <Credit image={meta} />
+      </section>
+    );
+  }
+  return (
+    <section className={`hero ${compact ? "compact" : ""}`}>
+      {photo}
       <Credit image={meta} />
     </section>
   );

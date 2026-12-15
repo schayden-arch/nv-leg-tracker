@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import pg from "pg";
 
 const base = process.env.OVERFLOW_BASE || "http://127.0.0.1:3010";
-const widths = [1440, 1024, 768, 390];
+const widths = process.env.OVERFLOW_WIDTHS ? process.env.OVERFLOW_WIDTHS.split(",").map(Number) : [1440, 1024, 768, 390];
 
 async function extraPaths() {
   const paths = [];
@@ -27,7 +27,7 @@ async function extraPaths() {
   return paths;
 }
 
-const paths = ["/", "/bills", "/bills/AB104", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())];
+const paths = ["/", "/bills", "/bills/AB104", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
@@ -47,32 +47,152 @@ for (const width of widths) {
     const problems = await page.evaluate(() => {
       const vw = document.documentElement.clientWidth;
       const found = [];
+      const textOf = (el) => (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 70);
+      const shown = (el) => {
+        if (!(el instanceof Element)) return false;
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+        if (el.closest(".sr-only, .sr, [hidden], [aria-hidden='true']")) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width >= 2 && rect.height >= 2;
+      };
+      const directText = (el) => [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
+      const hits = (a, b) => {
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        return w > 3 && h > 3;
+      };
+      const clipped = (el) => {
+        const style = getComputedStyle(el);
+        if ((style.overflowX === "hidden" || style.overflowX === "clip") && el.scrollWidth > el.clientWidth + 2) return "its own box";
+        if ((style.overflowY === "hidden" || style.overflowY === "clip") && el.scrollHeight > el.clientHeight + 2) return "its own box";
+        const rect = el.getBoundingClientRect();
+        let parent = el.parentElement;
+        while (parent && parent !== document.documentElement) {
+          const parentStyle = getComputedStyle(parent);
+          const box = parent.getBoundingClientRect();
+          const clipsX = parentStyle.overflowX === "hidden" || parentStyle.overflowX === "clip";
+          const clipsY = parentStyle.overflowY === "hidden" || parentStyle.overflowY === "clip";
+          if (clipsX && (rect.right > box.right + 2 || rect.left < box.left - 2)) return "an overflow hidden ancestor";
+          if (clipsY && (rect.bottom > box.bottom + 2 || rect.top < box.top - 2)) return "an overflow hidden ancestor";
+          parent = parent.parentElement;
+        }
+        return "";
+      };
       if (document.documentElement.scrollWidth > vw + 2) {
         found.push(`page is ${document.documentElement.scrollWidth}px wide`);
       }
       const nodes = document.querySelectorAll("h1,h2,h3,p,li,a,span,strong,small,td,th,label,button,dd,dt");
+      const textNodes = [];
       for (const el of nodes) {
-        const style = getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") continue;
-        if (el.closest(".sr-only, .sr")) continue;
-        const direct = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
-        if (!direct) continue;
+        if (!shown(el) || !directText(el)) continue;
+        textNodes.push(el);
         const rect = el.getBoundingClientRect();
-        if (rect.width < 2 || rect.height < 2) continue;
-        const text = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 70);
+        const text = textOf(el);
         const wider = el.scrollWidth > el.clientWidth + 2;
         const pastView = rect.right > vw + 2 || rect.left < -2;
-        const card = el.closest(".card, .stat, .bill-hero, .task-column, .task-card, .project-card, .person-card, .board-col, .project-hero");
+        const card = el.closest(".card, .stat, .bill-hero, .task-column, .task-card, .project-card, .person-card, .board-col, .project-hero, .hero-frame");
         let pastCard = false;
         if (card) {
           const box = card.getBoundingClientRect();
           if (rect.right > box.right + 2 || rect.left < box.left - 2) pastCard = true;
         }
-        if (wider || pastView || pastCard) found.push(`${text} wider=${wider} view=${pastView} card=${pastCard}`);
-        if (found.length > 8) break;
+        let scroller = el.parentElement;
+        let inScroller = false;
+        while (scroller && scroller !== document.documentElement) {
+          const overflow = getComputedStyle(scroller).overflowX;
+          if (overflow === "auto" || overflow === "scroll") {
+            const box = scroller.getBoundingClientRect();
+            if (rect.right > box.right + 2 || rect.left < box.left - 2) inScroller = true;
+            break;
+          }
+          scroller = scroller.parentElement;
+        }
+        const clip = clipped(el);
+        if (!inScroller && (wider || pastView || pastCard)) found.push(`${text} wider=${wider} view=${pastView} card=${pastCard}`);
+        if (clip && !inScroller) found.push(`${text} is clipped by ${clip}`);
+        if (found.length > 12) break;
+      }
+      if (found.length < 12) {
+        for (const parent of document.querySelectorAll("body *")) {
+          const kids = [...parent.children].filter((el) => shown(el) && (directText(el) || el.matches("img, .credit, figcaption, .photo-credit")));
+          for (let i = 0; i < kids.length; i += 1) {
+            for (let j = i + 1; j < kids.length; j += 1) {
+              if (kids[i].contains(kids[j]) || kids[j].contains(kids[i])) continue;
+              if (!hits(kids[i].getBoundingClientRect(), kids[j].getBoundingClientRect())) continue;
+              found.push(`${textOf(kids[i])} overlaps ${textOf(kids[j]) || kids[j].tagName.toLowerCase()}`);
+              if (found.length > 12) break;
+            }
+            if (found.length > 12) break;
+          }
+          if (found.length > 12) break;
+        }
+      }
+      if (found.length < 12) {
+        const captions = [...document.querySelectorAll(".credit, figcaption, .photo-credit")].filter(shown);
+        const images = [...document.querySelectorAll("img:not(.hero-img)")].filter(shown);
+        for (const el of textNodes) {
+          const rect = el.getBoundingClientRect();
+          for (const caption of captions) {
+            if (caption.contains(el) || el.contains(caption)) continue;
+            if (hits(rect, caption.getBoundingClientRect())) found.push(`${textOf(el)} overlaps caption ${textOf(caption)}`);
+          }
+          for (const image of images) {
+            if (image.contains(el) || el.contains(image)) continue;
+            if (hits(rect, image.getBoundingClientRect())) found.push(`${textOf(el)} overlaps an image`);
+          }
+          if (found.length > 12) break;
+        }
       }
       return found;
     });
+    if (width <= 700 && path === "/") {
+      problems.push(...await page.evaluate(() => {
+        const extra = [];
+        const lead = document.querySelector(".hero.desk .lead");
+        const credit = document.querySelector(".hero.desk .credit");
+        const frame = document.querySelector(".hero-frame");
+        if (!lead || !credit || !frame) extra.push("desk hero is missing its lead, credit, or photo");
+        else {
+          const leadBox = lead.getBoundingClientRect();
+          const creditBox = credit.getBoundingClientRect();
+          const frameBox = frame.getBoundingClientRect();
+          const w = Math.min(leadBox.right, creditBox.right) - Math.max(leadBox.left, creditBox.left);
+          const h = Math.min(leadBox.bottom, creditBox.bottom) - Math.max(leadBox.top, creditBox.top);
+          if (w > 1 && h > 1) extra.push("hero lead overlaps the photo credit");
+          if (frameBox.height > 161) extra.push(`hero photo is ${Math.round(frameBox.height)}px`);
+          if (creditBox.top < frameBox.bottom - 1) extra.push("photo credit is still inside the hero photo");
+        }
+        for (const el of document.querySelectorAll(".track-legend strong, .track-legend small, .track-foot span")) {
+          const rect = el.getBoundingClientRect();
+          const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+          if (rect.right > document.documentElement.clientWidth - 1 || el.scrollWidth > el.clientWidth + 2) extra.push(`sine die label clipped: ${text}`);
+        }
+        return extra;
+      }));
+    }
+    if (width <= 700 && path === "/bills/AB104") {
+      problems.push(...await page.evaluate(() => {
+        const extra = [];
+        const row = document.querySelector("a.hearing-meta");
+        if (!row) extra.push("hearing row is missing");
+        else {
+          let previous = -1;
+          for (const child of row.querySelectorAll("strong, span, small")) {
+            const box = child.getBoundingClientRect();
+            if (box.height < 2) continue;
+            if (previous >= 0 && box.top < previous - 1) extra.push("hearing date, committee, and note are still on one line");
+            previous = box.bottom;
+          }
+        }
+        const full = getComputedStyle(document.querySelector(".step-full")).display;
+        const short = getComputedStyle(document.querySelector(".step-short")).display;
+        if (full === "none" || short !== "none") extra.push("phone stepper is still using abbreviations");
+        const labels = [...document.querySelectorAll(".stepper .step-full")].map((el) => el.textContent.trim()).join(" ");
+        if (!labels.includes("Prefiled") || !labels.includes("Passed Committee")) extra.push("stepper is missing full status labels");
+        return extra;
+      }));
+    }
     if (path === "/bills") {
       const filters = page.getByRole("button", { name: /^Filters/ });
       if (await filters.count()) {
