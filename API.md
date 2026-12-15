@@ -183,6 +183,24 @@ Upsert by committee name plus `startsAt`. Same committee and same timestamp is t
 
 An unknown committee name is created. An unknown bill number fails that hearing item. An unknown member name does not. The hearing, its agenda, and the members who match are saved, and the result includes `unknown member: ` plus the name. Matching is the exact name, or the same name after punctuation and a suffix such as Jr are removed, or a row in `legislator_aliases`. A last-name fragment is not enough. `scanNotes` on a hearing or a vote is the scanner's note. `notes` is rejected.
 
+## POST /api/ingest/amendments
+
+Upserts amendments and versions for one bill. An amendment is keyed by bill plus `number`. A version is keyed by bill plus `label`. Both lists are newest-first on the bill page. A watched bill gets an alert for each row.
+
+```json
+{
+  "billNumber": "AB104",
+  "amendments": [
+    { "number": "1", "house": "Assembly", "proposedBy": "Smith", "adopted": true, "adoptedAt": "2027-03-01T10:00:00-08:00", "url": "https://example.com/a1" }
+  ],
+  "versions": [
+    { "label": "As introduced", "postedAt": "2027-02-01T09:00:00-08:00", "url": "https://example.com/v1" }
+  ]
+}
+```
+
+`adopted` defaults to false. `notes` and other human fields are rejected. A missing bill returns an error for that item.
+
 ## POST /api/ingest/news
 
 Upserts one story into the same ranked feed as the RSS fetch. Keyed by `url`. Only sent fields change.

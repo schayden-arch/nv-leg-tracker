@@ -814,7 +814,7 @@ export async function getBill(slug: string) {
   const row = bill.rows[0];
   if (!row) return null;
   const id = row.id as string;
-  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment] = await Promise.all([
+  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment, amendments, versions] = await Promise.all([
     db.query(
       `select status, changed_at, source from status_history where bill_id = $1 order by changed_at, status`,
       [id],
@@ -890,6 +890,18 @@ export async function getBill(slug: string) {
        group by 1 order by 2 desc`,
       [id],
     ),
+    db.query(
+      `select id, number, house, proposed_by, adopted, adopted_at, url
+       from amendments where bill_id = $1
+       order by adopted_at desc nulls last, number desc`,
+      [id],
+    ),
+    db.query(
+      `select id, label, posted_at, url
+       from bill_versions where bill_id = $1
+       order by posted_at desc nulls last, label desc`,
+      [id],
+    ),
   ]);
   return {
     bill: row,
@@ -904,6 +916,8 @@ export async function getBill(slug: string) {
     watchlists: watchlists.rows,
     volume: volume.rows,
     sentiment: sentiment.rows,
+    amendments: amendments.rows,
+    versions: versions.rows,
   };
 }
 

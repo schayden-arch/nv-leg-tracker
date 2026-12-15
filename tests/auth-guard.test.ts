@@ -109,6 +109,7 @@ describe("production access", () => {
       async () => (await import("@/app/api/search/route")).GET(request),
       async () => (await import("@/app/api/next-hearing/route")).GET(request),
       async () => (await import("@/app/api/ingest/bills/route")).POST(request),
+      async () => (await import("@/app/api/ingest/amendments/route")).POST(request),
       async () => (await import("@/app/api/ingest/hearings/route")).POST(request),
       async () => (await import("@/app/api/ingest/news/route")).POST(request),
       async () => (await import("@/app/api/ingest/signals/route")).POST(request),

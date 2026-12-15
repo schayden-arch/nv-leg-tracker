@@ -126,6 +126,36 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
             ))}
           </section>
           <section className="card">
+            <h2>Amendments</h2>
+            {data.amendments.length === 0 ? <p className="muted">No amendments yet.</p> : (
+              <ul className="list">
+                {data.amendments.map((item) => (
+                  <li key={item.id} className="list-row">
+                    <span className="main-text">
+                      <strong>Amendment {item.number}</strong>
+                      <small>{item.adopted ? "Adopted" : "Proposed"}{item.house ? ` · ${item.house}` : ""}{item.proposed_by ? ` · ${item.proposed_by}` : ""}{item.adopted_at ? ` · ${formatWhen(item.adopted_at)}` : ""}</small>
+                    </span>
+                    {item.url ? <a href={item.url} target="_blank" rel="noreferrer">Text</a> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <h2>Versions</h2>
+            {data.versions.length === 0 ? <p className="muted">No versions yet.</p> : (
+              <ul className="list">
+                {data.versions.map((item) => (
+                  <li key={item.id} className="list-row">
+                    <span className="main-text">
+                      <strong>{item.label}</strong>
+                      <small>{item.posted_at ? formatWhen(item.posted_at) : "Date not posted"}</small>
+                    </span>
+                    {item.url ? <a href={item.url} target="_blank" rel="noreferrer">Read</a> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="card">
             <h2>History</h2>
             <ol className="vtimeline">
               {data.history.map((row) => <li key={`${row.status}-${row.changed_at}`}><StatusPill status={row.status} /><span className="faint">{formatWhen(row.changed_at)} · {row.source}</span></li>)}
