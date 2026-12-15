@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SentimentChart, VolumeChart } from "@/components/charts";
-import { StatusPill } from "@/components/shell";
+import { Attachments } from "@/components/attachments";
+import { Avatar } from "@/components/avatar";
+import { NoteEditor } from "@/components/editor";
+import { NewsFeed } from "@/components/news-feed";
+import { StatusPill } from "@/components/ui";
 import { saveStance, toggleWatch } from "@/lib/actions";
-import { billHref, formatDay, formatWhen } from "@/lib/format";
+import { billHref, formatDay, formatWhen, STATUS_ORDER } from "@/lib/format";
+import { newsFeed } from "@/lib/news/read";
 import { getBill } from "@/lib/queries";
+import { fileStore } from "@/lib/storage";
+import { getDocument } from "@/lib/workspace";
 
 export default async function BillPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -12,215 +18,98 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
   if (!data) notFound();
   const bill = data.bill;
   const label = bill.bill_number || bill.bdr_number;
+  const [doc, files, feed] = await Promise.all([
+    getDocument("bill", bill.id),
+    fileStore().list("bill", bill.id),
+    newsFeed({ billId: bill.id }),
+  ]);
+  const step = Math.max(0, STATUS_ORDER.indexOf(bill.status));
   return (
     <>
-      <header className="bill-hero">
-        <p className="kicker">
-          <Link href="/bills">Bills</Link>
-          {" · "}
-          BDR {bill.bdr_number}
-          {bill.house ? ` · ${bill.house}` : ""}
-        </p>
+      <header className="bill-hero card glass">
+        <p className="kicker"><Link href="/bills">Bills</Link> · BDR {bill.bdr_number}{bill.house ? ` · ${bill.house}` : ""}</p>
         <div className="bill-title">
           <h1>{bill.bill_number || "BDR"}</h1>
           <p>{bill.title || "Untitled request"}</p>
         </div>
         <div className="bill-flags">
           <StatusPill status={bill.status} />
-          <span>Fiscal {bill.fiscal_value || "Unknown"}</span>
-          {bill.text_posted ? <span>Text posted</span> : <span>No text yet</span>}
-          {bill.governor_agenda ? <span>Governor agenda</span> : null}
-          {bill.nelis_link ? <a href={bill.nelis_link}>NELIS</a> : null}
+          <span className="pill">Fiscal {bill.fiscal_value || "Unknown"}</span>
+          {bill.text_posted ? <span className="pill">Text posted</span> : null}
+          {bill.governor_agenda ? <span className="pill">Governor agenda</span> : null}
+          {bill.nelis_link ? <a className="btn btn-sm" href={bill.nelis_link}>NELIS</a> : null}
         </div>
+        <ol className="stepper">
+          {STATUS_ORDER.slice(0, 10).map((status, index) => <li key={status} className={index <= step ? "on" : ""}>{status}</li>)}
+        </ol>
       </header>
-
       <div className="detail">
         <div className="detail-main">
-          <section>
+          <section className="card">
             <h2>Summary</h2>
-            <p>{bill.plain_english_summary || "No plain-English summary yet. That is written from bill text, not the title."}</p>
-            {bill.pro_business_lens ? <blockquote>{bill.pro_business_lens}</blockquote> : null}
-            <dl className="facts">
-              <div><dt>Requester</dt><dd>{bill.requester || "—"}</dd></div>
-              <div><dt>Type</dt><dd>{bill.requester_type || "—"}</dd></div>
-              <div><dt>Requested</dt><dd>{formatDay(bill.date_requested)}</dd></div>
-              <div><dt>Last checked</dt><dd>{formatDay(bill.last_checked)}</dd></div>
-            </dl>
-            {data.tags.length ? (
-              <div className="tags">
-                {data.tags.map((tag) => (
-                  <Link key={tag} href={`/bills?tag=${encodeURIComponent(tag)}`}>{tag}</Link>
-                ))}
-              </div>
-            ) : <p className="quiet">No issue tags.</p>}
+            <p>{bill.summary || "No summary yet."}</p>
+            <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
+            <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           </section>
-
-          <section>
-            <h2>Status</h2>
-            <ol className="timeline">
-              {data.history.map((item) => (
-                <li key={`${item.status}-${item.changed_at}`}>
-                  <StatusPill status={item.status} />
-                  <span>{formatWhen(item.changed_at)}</span>
-                  <em>{item.source}</em>
-                </li>
-              ))}
+          <section className="card">
+            <h2>Notes</h2>
+            <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>
+            <NoteEditor ownerType="bill" ownerId={bill.id} initial={doc.blocks} updatedAt={doc.updatedAt} versions={doc.versions} />
+          </section>
+          <section className="card">
+            <h2>Files</h2>
+            <Attachments ownerType="bill" ownerId={bill.id} files={files.map((file) => ({ id: file.id, filename: file.filename, contentType: file.contentType, byteSize: file.byteSize, createdAt: new Date(file.createdAt).toISOString() }))} />
+          </section>
+          <section className="card">
+            <NewsFeed initial={feed} billId={bill.id} title="Coverage of this bill" />
+          </section>
+          <section className="card">
+            <h2>History</h2>
+            <ol className="vtimeline">
+              {data.history.map((row) => <li key={`${row.status}-${row.changed_at}`}><StatusPill status={row.status} /><span className="faint">{formatWhen(row.changed_at)} · {row.source}</span></li>)}
             </ol>
           </section>
-
-          <section>
-            <h2>Sponsor and committee</h2>
-            {data.sponsors.length === 0 ? <p className="quiet">No sponsor linked.</p> : (
-              <ul className="people">
-                {data.sponsors.map((person) => (
-                  <li key={person.id}>
-                    <Link href={`/legislators/${person.id}`}>{person.name}</Link>
-                    <span>{person.role} · {person.house} · {person.party}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {data.committees.length === 0 ? <p className="quiet">No committee referral.</p> : (
-              <ul className="people">
-                {data.committees.map((committee) => (
-                  <li key={committee.id}>
-                    <Link href={`/committees/${committee.slug}`}>{committee.name}</Link>
-                    <span>{committee.is_current ? "Current" : "Earlier"} · {committee.house}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section>
-            <h2>Hearings</h2>
-            {data.hearings.length === 0 ? <p className="quiet">Not on an agenda yet.</p> : (
-              <ul className="stack-list">
-                {data.hearings.map((hearing) => (
-                  <li key={hearing.id}>
-                    <div className="deadline">
-                      <span className="id">{formatWhen(hearing.starts_at)}</span>
-                      <span>
-                        <strong>{hearing.committee}</strong>
-                        <small>{hearing.type}{hearing.outcome ? ` · ${hearing.outcome}` : ""}{hearing.note ? ` · ${hearing.note}` : ""}</small>
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section>
-            <h2>Votes</h2>
-            {data.votes.length === 0 ? <p className="quiet">No recorded votes.</p> : data.votes.map((vote) => (
-              <article key={vote.id} className="vote">
-                <header>
-                  <strong>{vote.outcome || "Vote"}</strong>
-                  <span>{formatWhen(vote.taken_at)}</span>
-                  <span>{[vote.yea != null ? `${vote.yea} yea` : null, vote.nay != null ? `${vote.nay} nay` : null].filter(Boolean).join(" · ")}</span>
-                </header>
-                <ul>
-                  {(vote.members as Array<{ name: string; vote: string }>).map((member) => (
-                    <li key={member.name}><span>{member.name}</span><b data-vote={member.vote}>{member.vote}</b></li>
-                  ))}
-                </ul>
-              </article>
+          {data.signals.length ? (
+            <section className="card">
+              <h2>Signals</h2>
+              <ul className="list">{data.signals.map((signal) => <li key={signal.id}><a href={signal.url}>{signal.title || signal.url}</a><small>{signal.source} · {formatDay(signal.signal_date)}</small></li>)}</ul>
+            </section>
+          ) : null}
+        </div>
+        <aside className="rail">
+          <section className="card">
+            <h2>Sponsors</h2>
+            {data.sponsors.length === 0 ? <p className="muted">No member sponsor yet.</p> : data.sponsors.map((person) => (
+              <Link key={person.id} href={`/legislators/${person.id}`} className="row" style={{ gap: 8, marginBottom: 8 }}>
+                <Avatar id={person.id} name={person.name} party={person.party} hasPhoto={person.photo} size="sm" />
+                <span className="main-text"><strong>{person.name}</strong><small>{person.role} · {person.party}</small></span>
+              </Link>
             ))}
           </section>
-
-          <section>
-            <h2>Fiscal note</h2>
-            <p className="fiscal">{bill.fiscal_value || "Unknown"}</p>
-            <p>{bill.fiscal_detail || "No detail line. Unknown means the text is not posted yet."}</p>
-          </section>
-
-          <section>
-            <h2>Signals</h2>
-            {data.signals.length === 0 ? <p className="quiet">No matched clips.</p> : (
-              <ul className="posts">
-                {data.signals.map((signal) => (
-                  <li key={signal.id}>
-                    <a href={signal.url}>{signal.title || signal.url}</a>
-                    <p>{signal.source} · {formatDay(signal.signal_date)} · {signal.matched ? "Matched" : "Unconfirmed"}</p>
-                    {signal.notes ? <p>{signal.notes}</p> : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section>
-            <h2>Social</h2>
-            <div className="social-grid">
-              <VolumeChart points={data.volume} />
-              <SentimentChart rows={data.sentiment} />
-            </div>
-            {data.posts.length === 0 ? <p className="quiet">Posts arrive only through the ingest API. This app does not call X.</p> : (
-              <ul className="posts">
-                {data.posts.map((post) => (
-                  <li key={post.id}>
-                    <a href={post.url}>@{post.author_handle || "unknown"} · {post.author_type}</a>
-                    <p>{post.body}</p>
-                    <p className="quiet">
-                      {formatWhen(post.posted_at)}
-                      {" · "}
-                      {post.sentiment || "no sentiment"}
-                      {post.sentiment_score != null ? ` (${post.sentiment_score})` : ""}
-                      {" · "}
-                      {post.likes} likes · {post.reposts} reposts · {post.replies} replies · {post.quotes} quotes
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <aside className="stance">
-          <h2>Your read</h2>
-          <p className="quiet">Position, priority, and notes are never written by the scan.</p>
-          <form action={saveStance}>
-            <input type="hidden" name="billId" value={bill.id} />
-            <label>
-              Position
-              <select name="position" defaultValue={bill.position || ""}>
-                <option value="">Unset</option>
-                <option>Support</option>
-                <option>Oppose</option>
-                <option>Watch</option>
-                <option>Neutral</option>
-                <option>Undecided</option>
-              </select>
-            </label>
-            <label>
-              Priority
-              <select name="priority" defaultValue={bill.priority || ""}>
-                <option value="">Unset</option>
-                <option>High</option>
-                <option>Medium</option>
-                <option>Low</option>
-                <option>None</option>
-              </select>
-            </label>
-            <label>
-              Notes
-              <textarea name="notes" rows={8} defaultValue={bill.notes || ""} />
-            </label>
-            <button type="submit">Save</button>
-          </form>
-
-          <h2>Watchlists</h2>
-          {data.watchlists.length === 0 ? <p className="quiet">Name one from the bills list.</p> : data.watchlists.map((list) => (
-            <form key={list.id} action={toggleWatch} className="watch-row">
+          <section className="card">
+            <h2>Your read</h2>
+            <p className="muted">Position and priority stay yours. The scan cannot set them.</p>
+            <form action={saveStance} className="stack">
               <input type="hidden" name="billId" value={bill.id} />
-              <input type="hidden" name="watchlistId" value={list.id} />
-              <input type="hidden" name="on" value={list.on_list ? "1" : "0"} />
-              <button type="submit">{list.on_list ? "Remove" : "Add"}</button>
-              <span>{list.name}</span>
+              <label className="field">Position<select className="select" name="position" defaultValue={bill.position || ""}><option value="">Unset</option><option>Support</option><option>Oppose</option><option>Watch</option><option>Neutral</option><option>Undecided</option></select></label>
+              <label className="field">Priority<select className="select" name="priority" defaultValue={bill.priority || ""}><option value="">Unset</option><option>High</option><option>Medium</option><option>Low</option><option>None</option></select></label>
+              <label className="field">Short note<textarea className="input" name="notes" rows={4} defaultValue={bill.notes || ""} /></label>
+              <button className="btn btn-primary" type="submit">Save</button>
             </form>
-          ))}
-          <p className="quiet"><Link href={billHref(bill)}>Permalink</Link> · {label}</p>
+          </section>
+          <section className="card">
+            <h2>Watchlists</h2>
+            {data.watchlists.map((list) => (
+              <form key={list.id} action={toggleWatch} className="row" style={{ marginBottom: 6 }}>
+                <input type="hidden" name="billId" value={bill.id} />
+                <input type="hidden" name="watchlistId" value={list.id} />
+                <input type="hidden" name="on" value={list.on_list ? "1" : "0"} />
+                <button className="btn btn-sm" type="submit">{list.on_list ? "Remove" : "Add"}</button>
+                <span>{list.name}</span>
+              </form>
+            ))}
+            <p className="faint"><Link href={billHref(bill)}>Permalink</Link></p>
+          </section>
         </aside>
       </div>
     </>

@@ -1,8 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import type pg from "pg";
 import { withTx } from "@/lib/db";
-
-const HUMAN_KEYS = ["position", "priority", "notes", "stance"];
+import { humanFieldsIn } from "@/lib/human";
+import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
 const STATUSES = new Set([
   "BDR", "Prefiled", "Introduced", "In Committee", "Passed Committee",
   "Passed House of Origin", "In Second House", "Passed Both", "Enrolled",
@@ -15,6 +15,8 @@ const SOURCES = new Set(["X", "News", "Press Release", "Other"]);
 const HEARING_TYPES = new Set(["Hearing", "Work Session", "Floor Vote"]);
 const AUTHOR_TYPES = new Set(["reporter", "legislator", "org", "other"]);
 const SENTIMENTS = new Set(["positive", "negative", "neutral"]);
+const NEWS_SENTIMENTS = new Set(["support", "oppose", "neutral", "mixed"]);
+const NEWS_TYPES = new Set(["news", "press_release", "op_ed", "social"]);
 const MEMBER_VOTES = new Set(["yea", "nay", "excused", "absent", "not_voting"]);
 const TAGS = new Set([
   "Taxes", "Business Regulation", "Insurance and Liability", "Labor", "Elections and Voting",
@@ -53,7 +55,7 @@ function has(row: Row, key: string): boolean {
 }
 
 function rejectHuman(row: Row) {
-  const found = HUMAN_KEYS.filter((key) => has(row, key));
+  const found = humanFieldsIn(row);
   if (found.length) {
     throw new Error(`human-only fields cannot be ingested: ${found.join(", ")}`);
   }
@@ -424,6 +426,7 @@ async function billsFromLists(client: pg.PoolClient, row: Row) {
 }
 
 async function ingestOnePost(row: Row) {
+  rejectHuman(row);
   const url = text(row, "url");
   if (!url) throw new Error("url is required");
   if (has(row, "sentiment") && row.sentiment != null && !SENTIMENTS.has(String(row.sentiment))) {
@@ -443,6 +446,7 @@ async function ingestOnePost(row: Row) {
     if (has(row, "postedAt")) patch.posted_at = row.postedAt == null ? null : when(row, "postedAt");
     if (has(row, "sentiment")) patch.sentiment = row.sentiment == null ? null : oneOf(row, "sentiment", SENTIMENTS);
     if (has(row, "sentimentScore")) patch.sentiment_score = row.sentimentScore == null ? null : Number(row.sentimentScore);
+    if (has(row, "aiSummary")) patch.ai_summary = text(row, "aiSummary");
     if (engagement) {
       if (has(engagement, "likes")) patch.likes = integer(engagement.likes, "likes");
       if (has(engagement, "reposts")) patch.reposts = integer(engagement.reposts, "reposts");
@@ -456,8 +460,8 @@ async function ingestOnePost(row: Row) {
       if (!patch.author_type) throw new Error("authorType is required to create a post");
       const inserted = await client.query(
         `insert into social_posts (
-           url, author_handle, author_type, body, posted_at, likes, reposts, replies, quotes, sentiment, sentiment_score
-         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
+           url, author_handle, author_type, body, posted_at, likes, reposts, replies, quotes, sentiment, sentiment_score, ai_summary
+         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id`,
         [
           url,
           patch.author_handle ?? null,
@@ -470,6 +474,7 @@ async function ingestOnePost(row: Row) {
           patch.quotes ?? 0,
           patch.sentiment ?? null,
           patch.sentiment_score ?? null,
+          patch.ai_summary ?? null,
         ],
       );
       id = inserted.rows[0].id as string;
@@ -660,6 +665,97 @@ async function ingestOneHearing(row: Row) {
   });
 }
 
+async function ingestOneNews(row: Row) {
+  rejectHuman(row);
+  const url = text(row, "url");
+  if (!url) throw new Error("url is required");
+  if (has(row, "sentiment") && row.sentiment != null && !NEWS_SENTIMENTS.has(String(row.sentiment))) {
+    throw new Error("sentiment must be support, oppose, neutral, or mixed");
+  }
+  const sourceType = has(row, "sourceType") && row.sourceType != null ? oneOf(row, "sourceType", NEWS_TYPES) : "news";
+  const domain = hostOf((has(row, "canonicalUrl") ? text(row, "canonicalUrl") : null) || url);
+  const blocked = noAiDomain(domain);
+  return withTx(async (client) => {
+    const existing = (await client.query("select * from news_items where url = $1", [url])).rows[0];
+    const patch: Record<string, unknown> = {};
+    if (has(row, "source")) patch.source_name = text(row, "source");
+    if (has(row, "canonicalUrl")) patch.canonical_url = text(row, "canonicalUrl");
+    if (has(row, "author")) patch.author = text(row, "author");
+    if (has(row, "publishedAt")) patch.published_at = row.publishedAt == null ? null : when(row, "publishedAt");
+    if (has(row, "title")) patch.title = text(row, "title");
+    if (has(row, "excerpt")) patch.excerpt = text(row, "excerpt");
+    if (has(row, "sentiment")) patch.sentiment = row.sentiment == null ? null : String(row.sentiment);
+    if (has(row, "aiSummary")) patch.ai_summary = blocked ? null : text(row, "aiSummary");
+    patch.source_domain = domain;
+    patch.source_type = sourceType;
+    patch.no_ai = blocked;
+    patch.source_weight = weightForDomain(domain) ?? CONFIG.settings.ingestDefaultWeight;
+    if (has(row, "engagement")) patch.engagement = JSON.stringify(record(row.engagement));
+    let id: string;
+    let action: string;
+    const changed: string[] = [];
+    if (!existing) {
+      const inserted = await client.query(
+        `insert into news_items (
+           url, canonical_url, source_name, source_domain, source_type, author, published_at, title, excerpt,
+           sentiment, ai_summary, no_ai, source_weight, engagement
+         ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb) returning id`,
+        [
+          url,
+          patch.canonical_url ?? null,
+          patch.source_name ?? domain ?? "Outside scan",
+          domain,
+          sourceType,
+          patch.author ?? null,
+          patch.published_at ?? null,
+          patch.title ?? null,
+          patch.excerpt ?? null,
+          patch.sentiment ?? null,
+          patch.ai_summary ?? null,
+          blocked,
+          patch.source_weight,
+          patch.engagement ?? null,
+        ],
+      );
+      id = inserted.rows[0].id as string;
+      action = "created";
+      changed.push("url");
+      await logChange(client, "news_item", id, url, "create", null, null, url);
+    } else {
+      id = existing.id as string;
+      const keys = Object.keys(patch).filter((key) => key !== "engagement" && String(existing[key] ?? "") !== String(patch[key] ?? ""));
+      if (patch.engagement && JSON.stringify(existing.engagement ?? null) !== String(patch.engagement)) keys.push("engagement");
+      if (keys.length) {
+        const sets = keys.map((key, index) => (key === "engagement" ? `engagement = $${index + 2}::jsonb` : `${key} = $${index + 2}`));
+        await client.query(`update news_items set ${sets.join(", ")}, fetched_at = now() where id = $1`, [id, ...keys.map((key) => patch[key])]);
+        for (const key of keys) await logChange(client, "news_item", id, url, "update", key, existing[key], patch[key]);
+      }
+      changed.push(...keys);
+      action = keys.length ? "updated" : "unchanged";
+    }
+    if (has(row, "billNumbers") || has(row, "bdrNumbers")) {
+      await client.query("delete from news_item_bills where news_item_id = $1", [id]);
+      const linked = new Map<string, string>();
+      for (const number of Array.isArray(row.billNumbers) ? row.billNumbers : []) {
+        const bill = await findBill(client, null, String(number));
+        if (!bill) throw new Error(`linked bill not found: ${number}`);
+        linked.set(bill.id as string, "bill_number");
+      }
+      for (const bdr of Array.isArray(row.bdrNumbers) ? row.bdrNumbers : []) {
+        const bill = await findBill(client, String(bdr), null);
+        if (!bill) throw new Error(`linked bill not found: ${bdr}`);
+        if (!linked.has(bill.id as string)) linked.set(bill.id as string, "bdr_number");
+      }
+      for (const [billId, match] of linked) {
+        await client.query("insert into news_item_bills (news_item_id, bill_id, match) values ($1, $2, $3)", [id, billId, match]);
+      }
+      changed.push("bills");
+      if (action === "unchanged") action = "updated";
+    }
+    return { ok: true, id, action, changed, summaryStored: !blocked && Boolean(patch.ai_summary) };
+  });
+}
+
 async function runBatch(body: unknown, ingest: (row: Row) => Promise<Row>) {
   const { items, single } = itemsOf(body);
   const results = [];
@@ -678,3 +774,4 @@ export const ingestBills = (body: unknown) => runBatch(body, ingestOneBill);
 export const ingestSignals = (body: unknown) => runBatch(body, ingestOneSignal);
 export const ingestPosts = (body: unknown) => runBatch(body, ingestOnePost);
 export const ingestHearings = (body: unknown) => runBatch(body, ingestOneHearing);
+export const ingestNews = (body: unknown) => runBatch(body, ingestOneNews);

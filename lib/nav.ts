@@ -21,9 +21,9 @@ export const NAV: NavGroup[] = [
   {
     label: "Workspace",
     items: [
-      { href: "#notes", label: "Notes", icon: "notebook", soon: true },
-      { href: "#tasks", label: "Tasks", icon: "check", soon: true },
-      { href: "#projects", label: "Projects", icon: "folder", soon: true },
+      { href: "/tasks", label: "My tasks", icon: "check" },
+      { href: "/projects", label: "Projects", icon: "folder" },
+      { href: "/news", label: "News", icon: "news" },
     ],
   },
 ];

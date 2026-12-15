@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { Lock } from "lucide-react";
 import { IdentityError } from "@/cursor/identity";
 import { AppShell } from "@/components/app-shell";
+import { Installer } from "@/components/pwa";
 import { requirePerson, viewerLabel } from "@/lib/auth";
 import { SESSION, daysUntil } from "@/lib/format";
 import "./globals.css";
@@ -11,6 +12,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Bill Desk · Nevada 84th", template: "%s · Bill Desk" },
   description: "Private tracker for the 2027 Nevada Legislature.",
+  applicationName: "Bill Desk",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Bill Desk", statusBarStyle: "default" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-180.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
@@ -32,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return (
       <html lang="en" className={fonts}>
         <body>
+          <Installer />
           <AppShell viewer={viewerLabel(identity)} simulated={identity.simulated} session={sessionLabel()}>
             {children}
           </AppShell>

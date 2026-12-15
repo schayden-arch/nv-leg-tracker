@@ -1,6 +1,6 @@
 # Ingest API
 
-Daily scans run outside this app. They post changes here. The app never calls X, NELIS, or any other source on its own.
+Daily scans run outside this app. They post changes here. The app does not call X or a language model. It does fetch public RSS and Atom feeds when `POST /api/jobs/fetch-news` is called.
 
 When the app is published, Grok Build sign-in sits in front of every route. A scanner also sends a Grok Build API key in `x-cursor-app-token`. That header gets the request through the sign-in gate. It is not a substitute for the ingest token below. Locally there is no gate, so only the ingest token is checked.
 
@@ -17,7 +17,7 @@ Content-Type: application/json
 { "error": "unauthorized" }
 ```
 
-Position, priority, and bill notes are human-only. Sending them to `POST /api/ingest/bills` fails the item and writes nothing:
+Position, priority, notes, files, tasks, projects, pages, reminders, checklists, and saved views are human-only. Sending any of those fields to an ingest route fails the item and writes nothing:
 
 ```json
 { "ok": false, "error": "human-only fields cannot be ingested: position, priority, notes" }
@@ -182,3 +182,29 @@ Upsert by committee name plus `startsAt`. Same committee and same timestamp is t
 `type` is Hearing, Work Session, or Floor Vote. Member `vote` is yea, nay, excused, absent, or not_voting. `agenda` replaces the agenda when the key is present. `members` replaces that vote's member rows when the key is present. Other vote fields update only when sent.
 
 An unknown committee name is created. An unknown bill number fails that hearing item.
+
+## POST /api/ingest/news
+
+Upserts one story into the same ranked feed as the RSS fetch. Keyed by `url`. Only sent fields change.
+
+```json
+{
+  "url": "https://example.com/story",
+  "source": "The Nevada Independent",
+  "sourceType": "news",
+  "author": "Jane Reporter",
+  "publishedAt": "2026-12-02T15:00:00Z",
+  "title": "AB104 clears committee",
+  "excerpt": "The bill moved.",
+  "sentiment": "support",
+  "aiSummary": "One or two sentences from the outside scan.",
+  "billNumbers": ["AB104"],
+  "bdrNumbers": ["52-596"]
+}
+```
+
+`sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
+
+## POST /api/jobs/fetch-news
+
+Same bearer token. There is no in-app scheduler, so an outside job calls this. `?perBill=0` fetches only the standing feeds. A run stops at its time budget and continues on the next call.
