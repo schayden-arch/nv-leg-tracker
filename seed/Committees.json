@@ -1,0 +1,4885 @@
+{
+  "table": "Committees",
+  "tableId": "tblPaIjUVgAxk2HIf",
+  "recordCount": 22,
+  "records": [
+    {
+      "id": "rec67EPoGjsX36o8J",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Commerce and Labor",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/500/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "recM4p2pnUS7Fv3og",
+            "name": "53 170"
+          },
+          {
+            "id": "recg50Uwvq24aSHXM",
+            "name": "55 186"
+          },
+          {
+            "id": "recEGGpHcEYd5yH26",
+            "name": "53 188"
+          },
+          {
+            "id": "reccM20BH865KLJAX",
+            "name": "57 196"
+          },
+          {
+            "id": "rectN6b1F4UIegZFO",
+            "name": "10 265"
+          },
+          {
+            "id": "reccBcJxfITGQ7tX7",
+            "name": "54 298"
+          },
+          {
+            "id": "recls5AnpJu77jdQN",
+            "name": "57 456"
+          },
+          {
+            "id": "recaOTyoKbMNw4Sif",
+            "name": "54 463"
+          },
+          {
+            "id": "recgBmHOyNkExaDyL",
+            "name": "57 520"
+          },
+          {
+            "id": "reccy7oqakm8eeKIf",
+            "name": "57 521"
+          },
+          {
+            "id": "reccBFXNdpAeGzLd1",
+            "name": "53 603"
+          },
+          {
+            "id": "recveGccc5LTmKlt2",
+            "name": "54 640"
+          },
+          {
+            "id": "recdk6AopHRulyRTp",
+            "name": "54 21"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          },
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          },
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          },
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          },
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          },
+          {
+            "id": "recFNHw4bX6mF3msb",
+            "name": "Erica V. Mosca"
+          },
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          },
+          {
+            "id": "rec4DWuDffSfCqsqe",
+            "name": "Shenea Booth"
+          },
+          {
+            "id": "recTC5NszD2mj8VgP",
+            "name": "Miguel Dávila"
+          },
+          {
+            "id": "recwQmNCtqgXsMuZq",
+            "name": "Shea M. Backus"
+          },
+          {
+            "id": "recgs0GJBKrmTpsZf",
+            "name": "Gregory T. Hafen II"
+          },
+          {
+            "id": "rectybiCKW0zWul19",
+            "name": "Jason B. Patchett"
+          },
+          {
+            "id": "recTuzcpjPrNb3Q6D",
+            "name": "Julie Butler"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recM4p2pnUS7Fv3og",
+          "recg50Uwvq24aSHXM",
+          "recEGGpHcEYd5yH26",
+          "reccM20BH865KLJAX",
+          "rectN6b1F4UIegZFO",
+          "reccBcJxfITGQ7tX7",
+          "recls5AnpJu77jdQN",
+          "recaOTyoKbMNw4Sif",
+          "recgBmHOyNkExaDyL",
+          "reccy7oqakm8eeKIf",
+          "reccBFXNdpAeGzLd1",
+          "recveGccc5LTmKlt2",
+          "recdk6AopHRulyRTp"
+        ],
+        "Chair": [
+          "recEMr6Ecx4YZNP2p"
+        ],
+        "Vice Chair": [
+          "recIljWf22B79V6Xh"
+        ],
+        "Members": [
+          "recEMr6Ecx4YZNP2p",
+          "recIljWf22B79V6Xh",
+          "recnuXSzr1La9cUJj",
+          "recv4UJmlaN1sHPfY",
+          "recmombZ5PYldeEyh",
+          "recFNHw4bX6mF3msb",
+          "recLUDUpzwnRqMDI4",
+          "rec4DWuDffSfCqsqe",
+          "recTC5NszD2mj8VgP",
+          "recwQmNCtqgXsMuZq",
+          "recgs0GJBKrmTpsZf",
+          "rectybiCKW0zWul19",
+          "recTuzcpjPrNb3Q6D"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recM4p2pnUS7Fv3og",
+            "name": "53 170"
+          },
+          {
+            "id": "recg50Uwvq24aSHXM",
+            "name": "55 186"
+          },
+          {
+            "id": "recEGGpHcEYd5yH26",
+            "name": "53 188"
+          },
+          {
+            "id": "reccM20BH865KLJAX",
+            "name": "57 196"
+          },
+          {
+            "id": "rectN6b1F4UIegZFO",
+            "name": "10 265"
+          },
+          {
+            "id": "reccBcJxfITGQ7tX7",
+            "name": "54 298"
+          },
+          {
+            "id": "recls5AnpJu77jdQN",
+            "name": "57 456"
+          },
+          {
+            "id": "recaOTyoKbMNw4Sif",
+            "name": "54 463"
+          },
+          {
+            "id": "recgBmHOyNkExaDyL",
+            "name": "57 520"
+          },
+          {
+            "id": "reccy7oqakm8eeKIf",
+            "name": "57 521"
+          },
+          {
+            "id": "reccBFXNdpAeGzLd1",
+            "name": "53 603"
+          },
+          {
+            "id": "recveGccc5LTmKlt2",
+            "name": "54 640"
+          },
+          {
+            "id": "recdk6AopHRulyRTp",
+            "name": "54 21"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/500/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Commerce and Labor",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          },
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          },
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          },
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          },
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          },
+          {
+            "id": "recFNHw4bX6mF3msb",
+            "name": "Erica V. Mosca"
+          },
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          },
+          {
+            "id": "rec4DWuDffSfCqsqe",
+            "name": "Shenea Booth"
+          },
+          {
+            "id": "recTC5NszD2mj8VgP",
+            "name": "Miguel Dávila"
+          },
+          {
+            "id": "recwQmNCtqgXsMuZq",
+            "name": "Shea M. Backus"
+          },
+          {
+            "id": "recgs0GJBKrmTpsZf",
+            "name": "Gregory T. Hafen II"
+          },
+          {
+            "id": "rectybiCKW0zWul19",
+            "name": "Jason B. Patchett"
+          },
+          {
+            "id": "recTuzcpjPrNb3Q6D",
+            "name": "Julie Butler"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rec8ovNFLtcgll1Jz",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Revenue",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/502/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "rec9tC9QP19X5s9iI",
+            "name": "18 61"
+          },
+          {
+            "id": "rec6NPJKeDsWVBkBX",
+            "name": "18 134"
+          },
+          {
+            "id": "recmzMDzghI6okdj8",
+            "name": "18 139"
+          },
+          {
+            "id": "rechyKh2OHaBNqEH8",
+            "name": "32 140"
+          },
+          {
+            "id": "recpss9IwNlyRmaOd",
+            "name": "S 396"
+          },
+          {
+            "id": "reci8cS46kVdiLltg",
+            "name": "18 424"
+          },
+          {
+            "id": "reciZyTT3RTZwMPlC",
+            "name": "32 575"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          }
+        ],
+        "Members": [
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          },
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          },
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          },
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          },
+          {
+            "id": "recr3NkLyzkkhC1g8",
+            "name": "Alex J. Pereszlenyi"
+          },
+          {
+            "id": "rec88WnQ1tdcjr3Vk",
+            "name": "Joe Spica"
+          },
+          {
+            "id": "rec4DWuDffSfCqsqe",
+            "name": "Shenea Booth"
+          },
+          {
+            "id": "recchdGousG0IxKZL",
+            "name": "Denise Daniels Fanning"
+          },
+          {
+            "id": "recnfhDKy7IlUcrcA",
+            "name": "Blayne Osborn"
+          },
+          {
+            "id": "recTuzcpjPrNb3Q6D",
+            "name": "Julie Butler"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec9tC9QP19X5s9iI",
+          "rec6NPJKeDsWVBkBX",
+          "recmzMDzghI6okdj8",
+          "rechyKh2OHaBNqEH8",
+          "recpss9IwNlyRmaOd",
+          "reci8cS46kVdiLltg",
+          "reciZyTT3RTZwMPlC"
+        ],
+        "Chair": [
+          "rec3rEKm61Cide4HP"
+        ],
+        "Vice Chair": [
+          "reczeKUWkswFMf8wc"
+        ],
+        "Members": [
+          "rec3rEKm61Cide4HP",
+          "reczeKUWkswFMf8wc",
+          "recwteLVIhiWe8DZV",
+          "recti2rNxYoV5iSyM",
+          "recr3NkLyzkkhC1g8",
+          "rec88WnQ1tdcjr3Vk",
+          "rec4DWuDffSfCqsqe",
+          "recchdGousG0IxKZL",
+          "recnfhDKy7IlUcrcA",
+          "recTuzcpjPrNb3Q6D"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec9tC9QP19X5s9iI",
+            "name": "18 61"
+          },
+          {
+            "id": "rec6NPJKeDsWVBkBX",
+            "name": "18 134"
+          },
+          {
+            "id": "recmzMDzghI6okdj8",
+            "name": "18 139"
+          },
+          {
+            "id": "rechyKh2OHaBNqEH8",
+            "name": "32 140"
+          },
+          {
+            "id": "recpss9IwNlyRmaOd",
+            "name": "S 396"
+          },
+          {
+            "id": "reci8cS46kVdiLltg",
+            "name": "18 424"
+          },
+          {
+            "id": "reciZyTT3RTZwMPlC",
+            "name": "32 575"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/502/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Revenue",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          },
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          },
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          },
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          },
+          {
+            "id": "recr3NkLyzkkhC1g8",
+            "name": "Alex J. Pereszlenyi"
+          },
+          {
+            "id": "rec88WnQ1tdcjr3Vk",
+            "name": "Joe Spica"
+          },
+          {
+            "id": "rec4DWuDffSfCqsqe",
+            "name": "Shenea Booth"
+          },
+          {
+            "id": "recchdGousG0IxKZL",
+            "name": "Denise Daniels Fanning"
+          },
+          {
+            "id": "recnfhDKy7IlUcrcA",
+            "name": "Blayne Osborn"
+          },
+          {
+            "id": "recTuzcpjPrNb3Q6D",
+            "name": "Julie Butler"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recBWq6laTqVRCFgn",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Natural Resources",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/486/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "rec2IYD5Am2HjZnNV",
+            "name": "46 157"
+          },
+          {
+            "id": "recAt9nmOcvllD4dM",
+            "name": "45 167"
+          },
+          {
+            "id": "recnR77wMYgGEbADj",
+            "name": "48 478"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          },
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "rec88WnQ1tdcjr3Vk",
+            "name": "Joe Spica"
+          },
+          {
+            "id": "recNyzST0HtCSouBO",
+            "name": "Vinny Spotleson"
+          },
+          {
+            "id": "recw4IYRPCMamuhak",
+            "name": "Daniel J. Andrews"
+          },
+          {
+            "id": "reckmybpZ63RzZMLZ",
+            "name": "Bert K. Gurr"
+          },
+          {
+            "id": "recgs0GJBKrmTpsZf",
+            "name": "Gregory T. Hafen II"
+          },
+          {
+            "id": "recZswcXiueEifG1U",
+            "name": "Alexis M. Hansen"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec2IYD5Am2HjZnNV",
+          "recAt9nmOcvllD4dM",
+          "recnR77wMYgGEbADj"
+        ],
+        "Chair": [
+          "recwteLVIhiWe8DZV"
+        ],
+        "Vice Chair": [
+          "recZluhlPKF0z6FG4"
+        ],
+        "Members": [
+          "recwteLVIhiWe8DZV",
+          "recZluhlPKF0z6FG4",
+          "recFpVq8H8Yj5G1pR",
+          "rec3rEKm61Cide4HP",
+          "recqjLr7QpuseYhxx",
+          "rec88WnQ1tdcjr3Vk",
+          "recNyzST0HtCSouBO",
+          "recw4IYRPCMamuhak",
+          "reckmybpZ63RzZMLZ",
+          "recgs0GJBKrmTpsZf",
+          "recZswcXiueEifG1U"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec2IYD5Am2HjZnNV",
+            "name": "46 157"
+          },
+          {
+            "id": "recAt9nmOcvllD4dM",
+            "name": "45 167"
+          },
+          {
+            "id": "recnR77wMYgGEbADj",
+            "name": "48 478"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/486/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Natural Resources",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          },
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "rec88WnQ1tdcjr3Vk",
+            "name": "Joe Spica"
+          },
+          {
+            "id": "recNyzST0HtCSouBO",
+            "name": "Vinny Spotleson"
+          },
+          {
+            "id": "recw4IYRPCMamuhak",
+            "name": "Daniel J. Andrews"
+          },
+          {
+            "id": "reckmybpZ63RzZMLZ",
+            "name": "Bert K. Gurr"
+          },
+          {
+            "id": "recgs0GJBKrmTpsZf",
+            "name": "Gregory T. Hafen II"
+          },
+          {
+            "id": "recZswcXiueEifG1U",
+            "name": "Alexis M. Hansen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recEAApQ9z5D2VxH1",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Legislative Operations and Elections",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/507/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "recQmv2V5TKXMNuf2",
+            "name": "17 16"
+          },
+          {
+            "id": "reciCJGr3WWnJFhNr",
+            "name": "17 142"
+          },
+          {
+            "id": "reckCwA5huHu0EmTZ",
+            "name": "17 146"
+          },
+          {
+            "id": "recubmvcm8K7avupz",
+            "name": "23 181"
+          },
+          {
+            "id": "recRm0rse2cS8Dunc",
+            "name": "R 208"
+          },
+          {
+            "id": "rece9j50tQuJ80qMV",
+            "name": "23 588"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          },
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          },
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          },
+          {
+            "id": "recwhdI6dR7CCeLXG",
+            "name": "Alexis E. Esparza"
+          },
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          },
+          {
+            "id": "recsQahtOXHEp6ugd",
+            "name": "Jill Dickman"
+          },
+          {
+            "id": "rectybiCKW0zWul19",
+            "name": "Jason B. Patchett"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recQmv2V5TKXMNuf2",
+          "reciCJGr3WWnJFhNr",
+          "reckCwA5huHu0EmTZ",
+          "recubmvcm8K7avupz",
+          "recRm0rse2cS8Dunc",
+          "rece9j50tQuJ80qMV"
+        ],
+        "Chair": [
+          "recJo1lN4dPqXYeeP"
+        ],
+        "Vice Chair": [
+          "recqjLr7QpuseYhxx"
+        ],
+        "Members": [
+          "recJo1lN4dPqXYeeP",
+          "recqjLr7QpuseYhxx",
+          "recIljWf22B79V6Xh",
+          "rectGON4Bb3TUjZ4z",
+          "recM6tr0zN3ABYtsN",
+          "recZluhlPKF0z6FG4",
+          "recEMr6Ecx4YZNP2p",
+          "recwhdI6dR7CCeLXG",
+          "recVJt6eIqu4Zenzi",
+          "recsQahtOXHEp6ugd",
+          "rectybiCKW0zWul19"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recQmv2V5TKXMNuf2",
+            "name": "17 16"
+          },
+          {
+            "id": "reciCJGr3WWnJFhNr",
+            "name": "17 142"
+          },
+          {
+            "id": "reckCwA5huHu0EmTZ",
+            "name": "17 146"
+          },
+          {
+            "id": "recubmvcm8K7avupz",
+            "name": "23 181"
+          },
+          {
+            "id": "recRm0rse2cS8Dunc",
+            "name": "R 208"
+          },
+          {
+            "id": "rece9j50tQuJ80qMV",
+            "name": "23 588"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/507/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Legislative Operations and Elections",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          },
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          },
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          },
+          {
+            "id": "recwhdI6dR7CCeLXG",
+            "name": "Alexis E. Esparza"
+          },
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          },
+          {
+            "id": "recsQahtOXHEp6ugd",
+            "name": "Jill Dickman"
+          },
+          {
+            "id": "rectybiCKW0zWul19",
+            "name": "Jason B. Patchett"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recERruZKYYFAKRML",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Health and Human Services",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/491/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "recDqXy650cAJaAsN",
+            "name": "40 150"
+          },
+          {
+            "id": "rec9gw6Hjn8pEYbnW",
+            "name": "38 153"
+          },
+          {
+            "id": "recuYTsTuJxv2EqMr",
+            "name": "38 233"
+          },
+          {
+            "id": "recZ5hXql8KAOfgIh",
+            "name": "51 249"
+          },
+          {
+            "id": "rec93Eh17eMf0qxoa",
+            "name": "38 526"
+          },
+          {
+            "id": "recH42g9YA4LzsuMa",
+            "name": "38 528"
+          },
+          {
+            "id": "recZt0fhxvEmqUcVv",
+            "name": "40 529"
+          },
+          {
+            "id": "recwjO6a75CalUhlm",
+            "name": "38 543"
+          },
+          {
+            "id": "recWJpkszl4m5D3P5",
+            "name": "40 552"
+          },
+          {
+            "id": "rec6ErDxh3QKaIC5e",
+            "name": "40 554"
+          },
+          {
+            "id": "rec9nyhHYH9GWgt6k",
+            "name": "38 583"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          }
+        ],
+        "Members": [
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          },
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          },
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          },
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          },
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          },
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          },
+          {
+            "id": "recyPfzsXJ6TxgM1c",
+            "name": "Ryan Hampton"
+          },
+          {
+            "id": "recwhdI6dR7CCeLXG",
+            "name": "Alexis E. Esparza"
+          },
+          {
+            "id": "rec76ZYIeRkWwrogV",
+            "name": "Kamilah A. Bywaters"
+          },
+          {
+            "id": "recr3NkLyzkkhC1g8",
+            "name": "Alex J. Pereszlenyi"
+          },
+          {
+            "id": "recZLFE3rBoMBW1k6",
+            "name": "Eileen Eady"
+          },
+          {
+            "id": "rec1LzDQ6SjN9trRy",
+            "name": "Gregory S. Koenig"
+          },
+          {
+            "id": "recnfhDKy7IlUcrcA",
+            "name": "Blayne Osborn"
+          },
+          {
+            "id": "recchdGousG0IxKZL",
+            "name": "Denise Daniels Fanning"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recDqXy650cAJaAsN",
+          "rec9gw6Hjn8pEYbnW",
+          "recuYTsTuJxv2EqMr",
+          "recZ5hXql8KAOfgIh",
+          "rec93Eh17eMf0qxoa",
+          "recH42g9YA4LzsuMa",
+          "recZt0fhxvEmqUcVv",
+          "recwjO6a75CalUhlm",
+          "recWJpkszl4m5D3P5",
+          "rec6ErDxh3QKaIC5e",
+          "rec9nyhHYH9GWgt6k"
+        ],
+        "Chair": [
+          "rectGON4Bb3TUjZ4z"
+        ],
+        "Vice Chair": [
+          "recti2rNxYoV5iSyM"
+        ],
+        "Members": [
+          "rectGON4Bb3TUjZ4z",
+          "recti2rNxYoV5iSyM",
+          "recllTusAkH2w2S7U",
+          "recJo1lN4dPqXYeeP",
+          "recFpVq8H8Yj5G1pR",
+          "recy29wkYvEjxm16y",
+          "recyPfzsXJ6TxgM1c",
+          "recwhdI6dR7CCeLXG",
+          "rec76ZYIeRkWwrogV",
+          "recr3NkLyzkkhC1g8",
+          "recZLFE3rBoMBW1k6",
+          "rec1LzDQ6SjN9trRy",
+          "recnfhDKy7IlUcrcA",
+          "recchdGousG0IxKZL"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recDqXy650cAJaAsN",
+            "name": "40 150"
+          },
+          {
+            "id": "rec9gw6Hjn8pEYbnW",
+            "name": "38 153"
+          },
+          {
+            "id": "recuYTsTuJxv2EqMr",
+            "name": "38 233"
+          },
+          {
+            "id": "recZ5hXql8KAOfgIh",
+            "name": "51 249"
+          },
+          {
+            "id": "rec93Eh17eMf0qxoa",
+            "name": "38 526"
+          },
+          {
+            "id": "recH42g9YA4LzsuMa",
+            "name": "38 528"
+          },
+          {
+            "id": "recZt0fhxvEmqUcVv",
+            "name": "40 529"
+          },
+          {
+            "id": "recwjO6a75CalUhlm",
+            "name": "38 543"
+          },
+          {
+            "id": "recWJpkszl4m5D3P5",
+            "name": "40 552"
+          },
+          {
+            "id": "rec6ErDxh3QKaIC5e",
+            "name": "40 554"
+          },
+          {
+            "id": "rec9nyhHYH9GWgt6k",
+            "name": "38 583"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/491/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Health and Human Services",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          },
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          },
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          },
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          },
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          },
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          },
+          {
+            "id": "recyPfzsXJ6TxgM1c",
+            "name": "Ryan Hampton"
+          },
+          {
+            "id": "recwhdI6dR7CCeLXG",
+            "name": "Alexis E. Esparza"
+          },
+          {
+            "id": "rec76ZYIeRkWwrogV",
+            "name": "Kamilah A. Bywaters"
+          },
+          {
+            "id": "recr3NkLyzkkhC1g8",
+            "name": "Alex J. Pereszlenyi"
+          },
+          {
+            "id": "recZLFE3rBoMBW1k6",
+            "name": "Eileen Eady"
+          },
+          {
+            "id": "rec1LzDQ6SjN9trRy",
+            "name": "Gregory S. Koenig"
+          },
+          {
+            "id": "recnfhDKy7IlUcrcA",
+            "name": "Blayne Osborn"
+          },
+          {
+            "id": "recchdGousG0IxKZL",
+            "name": "Denise Daniels Fanning"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recMn4IExwjevpx04",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Commerce and Labor",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/497/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "recWCc9nscuASCppb",
+            "name": "57 20"
+          },
+          {
+            "id": "recl7jxZLasP260zL",
+            "name": "54 75"
+          },
+          {
+            "id": "recqP7QZ56cxGiUhw",
+            "name": "56 147"
+          },
+          {
+            "id": "recq8ZcDOo6krDpe7",
+            "name": "53 183"
+          },
+          {
+            "id": "recGfPRxKQQcC548G",
+            "name": "57 184"
+          },
+          {
+            "id": "recywvcMCj7hjhGks",
+            "name": "10 384"
+          },
+          {
+            "id": "recpwEgDHOLMAUllX",
+            "name": "52 548"
+          },
+          {
+            "id": "recwO99OEnV7iCHgA",
+            "name": "10 578"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          },
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          },
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          },
+          {
+            "id": "rechfc21EA5EG7huY",
+            "name": "John Ellison"
+          },
+          {
+            "id": "rec0lchZeAhsjAhDT",
+            "name": "Lori Rogich"
+          },
+          {
+            "id": "rec7FTRg5yGUvluBE",
+            "name": "John C. Steinbeck"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recWCc9nscuASCppb",
+          "recl7jxZLasP260zL",
+          "recqP7QZ56cxGiUhw",
+          "recq8ZcDOo6krDpe7",
+          "recGfPRxKQQcC548G",
+          "recywvcMCj7hjhGks",
+          "recpwEgDHOLMAUllX",
+          "recwO99OEnV7iCHgA"
+        ],
+        "Chair": [
+          "recqLE15tmVXzOwZv"
+        ],
+        "Vice Chair": [
+          "recvYDQ4mgIR227XE"
+        ],
+        "Members": [
+          "recqLE15tmVXzOwZv",
+          "recvYDQ4mgIR227XE",
+          "rectCpey1Bub9xCl0",
+          "recoYxrtLmYFJOwfW",
+          "recjtKA9tsvgYMKPt",
+          "rechfc21EA5EG7huY",
+          "rec0lchZeAhsjAhDT",
+          "rec7FTRg5yGUvluBE"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recWCc9nscuASCppb",
+            "name": "57 20"
+          },
+          {
+            "id": "recl7jxZLasP260zL",
+            "name": "54 75"
+          },
+          {
+            "id": "recqP7QZ56cxGiUhw",
+            "name": "56 147"
+          },
+          {
+            "id": "recq8ZcDOo6krDpe7",
+            "name": "53 183"
+          },
+          {
+            "id": "recGfPRxKQQcC548G",
+            "name": "57 184"
+          },
+          {
+            "id": "recywvcMCj7hjhGks",
+            "name": "10 384"
+          },
+          {
+            "id": "recpwEgDHOLMAUllX",
+            "name": "52 548"
+          },
+          {
+            "id": "recwO99OEnV7iCHgA",
+            "name": "10 578"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/497/Overview",
+        "fldfVpdLNDqreVofj": "Senate Commerce and Labor",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          },
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          },
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          },
+          {
+            "id": "rechfc21EA5EG7huY",
+            "name": "John Ellison"
+          },
+          {
+            "id": "rec0lchZeAhsjAhDT",
+            "name": "Lori Rogich"
+          },
+          {
+            "id": "rec7FTRg5yGUvluBE",
+            "name": "John C. Steinbeck"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recRhxvk3n7L6qYoA",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Judiciary",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/495/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "reciNjLseLjzqsyQU",
+            "name": "41 114"
+          },
+          {
+            "id": "recdbxf3hilgbT1Nm",
+            "name": "41 115"
+          },
+          {
+            "id": "recCD6rW8A7pILaKk",
+            "name": "1 141"
+          },
+          {
+            "id": "recDYzrimzYGpTsTJ",
+            "name": "14 152"
+          },
+          {
+            "id": "rec03PUsSlaK80alf",
+            "name": "16 159"
+          },
+          {
+            "id": "recO3kNxlk8gKopED",
+            "name": "14 160"
+          },
+          {
+            "id": "recH6Y0OK7GQjDHCc",
+            "name": "16 165"
+          },
+          {
+            "id": "recZMzmVQETL5lfNe",
+            "name": "5 408"
+          },
+          {
+            "id": "recFYhab0kcXdr8Aw",
+            "name": "16 519"
+          },
+          {
+            "id": "rectgvBMrJOnx7Pdw",
+            "name": "18 547"
+          },
+          {
+            "id": "recJ16ck9zpJNi55d",
+            "name": "10 562"
+          },
+          {
+            "id": "rec80RD9W9hOjjMTu",
+            "name": "1 564"
+          },
+          {
+            "id": "reczwLUxHmRx8LkUS",
+            "name": "5 566"
+          },
+          {
+            "id": "recDhfyu983iNaHqS",
+            "name": "1 567"
+          },
+          {
+            "id": "recKKUQyYHH8YFyfH",
+            "name": "1 571"
+          },
+          {
+            "id": "recMMLEn9V16ty7AC",
+            "name": "14 582"
+          },
+          {
+            "id": "recRHY7jbblod4dBT",
+            "name": "7 589"
+          },
+          {
+            "id": "recs2UbqgNNKmAWFT",
+            "name": "7 591"
+          },
+          {
+            "id": "rec5wlnkV27mrzEmd",
+            "name": "3 604"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          },
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          },
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          },
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          },
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          },
+          {
+            "id": "recyPfzsXJ6TxgM1c",
+            "name": "Ryan Hampton"
+          },
+          {
+            "id": "recw4IYRPCMamuhak",
+            "name": "Daniel J. Andrews"
+          },
+          {
+            "id": "recwhdI6dR7CCeLXG",
+            "name": "Alexis E. Esparza"
+          },
+          {
+            "id": "rec88WnQ1tdcjr3Vk",
+            "name": "Joe Spica"
+          },
+          {
+            "id": "rec76ZYIeRkWwrogV",
+            "name": "Kamilah A. Bywaters"
+          },
+          {
+            "id": "rec4DWuDffSfCqsqe",
+            "name": "Shenea Booth"
+          },
+          {
+            "id": "rectybiCKW0zWul19",
+            "name": "Jason B. Patchett"
+          },
+          {
+            "id": "recZswcXiueEifG1U",
+            "name": "Alexis M. Hansen"
+          },
+          {
+            "id": "recTuzcpjPrNb3Q6D",
+            "name": "Julie Butler"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "reciNjLseLjzqsyQU",
+          "recdbxf3hilgbT1Nm",
+          "recCD6rW8A7pILaKk",
+          "recDYzrimzYGpTsTJ",
+          "rec03PUsSlaK80alf",
+          "recO3kNxlk8gKopED",
+          "recH6Y0OK7GQjDHCc",
+          "recZMzmVQETL5lfNe",
+          "recFYhab0kcXdr8Aw",
+          "rectgvBMrJOnx7Pdw",
+          "recJ16ck9zpJNi55d",
+          "rec80RD9W9hOjjMTu",
+          "reczwLUxHmRx8LkUS",
+          "recDhfyu983iNaHqS",
+          "recKKUQyYHH8YFyfH",
+          "recMMLEn9V16ty7AC",
+          "recRHY7jbblod4dBT",
+          "recs2UbqgNNKmAWFT",
+          "rec5wlnkV27mrzEmd"
+        ],
+        "Chair": [
+          "recnuXSzr1La9cUJj"
+        ],
+        "Vice Chair": [
+          "recFpVq8H8Yj5G1pR"
+        ],
+        "Members": [
+          "recnuXSzr1La9cUJj",
+          "recFpVq8H8Yj5G1pR",
+          "recEMr6Ecx4YZNP2p",
+          "recM6tr0zN3ABYtsN",
+          "recti2rNxYoV5iSyM",
+          "recyPfzsXJ6TxgM1c",
+          "recw4IYRPCMamuhak",
+          "recwhdI6dR7CCeLXG",
+          "rec88WnQ1tdcjr3Vk",
+          "rec76ZYIeRkWwrogV",
+          "rec4DWuDffSfCqsqe",
+          "rectybiCKW0zWul19",
+          "recZswcXiueEifG1U",
+          "recTuzcpjPrNb3Q6D"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "reciNjLseLjzqsyQU",
+            "name": "41 114"
+          },
+          {
+            "id": "recdbxf3hilgbT1Nm",
+            "name": "41 115"
+          },
+          {
+            "id": "recCD6rW8A7pILaKk",
+            "name": "1 141"
+          },
+          {
+            "id": "recDYzrimzYGpTsTJ",
+            "name": "14 152"
+          },
+          {
+            "id": "rec03PUsSlaK80alf",
+            "name": "16 159"
+          },
+          {
+            "id": "recO3kNxlk8gKopED",
+            "name": "14 160"
+          },
+          {
+            "id": "recH6Y0OK7GQjDHCc",
+            "name": "16 165"
+          },
+          {
+            "id": "recZMzmVQETL5lfNe",
+            "name": "5 408"
+          },
+          {
+            "id": "recFYhab0kcXdr8Aw",
+            "name": "16 519"
+          },
+          {
+            "id": "rectgvBMrJOnx7Pdw",
+            "name": "18 547"
+          },
+          {
+            "id": "recJ16ck9zpJNi55d",
+            "name": "10 562"
+          },
+          {
+            "id": "rec80RD9W9hOjjMTu",
+            "name": "1 564"
+          },
+          {
+            "id": "reczwLUxHmRx8LkUS",
+            "name": "5 566"
+          },
+          {
+            "id": "recDhfyu983iNaHqS",
+            "name": "1 567"
+          },
+          {
+            "id": "recKKUQyYHH8YFyfH",
+            "name": "1 571"
+          },
+          {
+            "id": "recMMLEn9V16ty7AC",
+            "name": "14 582"
+          },
+          {
+            "id": "recRHY7jbblod4dBT",
+            "name": "7 589"
+          },
+          {
+            "id": "recs2UbqgNNKmAWFT",
+            "name": "7 591"
+          },
+          {
+            "id": "rec5wlnkV27mrzEmd",
+            "name": "3 604"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/495/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Judiciary",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          },
+          {
+            "id": "recFpVq8H8Yj5G1pR",
+            "name": "David Orentlicher"
+          },
+          {
+            "id": "recEMr6Ecx4YZNP2p",
+            "name": "Erica P. Roth"
+          },
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          },
+          {
+            "id": "recti2rNxYoV5iSyM",
+            "name": "Hanadi Nadeem"
+          },
+          {
+            "id": "recyPfzsXJ6TxgM1c",
+            "name": "Ryan Hampton"
+          },
+          {
+            "id": "recw4IYRPCMamuhak",
+            "name": "Daniel J. Andrews"
+          },
+          {
+            "id": "recwhdI6dR7CCeLXG",
+            "name": "Alexis E. Esparza"
+          },
+          {
+            "id": "rec88WnQ1tdcjr3Vk",
+            "name": "Joe Spica"
+          },
+          {
+            "id": "rec76ZYIeRkWwrogV",
+            "name": "Kamilah A. Bywaters"
+          },
+          {
+            "id": "rec4DWuDffSfCqsqe",
+            "name": "Shenea Booth"
+          },
+          {
+            "id": "rectybiCKW0zWul19",
+            "name": "Jason B. Patchett"
+          },
+          {
+            "id": "recZswcXiueEifG1U",
+            "name": "Alexis M. Hansen"
+          },
+          {
+            "id": "recTuzcpjPrNb3Q6D",
+            "name": "Julie Butler"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recSF8SbdIWTHMygL",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Committee of the Whole",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/489/Overview",
+        "Notes": "Committee of the Whole includes every member of the house; members not linked."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fldBhDhwe781eZQYP": "Committee of the Whole includes every member of the house; members not linked.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/489/Overview",
+        "fldfVpdLNDqreVofj": "Senate Committee of the Whole"
+      }
+    },
+    {
+      "id": "recSz1BwE9VZreLO4",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Health and Human Services",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/488/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "rec8lmrxXLsYdfsqz",
+            "name": "51 102"
+          },
+          {
+            "id": "recmemLrqwx0MxfzV",
+            "name": "40 116"
+          },
+          {
+            "id": "rec44QKlu1diBlCmr",
+            "name": "40 120"
+          },
+          {
+            "id": "rec5RB6TC6SVlmNVo",
+            "name": "38 149"
+          },
+          {
+            "id": "recQGddgc1B7UmQ8A",
+            "name": "40 151"
+          },
+          {
+            "id": "recoilIUF5n5PFIUV",
+            "name": "38 338"
+          },
+          {
+            "id": "recevyEAUoI69hCkA",
+            "name": "38 411"
+          },
+          {
+            "id": "recTqCbNdJXIIkvGp",
+            "name": "39 422"
+          },
+          {
+            "id": "recusKSiRMzmN1Ig2",
+            "name": "38 494"
+          },
+          {
+            "id": "recyGlNDedEQxBTTV",
+            "name": "39 495"
+          },
+          {
+            "id": "recoVXV3BvLA4jbtp",
+            "name": "38 496"
+          },
+          {
+            "id": "recpYVzX5DILlN9ii",
+            "name": "38 530"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          },
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "rec7FTRg5yGUvluBE",
+            "name": "John C. Steinbeck"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec8lmrxXLsYdfsqz",
+          "recmemLrqwx0MxfzV",
+          "rec44QKlu1diBlCmr",
+          "rec5RB6TC6SVlmNVo",
+          "recQGddgc1B7UmQ8A",
+          "recoilIUF5n5PFIUV",
+          "recevyEAUoI69hCkA",
+          "recTqCbNdJXIIkvGp",
+          "recusKSiRMzmN1Ig2",
+          "recyGlNDedEQxBTTV",
+          "recoVXV3BvLA4jbtp",
+          "recpYVzX5DILlN9ii"
+        ],
+        "Chair": [
+          "recnwPgD4i3nv187Z"
+        ],
+        "Vice Chair": [
+          "recqLE15tmVXzOwZv"
+        ],
+        "Members": [
+          "recnwPgD4i3nv187Z",
+          "recqLE15tmVXzOwZv",
+          "recoYxrtLmYFJOwfW",
+          "rec7FTRg5yGUvluBE",
+          "recm27k3kv8JPqEDo"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec8lmrxXLsYdfsqz",
+            "name": "51 102"
+          },
+          {
+            "id": "recmemLrqwx0MxfzV",
+            "name": "40 116"
+          },
+          {
+            "id": "rec44QKlu1diBlCmr",
+            "name": "40 120"
+          },
+          {
+            "id": "rec5RB6TC6SVlmNVo",
+            "name": "38 149"
+          },
+          {
+            "id": "recQGddgc1B7UmQ8A",
+            "name": "40 151"
+          },
+          {
+            "id": "recoilIUF5n5PFIUV",
+            "name": "38 338"
+          },
+          {
+            "id": "recevyEAUoI69hCkA",
+            "name": "38 411"
+          },
+          {
+            "id": "recTqCbNdJXIIkvGp",
+            "name": "39 422"
+          },
+          {
+            "id": "recusKSiRMzmN1Ig2",
+            "name": "38 494"
+          },
+          {
+            "id": "recyGlNDedEQxBTTV",
+            "name": "39 495"
+          },
+          {
+            "id": "recoVXV3BvLA4jbtp",
+            "name": "38 496"
+          },
+          {
+            "id": "recpYVzX5DILlN9ii",
+            "name": "38 530"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/488/Overview",
+        "fldfVpdLNDqreVofj": "Senate Health and Human Services",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          },
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "rec7FTRg5yGUvluBE",
+            "name": "John C. Steinbeck"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recTy3XRXdRRaWXYY",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Judiciary",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/501/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members. Assemblymember Shea Backus is listed as Vice Chair pending her appointment to Senate District 6; not linked until she is seated.",
+        "Bills": [
+          {
+            "id": "rec7jcsJq7Ldrk2s0",
+            "name": "15 7"
+          },
+          {
+            "id": "recrGM4dAGBxcFmcT",
+            "name": "16 132"
+          },
+          {
+            "id": "recquJwBpzBvr9pTc",
+            "name": "14 143"
+          },
+          {
+            "id": "recROT9PJuaBZ7cQ2",
+            "name": "15 162"
+          },
+          {
+            "id": "reccawfz2uYnsJcXN",
+            "name": "14 163"
+          },
+          {
+            "id": "reclWY60XJiBu4zIs",
+            "name": "14 173"
+          },
+          {
+            "id": "recoCEryp4TFTk4JF",
+            "name": "14 227"
+          },
+          {
+            "id": "recFzHOxROJmYwm99",
+            "name": "14 476"
+          },
+          {
+            "id": "recNYFIz1QZL82Sjc",
+            "name": "3 557"
+          },
+          {
+            "id": "receGGyYSSAOeP7aC",
+            "name": "13 565"
+          },
+          {
+            "id": "recvMduREsTyXAJSx",
+            "name": "3 568"
+          },
+          {
+            "id": "recxKMhnkHNaZ7UTX",
+            "name": "1 570"
+          },
+          {
+            "id": "recNhYIamou7tVLZb",
+            "name": "1 572"
+          },
+          {
+            "id": "recD8wMxJFFE6cEtD",
+            "name": "14 586"
+          },
+          {
+            "id": "receKIr4cnClcJU8Q",
+            "name": "7 592"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          },
+          {
+            "id": "recE8YG0rLah8tRVS",
+            "name": "Edgar Flores"
+          },
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          },
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          },
+          {
+            "id": "recthrNN94XSBi16m",
+            "name": "Danielle Gallant"
+          },
+          {
+            "id": "recAq6zqNmqZxZUd2",
+            "name": "Ira Hansen"
+          },
+          {
+            "id": "recWcA0miR8uuXjDq",
+            "name": "Lisa Krasner"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec7jcsJq7Ldrk2s0",
+          "recrGM4dAGBxcFmcT",
+          "recquJwBpzBvr9pTc",
+          "recROT9PJuaBZ7cQ2",
+          "reccawfz2uYnsJcXN",
+          "reclWY60XJiBu4zIs",
+          "recoCEryp4TFTk4JF",
+          "recFzHOxROJmYwm99",
+          "recNYFIz1QZL82Sjc",
+          "receGGyYSSAOeP7aC",
+          "recvMduREsTyXAJSx",
+          "recxKMhnkHNaZ7UTX",
+          "recNhYIamou7tVLZb",
+          "recD8wMxJFFE6cEtD",
+          "receKIr4cnClcJU8Q"
+        ],
+        "Chair": [
+          "recjtKA9tsvgYMKPt"
+        ],
+        "Members": [
+          "recjtKA9tsvgYMKPt",
+          "recE8YG0rLah8tRVS",
+          "recpsDM7fQyAE5rxT",
+          "recqLE15tmVXzOwZv",
+          "recthrNN94XSBi16m",
+          "recAq6zqNmqZxZUd2",
+          "recWcA0miR8uuXjDq"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec7jcsJq7Ldrk2s0",
+            "name": "15 7"
+          },
+          {
+            "id": "recrGM4dAGBxcFmcT",
+            "name": "16 132"
+          },
+          {
+            "id": "recquJwBpzBvr9pTc",
+            "name": "14 143"
+          },
+          {
+            "id": "recROT9PJuaBZ7cQ2",
+            "name": "15 162"
+          },
+          {
+            "id": "reccawfz2uYnsJcXN",
+            "name": "14 163"
+          },
+          {
+            "id": "reclWY60XJiBu4zIs",
+            "name": "14 173"
+          },
+          {
+            "id": "recoCEryp4TFTk4JF",
+            "name": "14 227"
+          },
+          {
+            "id": "recFzHOxROJmYwm99",
+            "name": "14 476"
+          },
+          {
+            "id": "recNYFIz1QZL82Sjc",
+            "name": "3 557"
+          },
+          {
+            "id": "receGGyYSSAOeP7aC",
+            "name": "13 565"
+          },
+          {
+            "id": "recvMduREsTyXAJSx",
+            "name": "3 568"
+          },
+          {
+            "id": "recxKMhnkHNaZ7UTX",
+            "name": "1 570"
+          },
+          {
+            "id": "recNhYIamou7tVLZb",
+            "name": "1 572"
+          },
+          {
+            "id": "recD8wMxJFFE6cEtD",
+            "name": "14 586"
+          },
+          {
+            "id": "receKIr4cnClcJU8Q",
+            "name": "7 592"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members. Assemblymember Shea Backus is listed as Vice Chair pending her appointment to Senate District 6; not linked until she is seated.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/501/Overview",
+        "fldfVpdLNDqreVofj": "Senate Judiciary",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          },
+          {
+            "id": "recE8YG0rLah8tRVS",
+            "name": "Edgar Flores"
+          },
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          },
+          {
+            "id": "recqLE15tmVXzOwZv",
+            "name": "Julie Pazina"
+          },
+          {
+            "id": "recthrNN94XSBi16m",
+            "name": "Danielle Gallant"
+          },
+          {
+            "id": "recAq6zqNmqZxZUd2",
+            "name": "Ira Hansen"
+          },
+          {
+            "id": "recWcA0miR8uuXjDq",
+            "name": "Lisa Krasner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recV3rcaff0Hpep9P",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Government Affairs",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/494/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "rec9lCMT83N5QwBwn",
+            "name": "19 58"
+          },
+          {
+            "id": "rec5uvgNDOeBW9vSc",
+            "name": "19 82"
+          },
+          {
+            "id": "recBRWHlVhHFYvAvd",
+            "name": "23 117"
+          },
+          {
+            "id": "rect74CrMW7HUm1J4",
+            "name": "23 128"
+          },
+          {
+            "id": "recPug3mEzSG94GFD",
+            "name": "23 129"
+          },
+          {
+            "id": "recHuc2czVx6LErnF",
+            "name": "23 130"
+          },
+          {
+            "id": "rec1CfYtP8GazxBGj",
+            "name": "28 133"
+          },
+          {
+            "id": "recfANkkMkezFd6qc",
+            "name": "37 171"
+          },
+          {
+            "id": "recRwCGJjRegD02QM",
+            "name": "18 172"
+          },
+          {
+            "id": "reckgx3imR87Du9ow",
+            "name": "23 226"
+          },
+          {
+            "id": "recHZGESWh2ach7fW",
+            "name": "19 247"
+          },
+          {
+            "id": "recfdv9WWS4I1Biqs",
+            "name": "23 290"
+          },
+          {
+            "id": "rec5UTS6d59qMIsDC",
+            "name": "19 292"
+          },
+          {
+            "id": "recCu5Fi7QpTtYmZz",
+            "name": "18 394"
+          },
+          {
+            "id": "recu84VLTJrn8j5XI",
+            "name": "23 395"
+          },
+          {
+            "id": "reclFTJZplEmROvhP",
+            "name": "31 398"
+          },
+          {
+            "id": "recW1dQhNLsFn64cQ",
+            "name": "S 421"
+          },
+          {
+            "id": "recpT9B0unQLlF5Lc",
+            "name": "22 434"
+          },
+          {
+            "id": "recQ9NCzAynS7Tm5L",
+            "name": "22 477"
+          },
+          {
+            "id": "rec9D9RoMj1gQXoEp",
+            "name": "25 527"
+          },
+          {
+            "id": "recK9twXsokMlCR3L",
+            "name": "18 534"
+          },
+          {
+            "id": "recW1Qf9SQIPgQSYX",
+            "name": "18 535"
+          },
+          {
+            "id": "recE7XrVJdg7a4ANi",
+            "name": "18 544"
+          },
+          {
+            "id": "recv3IbIZ08tDPWzE",
+            "name": "25 553"
+          },
+          {
+            "id": "recjpDqfGeCtZHkvj",
+            "name": "18 558"
+          },
+          {
+            "id": "recAOF5NKZP5sTbii",
+            "name": "20 581"
+          },
+          {
+            "id": "recX8aslfm6WB7DKX",
+            "name": "23 585"
+          },
+          {
+            "id": "recm9XDzMclW6dGle",
+            "name": "18 587"
+          },
+          {
+            "id": "recQqZvRlV6r8aU0y",
+            "name": "22 594"
+          },
+          {
+            "id": "recHHKDAt5cVCy2hR",
+            "name": "37 609"
+          },
+          {
+            "id": "recg7EvoMWJWjF9GS",
+            "name": "19 639"
+          },
+          {
+            "id": "rec1AfOqvKjm43oBu",
+            "name": "19 44"
+          },
+          {
+            "id": "recDkX6b5pPj1gymg",
+            "name": "25 327"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          },
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          },
+          {
+            "id": "recTC5NszD2mj8VgP",
+            "name": "Miguel Dávila"
+          },
+          {
+            "id": "recr3NkLyzkkhC1g8",
+            "name": "Alex J. Pereszlenyi"
+          },
+          {
+            "id": "recZLFE3rBoMBW1k6",
+            "name": "Eileen Eady"
+          },
+          {
+            "id": "recNyzST0HtCSouBO",
+            "name": "Vinny Spotleson"
+          },
+          {
+            "id": "recwQmNCtqgXsMuZq",
+            "name": "Shea M. Backus"
+          },
+          {
+            "id": "reckmybpZ63RzZMLZ",
+            "name": "Bert K. Gurr"
+          },
+          {
+            "id": "recchdGousG0IxKZL",
+            "name": "Denise Daniels Fanning"
+          },
+          {
+            "id": "recsQahtOXHEp6ugd",
+            "name": "Jill Dickman"
+          },
+          {
+            "id": "recnfhDKy7IlUcrcA",
+            "name": "Blayne Osborn"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec9lCMT83N5QwBwn",
+          "rec5uvgNDOeBW9vSc",
+          "recBRWHlVhHFYvAvd",
+          "rect74CrMW7HUm1J4",
+          "recPug3mEzSG94GFD",
+          "recHuc2czVx6LErnF",
+          "rec1CfYtP8GazxBGj",
+          "recfANkkMkezFd6qc",
+          "recRwCGJjRegD02QM",
+          "reckgx3imR87Du9ow",
+          "recHZGESWh2ach7fW",
+          "recfdv9WWS4I1Biqs",
+          "rec5UTS6d59qMIsDC",
+          "recCu5Fi7QpTtYmZz",
+          "recu84VLTJrn8j5XI",
+          "reclFTJZplEmROvhP",
+          "recW1dQhNLsFn64cQ",
+          "recpT9B0unQLlF5Lc",
+          "recQ9NCzAynS7Tm5L",
+          "rec9D9RoMj1gQXoEp",
+          "recK9twXsokMlCR3L",
+          "recW1Qf9SQIPgQSYX",
+          "recE7XrVJdg7a4ANi",
+          "recv3IbIZ08tDPWzE",
+          "recjpDqfGeCtZHkvj",
+          "recAOF5NKZP5sTbii",
+          "recX8aslfm6WB7DKX",
+          "recm9XDzMclW6dGle",
+          "recQqZvRlV6r8aU0y",
+          "recHHKDAt5cVCy2hR",
+          "recg7EvoMWJWjF9GS",
+          "rec1AfOqvKjm43oBu",
+          "recDkX6b5pPj1gymg"
+        ],
+        "Chair": [
+          "recLUDUpzwnRqMDI4"
+        ],
+        "Vice Chair": [
+          "recZluhlPKF0z6FG4"
+        ],
+        "Members": [
+          "recLUDUpzwnRqMDI4",
+          "recZluhlPKF0z6FG4",
+          "recVJt6eIqu4Zenzi",
+          "recmombZ5PYldeEyh",
+          "recTC5NszD2mj8VgP",
+          "recr3NkLyzkkhC1g8",
+          "recZLFE3rBoMBW1k6",
+          "recNyzST0HtCSouBO",
+          "recwQmNCtqgXsMuZq",
+          "reckmybpZ63RzZMLZ",
+          "recchdGousG0IxKZL",
+          "recsQahtOXHEp6ugd",
+          "recnfhDKy7IlUcrcA"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec9lCMT83N5QwBwn",
+            "name": "19 58"
+          },
+          {
+            "id": "rec5uvgNDOeBW9vSc",
+            "name": "19 82"
+          },
+          {
+            "id": "recBRWHlVhHFYvAvd",
+            "name": "23 117"
+          },
+          {
+            "id": "rect74CrMW7HUm1J4",
+            "name": "23 128"
+          },
+          {
+            "id": "recPug3mEzSG94GFD",
+            "name": "23 129"
+          },
+          {
+            "id": "recHuc2czVx6LErnF",
+            "name": "23 130"
+          },
+          {
+            "id": "rec1CfYtP8GazxBGj",
+            "name": "28 133"
+          },
+          {
+            "id": "recfANkkMkezFd6qc",
+            "name": "37 171"
+          },
+          {
+            "id": "recRwCGJjRegD02QM",
+            "name": "18 172"
+          },
+          {
+            "id": "reckgx3imR87Du9ow",
+            "name": "23 226"
+          },
+          {
+            "id": "recHZGESWh2ach7fW",
+            "name": "19 247"
+          },
+          {
+            "id": "recfdv9WWS4I1Biqs",
+            "name": "23 290"
+          },
+          {
+            "id": "rec5UTS6d59qMIsDC",
+            "name": "19 292"
+          },
+          {
+            "id": "recCu5Fi7QpTtYmZz",
+            "name": "18 394"
+          },
+          {
+            "id": "recu84VLTJrn8j5XI",
+            "name": "23 395"
+          },
+          {
+            "id": "reclFTJZplEmROvhP",
+            "name": "31 398"
+          },
+          {
+            "id": "recW1dQhNLsFn64cQ",
+            "name": "S 421"
+          },
+          {
+            "id": "recpT9B0unQLlF5Lc",
+            "name": "22 434"
+          },
+          {
+            "id": "recQ9NCzAynS7Tm5L",
+            "name": "22 477"
+          },
+          {
+            "id": "rec9D9RoMj1gQXoEp",
+            "name": "25 527"
+          },
+          {
+            "id": "recK9twXsokMlCR3L",
+            "name": "18 534"
+          },
+          {
+            "id": "recW1Qf9SQIPgQSYX",
+            "name": "18 535"
+          },
+          {
+            "id": "recE7XrVJdg7a4ANi",
+            "name": "18 544"
+          },
+          {
+            "id": "recv3IbIZ08tDPWzE",
+            "name": "25 553"
+          },
+          {
+            "id": "recjpDqfGeCtZHkvj",
+            "name": "18 558"
+          },
+          {
+            "id": "recAOF5NKZP5sTbii",
+            "name": "20 581"
+          },
+          {
+            "id": "recX8aslfm6WB7DKX",
+            "name": "23 585"
+          },
+          {
+            "id": "recm9XDzMclW6dGle",
+            "name": "18 587"
+          },
+          {
+            "id": "recQqZvRlV6r8aU0y",
+            "name": "22 594"
+          },
+          {
+            "id": "recHHKDAt5cVCy2hR",
+            "name": "37 609"
+          },
+          {
+            "id": "recg7EvoMWJWjF9GS",
+            "name": "19 639"
+          },
+          {
+            "id": "rec1AfOqvKjm43oBu",
+            "name": "19 44"
+          },
+          {
+            "id": "recDkX6b5pPj1gymg",
+            "name": "25 327"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/494/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Government Affairs",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          },
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          },
+          {
+            "id": "recTC5NszD2mj8VgP",
+            "name": "Miguel Dávila"
+          },
+          {
+            "id": "recr3NkLyzkkhC1g8",
+            "name": "Alex J. Pereszlenyi"
+          },
+          {
+            "id": "recZLFE3rBoMBW1k6",
+            "name": "Eileen Eady"
+          },
+          {
+            "id": "recNyzST0HtCSouBO",
+            "name": "Vinny Spotleson"
+          },
+          {
+            "id": "recwQmNCtqgXsMuZq",
+            "name": "Shea M. Backus"
+          },
+          {
+            "id": "reckmybpZ63RzZMLZ",
+            "name": "Bert K. Gurr"
+          },
+          {
+            "id": "recchdGousG0IxKZL",
+            "name": "Denise Daniels Fanning"
+          },
+          {
+            "id": "recsQahtOXHEp6ugd",
+            "name": "Jill Dickman"
+          },
+          {
+            "id": "recnfhDKy7IlUcrcA",
+            "name": "Blayne Osborn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recXlB7ixpvpiC4YQ",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Growth and Infrastructure",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/492/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members. Assemblymember Shea Backus is listed on this committee pending her appointment to Senate District 6; not linked until she is seated.",
+        "Bills": [
+          {
+            "id": "recuhmEOuit0AeqcZ",
+            "name": "43 164"
+          },
+          {
+            "id": "rechbgDam1Je7DpqP",
+            "name": "43 169"
+          },
+          {
+            "id": "recDjm9bJelJdTwpW",
+            "name": "58 536"
+          },
+          {
+            "id": "recvJqAjXqIRND8Qm",
+            "name": "58 546"
+          },
+          {
+            "id": "recc7jJVpSifxPC4u",
+            "name": "43 555"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          },
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          },
+          {
+            "id": "reczt9oaRo11BPv5v",
+            "name": "Carrie Ann Buck"
+          },
+          {
+            "id": "recAq6zqNmqZxZUd2",
+            "name": "Ira Hansen"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recuhmEOuit0AeqcZ",
+          "rechbgDam1Je7DpqP",
+          "recDjm9bJelJdTwpW",
+          "recvJqAjXqIRND8Qm",
+          "recc7jJVpSifxPC4u"
+        ],
+        "Chair": [
+          "recid5ddJE3Bpf18a"
+        ],
+        "Vice Chair": [
+          "recs6p4zyNnu29OYY"
+        ],
+        "Members": [
+          "recid5ddJE3Bpf18a",
+          "recs6p4zyNnu29OYY",
+          "reczt9oaRo11BPv5v",
+          "recAq6zqNmqZxZUd2"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recuhmEOuit0AeqcZ",
+            "name": "43 164"
+          },
+          {
+            "id": "rechbgDam1Je7DpqP",
+            "name": "43 169"
+          },
+          {
+            "id": "recDjm9bJelJdTwpW",
+            "name": "58 536"
+          },
+          {
+            "id": "recvJqAjXqIRND8Qm",
+            "name": "58 546"
+          },
+          {
+            "id": "recc7jJVpSifxPC4u",
+            "name": "43 555"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members. Assemblymember Shea Backus is listed on this committee pending her appointment to Senate District 6; not linked until she is seated.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/492/Overview",
+        "fldfVpdLNDqreVofj": "Senate Growth and Infrastructure",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          },
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          },
+          {
+            "id": "reczt9oaRo11BPv5v",
+            "name": "Carrie Ann Buck"
+          },
+          {
+            "id": "recAq6zqNmqZxZUd2",
+            "name": "Ira Hansen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recYBDJWyK42HeYee",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Finance",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/499/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "rec062GKKTKferxYR",
+            "name": "S 493"
+          },
+          {
+            "id": "recB7T4mGv7eFJsqT",
+            "name": "S 531"
+          },
+          {
+            "id": "rec7QR0Wz0zho7emV",
+            "name": "34 539"
+          },
+          {
+            "id": "recuPpINTlCdBXZRW",
+            "name": "34 540"
+          },
+          {
+            "id": "recFkJqwIbmFMoBD7",
+            "name": "S 563"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recnoPcQMx4wo2SdV",
+            "name": "Marilyn Dondero Loop"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recnoPcQMx4wo2SdV",
+            "name": "Marilyn Dondero Loop"
+          },
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          },
+          {
+            "id": "recE8YG0rLah8tRVS",
+            "name": "Edgar Flores"
+          },
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          },
+          {
+            "id": "reczt9oaRo11BPv5v",
+            "name": "Carrie Ann Buck"
+          },
+          {
+            "id": "recthrNN94XSBi16m",
+            "name": "Danielle Gallant"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec062GKKTKferxYR",
+          "recB7T4mGv7eFJsqT",
+          "rec7QR0Wz0zho7emV",
+          "recuPpINTlCdBXZRW",
+          "recFkJqwIbmFMoBD7"
+        ],
+        "Chair": [
+          "recnoPcQMx4wo2SdV"
+        ],
+        "Vice Chair": [
+          "recs6p4zyNnu29OYY"
+        ],
+        "Members": [
+          "recnoPcQMx4wo2SdV",
+          "recs6p4zyNnu29OYY",
+          "recE8YG0rLah8tRVS",
+          "recnwPgD4i3nv187Z",
+          "recoYxrtLmYFJOwfW",
+          "recid5ddJE3Bpf18a",
+          "reczt9oaRo11BPv5v",
+          "recthrNN94XSBi16m",
+          "recm27k3kv8JPqEDo"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec062GKKTKferxYR",
+            "name": "S 493"
+          },
+          {
+            "id": "recB7T4mGv7eFJsqT",
+            "name": "S 531"
+          },
+          {
+            "id": "rec7QR0Wz0zho7emV",
+            "name": "34 539"
+          },
+          {
+            "id": "recuPpINTlCdBXZRW",
+            "name": "34 540"
+          },
+          {
+            "id": "recFkJqwIbmFMoBD7",
+            "name": "S 563"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recnoPcQMx4wo2SdV",
+            "name": "Marilyn Dondero Loop"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/499/Overview",
+        "fldfVpdLNDqreVofj": "Senate Finance",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recnoPcQMx4wo2SdV",
+            "name": "Marilyn Dondero Loop"
+          },
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          },
+          {
+            "id": "recE8YG0rLah8tRVS",
+            "name": "Edgar Flores"
+          },
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          },
+          {
+            "id": "reczt9oaRo11BPv5v",
+            "name": "Carrie Ann Buck"
+          },
+          {
+            "id": "recthrNN94XSBi16m",
+            "name": "Danielle Gallant"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recZQjJl73zgaCP71",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Revenue and Economic Development",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/498/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "recM9nAnCoueyM5ho",
+            "name": "32 135"
+          },
+          {
+            "id": "recg8FuNgqIzeP3hX",
+            "name": "32 136"
+          },
+          {
+            "id": "recgVBRZ5CJeCV9vn",
+            "name": "32 137"
+          },
+          {
+            "id": "rechK2DyocjcHUiVA",
+            "name": "18 138"
+          },
+          {
+            "id": "rec8mWX1LWiCf7qdY",
+            "name": "32 517"
+          },
+          {
+            "id": "recnyxGwYwKI2fmTm",
+            "name": "32 533"
+          },
+          {
+            "id": "recABvlHjpdpZcHoT",
+            "name": "S 542"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          },
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          },
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          },
+          {
+            "id": "rec7FTRg5yGUvluBE",
+            "name": "John C. Steinbeck"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recM9nAnCoueyM5ho",
+          "recg8FuNgqIzeP3hX",
+          "recgVBRZ5CJeCV9vn",
+          "rechK2DyocjcHUiVA",
+          "rec8mWX1LWiCf7qdY",
+          "recnyxGwYwKI2fmTm",
+          "recABvlHjpdpZcHoT"
+        ],
+        "Chair": [
+          "recs6p4zyNnu29OYY"
+        ],
+        "Vice Chair": [
+          "rec3xSx5KInWaHWGZ"
+        ],
+        "Members": [
+          "recs6p4zyNnu29OYY",
+          "rec3xSx5KInWaHWGZ",
+          "recnwPgD4i3nv187Z",
+          "rec7FTRg5yGUvluBE",
+          "recm27k3kv8JPqEDo"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recM9nAnCoueyM5ho",
+            "name": "32 135"
+          },
+          {
+            "id": "recg8FuNgqIzeP3hX",
+            "name": "32 136"
+          },
+          {
+            "id": "recgVBRZ5CJeCV9vn",
+            "name": "32 137"
+          },
+          {
+            "id": "rechK2DyocjcHUiVA",
+            "name": "18 138"
+          },
+          {
+            "id": "rec8mWX1LWiCf7qdY",
+            "name": "32 517"
+          },
+          {
+            "id": "recnyxGwYwKI2fmTm",
+            "name": "32 533"
+          },
+          {
+            "id": "recABvlHjpdpZcHoT",
+            "name": "S 542"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/498/Overview",
+        "fldfVpdLNDqreVofj": "Senate Revenue and Economic Development",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recs6p4zyNnu29OYY",
+            "name": "Dina Neal"
+          },
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          },
+          {
+            "id": "recnwPgD4i3nv187Z",
+            "name": "Fabian Doñate"
+          },
+          {
+            "id": "rec7FTRg5yGUvluBE",
+            "name": "John C. Steinbeck"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recauAdP7TDZe33M8",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Education",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/493/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "recXxn3bRgDJbTO4E",
+            "name": "34 24"
+          },
+          {
+            "id": "rec5ORMEX9W0gvgYF",
+            "name": "34 229"
+          },
+          {
+            "id": "recEZs5PbgTndoJ2M",
+            "name": "34 231"
+          },
+          {
+            "id": "recgrOEhfVhEEIwMl",
+            "name": "34 291"
+          },
+          {
+            "id": "recf1nI2fB5YvEz3o",
+            "name": "34 524"
+          },
+          {
+            "id": "recpua5zoOZ981ATk",
+            "name": "34 559"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          }
+        ],
+        "Members": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          },
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          },
+          {
+            "id": "recnoPcQMx4wo2SdV",
+            "name": "Marilyn Dondero Loop"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "reczt9oaRo11BPv5v",
+            "name": "Carrie Ann Buck"
+          },
+          {
+            "id": "rec0lchZeAhsjAhDT",
+            "name": "Lori Rogich"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recXxn3bRgDJbTO4E",
+          "rec5ORMEX9W0gvgYF",
+          "recEZs5PbgTndoJ2M",
+          "recgrOEhfVhEEIwMl",
+          "recf1nI2fB5YvEz3o",
+          "recpua5zoOZ981ATk"
+        ],
+        "Chair": [
+          "rec3xSx5KInWaHWGZ"
+        ],
+        "Vice Chair": [
+          "recid5ddJE3Bpf18a"
+        ],
+        "Members": [
+          "rec3xSx5KInWaHWGZ",
+          "recid5ddJE3Bpf18a",
+          "recnoPcQMx4wo2SdV",
+          "recoYxrtLmYFJOwfW",
+          "reczt9oaRo11BPv5v",
+          "rec0lchZeAhsjAhDT",
+          "recm27k3kv8JPqEDo"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recXxn3bRgDJbTO4E",
+            "name": "34 24"
+          },
+          {
+            "id": "rec5ORMEX9W0gvgYF",
+            "name": "34 229"
+          },
+          {
+            "id": "recEZs5PbgTndoJ2M",
+            "name": "34 231"
+          },
+          {
+            "id": "recgrOEhfVhEEIwMl",
+            "name": "34 291"
+          },
+          {
+            "id": "recf1nI2fB5YvEz3o",
+            "name": "34 524"
+          },
+          {
+            "id": "recpua5zoOZ981ATk",
+            "name": "34 559"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/493/Overview",
+        "fldfVpdLNDqreVofj": "Senate Education",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          },
+          {
+            "id": "recid5ddJE3Bpf18a",
+            "name": "Angela D. Taylor"
+          },
+          {
+            "id": "recnoPcQMx4wo2SdV",
+            "name": "Marilyn Dondero Loop"
+          },
+          {
+            "id": "recoYxrtLmYFJOwfW",
+            "name": "Rochelle T. Nguyen"
+          },
+          {
+            "id": "reczt9oaRo11BPv5v",
+            "name": "Carrie Ann Buck"
+          },
+          {
+            "id": "rec0lchZeAhsjAhDT",
+            "name": "Lori Rogich"
+          },
+          {
+            "id": "recm27k3kv8JPqEDo",
+            "name": "Robin L. Titus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recdv3CTDOdaEpz4V",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Ways and Means",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/505/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "recCW1ficTu3lKHrd",
+            "name": "S 30"
+          },
+          {
+            "id": "recaRBKPN9BRrVTJl",
+            "name": "34 538"
+          },
+          {
+            "id": "recwKfx564n1aO36H",
+            "name": "S 560"
+          },
+          {
+            "id": "recndoZ2WmzB2PBAf",
+            "name": "S 569"
+          },
+          {
+            "id": "recM1zpSmLzFeGG29",
+            "name": "S 576"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          },
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          },
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          },
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          },
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          },
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          },
+          {
+            "id": "recFNHw4bX6mF3msb",
+            "name": "Erica V. Mosca"
+          },
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          },
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          },
+          {
+            "id": "recSjZrx7g3aK5rpC",
+            "name": "Rich DeLong"
+          },
+          {
+            "id": "recgs0GJBKrmTpsZf",
+            "name": "Gregory T. Hafen II"
+          },
+          {
+            "id": "rec1LzDQ6SjN9trRy",
+            "name": "Gregory S. Koenig"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recCW1ficTu3lKHrd",
+          "recaRBKPN9BRrVTJl",
+          "recwKfx564n1aO36H",
+          "recndoZ2WmzB2PBAf",
+          "recM1zpSmLzFeGG29"
+        ],
+        "Chair": [
+          "recllTusAkH2w2S7U"
+        ],
+        "Vice Chair": [
+          "recv4UJmlaN1sHPfY"
+        ],
+        "Members": [
+          "recllTusAkH2w2S7U",
+          "recv4UJmlaN1sHPfY",
+          "recIljWf22B79V6Xh",
+          "recwteLVIhiWe8DZV",
+          "rec3rEKm61Cide4HP",
+          "recJo1lN4dPqXYeeP",
+          "recFNHw4bX6mF3msb",
+          "rectGON4Bb3TUjZ4z",
+          "recqjLr7QpuseYhxx",
+          "reczeKUWkswFMf8wc",
+          "recy29wkYvEjxm16y",
+          "recSjZrx7g3aK5rpC",
+          "recgs0GJBKrmTpsZf",
+          "rec1LzDQ6SjN9trRy"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recCW1ficTu3lKHrd",
+            "name": "S 30"
+          },
+          {
+            "id": "recaRBKPN9BRrVTJl",
+            "name": "34 538"
+          },
+          {
+            "id": "recwKfx564n1aO36H",
+            "name": "S 560"
+          },
+          {
+            "id": "recndoZ2WmzB2PBAf",
+            "name": "S 569"
+          },
+          {
+            "id": "recM1zpSmLzFeGG29",
+            "name": "S 576"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/505/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Ways and Means",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          },
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          },
+          {
+            "id": "recIljWf22B79V6Xh",
+            "name": "Elaine H. Marzola"
+          },
+          {
+            "id": "recwteLVIhiWe8DZV",
+            "name": "Natha C. Anderson"
+          },
+          {
+            "id": "rec3rEKm61Cide4HP",
+            "name": "Venicia Considine"
+          },
+          {
+            "id": "recJo1lN4dPqXYeeP",
+            "name": "Cecelia González"
+          },
+          {
+            "id": "recFNHw4bX6mF3msb",
+            "name": "Erica V. Mosca"
+          },
+          {
+            "id": "rectGON4Bb3TUjZ4z",
+            "name": "Duy Nguyen"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          },
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          },
+          {
+            "id": "recSjZrx7g3aK5rpC",
+            "name": "Rich DeLong"
+          },
+          {
+            "id": "recgs0GJBKrmTpsZf",
+            "name": "Gregory T. Hafen II"
+          },
+          {
+            "id": "rec1LzDQ6SjN9trRy",
+            "name": "Gregory S. Koenig"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recj0NI6xUK06E1rc",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Government Affairs",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/506/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members. Assemblymember Shea Backus is listed on this committee pending her appointment to Senate District 6; not linked until she is seated.",
+        "Bills": [
+          {
+            "id": "receU6DtWDCoX0vla",
+            "name": "28 78"
+          },
+          {
+            "id": "reco3Nn0AQhcowLPC",
+            "name": "18 113"
+          },
+          {
+            "id": "reclsfpw1Eo5TUEe9",
+            "name": "23 121"
+          },
+          {
+            "id": "recI1et70pIeDq3xy",
+            "name": "20 144"
+          },
+          {
+            "id": "rec67X6lj7nxtwP0d",
+            "name": "31 145"
+          },
+          {
+            "id": "recpH2XfjeSMcrKUJ",
+            "name": "18 148"
+          },
+          {
+            "id": "rec3qxMRJBZsMsy8y",
+            "name": "28 154"
+          },
+          {
+            "id": "recQyp8LYprzQbjqh",
+            "name": "36 155"
+          },
+          {
+            "id": "rec4IS4XxQ76mlAko",
+            "name": "36 161"
+          },
+          {
+            "id": "recg4duEJyjTfQTkv",
+            "name": "28 193"
+          },
+          {
+            "id": "rec1f7Sgqa6xYwcpJ",
+            "name": "23 235"
+          },
+          {
+            "id": "recvKNtrhczvoca6p",
+            "name": "31 449"
+          },
+          {
+            "id": "recgme6HbwvsdEHON",
+            "name": "22 472"
+          },
+          {
+            "id": "recqTC00r6Kk2NuUQ",
+            "name": "18 518"
+          },
+          {
+            "id": "recy78w83sRc8MNZ3",
+            "name": "18 522"
+          },
+          {
+            "id": "recMSTI4qO9slABoG",
+            "name": "20 523"
+          },
+          {
+            "id": "rec1U1sbhWuIVJlKw",
+            "name": "22 532"
+          },
+          {
+            "id": "recztNzr0zPWepE3G",
+            "name": "36 541"
+          },
+          {
+            "id": "rec77iPOYhd0L5akx",
+            "name": "20 545"
+          },
+          {
+            "id": "recanisyZrnFUtnqw",
+            "name": "19 550"
+          },
+          {
+            "id": "recBluX1FCNaO1ySx",
+            "name": "31 556"
+          },
+          {
+            "id": "recXFDtOvapeTrBba",
+            "name": "31 561"
+          },
+          {
+            "id": "rectxWDEl3KVS0Zuq",
+            "name": "31 574"
+          },
+          {
+            "id": "recESGYJQ54LXzA7c",
+            "name": "31 577"
+          },
+          {
+            "id": "recT3el0s27l5QZOD",
+            "name": "20 579"
+          },
+          {
+            "id": "recEGcbF4egVpfpRj",
+            "name": "20 580"
+          },
+          {
+            "id": "rec2QZVkrvdASMZwP",
+            "name": "18 584"
+          },
+          {
+            "id": "rectLz6iyybWBgogo",
+            "name": "18 590"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          },
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          },
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          },
+          {
+            "id": "rechfc21EA5EG7huY",
+            "name": "John Ellison"
+          },
+          {
+            "id": "recWcA0miR8uuXjDq",
+            "name": "Lisa Krasner"
+          },
+          {
+            "id": "rec0lchZeAhsjAhDT",
+            "name": "Lori Rogich"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "receU6DtWDCoX0vla",
+          "reco3Nn0AQhcowLPC",
+          "reclsfpw1Eo5TUEe9",
+          "recI1et70pIeDq3xy",
+          "rec67X6lj7nxtwP0d",
+          "recpH2XfjeSMcrKUJ",
+          "rec3qxMRJBZsMsy8y",
+          "recQyp8LYprzQbjqh",
+          "rec4IS4XxQ76mlAko",
+          "recg4duEJyjTfQTkv",
+          "rec1f7Sgqa6xYwcpJ",
+          "recvKNtrhczvoca6p",
+          "recgme6HbwvsdEHON",
+          "recqTC00r6Kk2NuUQ",
+          "recy78w83sRc8MNZ3",
+          "recMSTI4qO9slABoG",
+          "rec1U1sbhWuIVJlKw",
+          "recztNzr0zPWepE3G",
+          "rec77iPOYhd0L5akx",
+          "recanisyZrnFUtnqw",
+          "recBluX1FCNaO1ySx",
+          "recXFDtOvapeTrBba",
+          "rectxWDEl3KVS0Zuq",
+          "recESGYJQ54LXzA7c",
+          "recT3el0s27l5QZOD",
+          "recEGcbF4egVpfpRj",
+          "rec2QZVkrvdASMZwP",
+          "rectLz6iyybWBgogo"
+        ],
+        "Chair": [
+          "recvYDQ4mgIR227XE"
+        ],
+        "Vice Chair": [
+          "rectCpey1Bub9xCl0"
+        ],
+        "Members": [
+          "recvYDQ4mgIR227XE",
+          "rectCpey1Bub9xCl0",
+          "recpsDM7fQyAE5rxT",
+          "rechfc21EA5EG7huY",
+          "recWcA0miR8uuXjDq",
+          "rec0lchZeAhsjAhDT"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "receU6DtWDCoX0vla",
+            "name": "28 78"
+          },
+          {
+            "id": "reco3Nn0AQhcowLPC",
+            "name": "18 113"
+          },
+          {
+            "id": "reclsfpw1Eo5TUEe9",
+            "name": "23 121"
+          },
+          {
+            "id": "recI1et70pIeDq3xy",
+            "name": "20 144"
+          },
+          {
+            "id": "rec67X6lj7nxtwP0d",
+            "name": "31 145"
+          },
+          {
+            "id": "recpH2XfjeSMcrKUJ",
+            "name": "18 148"
+          },
+          {
+            "id": "rec3qxMRJBZsMsy8y",
+            "name": "28 154"
+          },
+          {
+            "id": "recQyp8LYprzQbjqh",
+            "name": "36 155"
+          },
+          {
+            "id": "rec4IS4XxQ76mlAko",
+            "name": "36 161"
+          },
+          {
+            "id": "recg4duEJyjTfQTkv",
+            "name": "28 193"
+          },
+          {
+            "id": "rec1f7Sgqa6xYwcpJ",
+            "name": "23 235"
+          },
+          {
+            "id": "recvKNtrhczvoca6p",
+            "name": "31 449"
+          },
+          {
+            "id": "recgme6HbwvsdEHON",
+            "name": "22 472"
+          },
+          {
+            "id": "recqTC00r6Kk2NuUQ",
+            "name": "18 518"
+          },
+          {
+            "id": "recy78w83sRc8MNZ3",
+            "name": "18 522"
+          },
+          {
+            "id": "recMSTI4qO9slABoG",
+            "name": "20 523"
+          },
+          {
+            "id": "rec1U1sbhWuIVJlKw",
+            "name": "22 532"
+          },
+          {
+            "id": "recztNzr0zPWepE3G",
+            "name": "36 541"
+          },
+          {
+            "id": "rec77iPOYhd0L5akx",
+            "name": "20 545"
+          },
+          {
+            "id": "recanisyZrnFUtnqw",
+            "name": "19 550"
+          },
+          {
+            "id": "recBluX1FCNaO1ySx",
+            "name": "31 556"
+          },
+          {
+            "id": "recXFDtOvapeTrBba",
+            "name": "31 561"
+          },
+          {
+            "id": "rectxWDEl3KVS0Zuq",
+            "name": "31 574"
+          },
+          {
+            "id": "recESGYJQ54LXzA7c",
+            "name": "31 577"
+          },
+          {
+            "id": "recT3el0s27l5QZOD",
+            "name": "20 579"
+          },
+          {
+            "id": "recEGcbF4egVpfpRj",
+            "name": "20 580"
+          },
+          {
+            "id": "rec2QZVkrvdASMZwP",
+            "name": "18 584"
+          },
+          {
+            "id": "rectLz6iyybWBgogo",
+            "name": "18 590"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members. Assemblymember Shea Backus is listed on this committee pending her appointment to Senate District 6; not linked until she is seated.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/506/Overview",
+        "fldfVpdLNDqreVofj": "Senate Government Affairs",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          },
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          },
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          },
+          {
+            "id": "rechfc21EA5EG7huY",
+            "name": "John Ellison"
+          },
+          {
+            "id": "recWcA0miR8uuXjDq",
+            "name": "Lisa Krasner"
+          },
+          {
+            "id": "rec0lchZeAhsjAhDT",
+            "name": "Lori Rogich"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recm4NgpUlY3dF8G7",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Natural Resources",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/496/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "rec2VyCvLNNtlmHSK",
+            "name": "45 166"
+          },
+          {
+            "id": "recqEYbTVajd93M09",
+            "name": "48 174"
+          },
+          {
+            "id": "rec9PLTPi3PeGN4DU",
+            "name": "48 182"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          }
+        ],
+        "Members": [
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          },
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          },
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          },
+          {
+            "id": "rechfc21EA5EG7huY",
+            "name": "John Ellison"
+          },
+          {
+            "id": "recAq6zqNmqZxZUd2",
+            "name": "Ira Hansen"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec2VyCvLNNtlmHSK",
+          "recqEYbTVajd93M09",
+          "rec9PLTPi3PeGN4DU"
+        ],
+        "Chair": [
+          "rectCpey1Bub9xCl0"
+        ],
+        "Vice Chair": [
+          "rec3xSx5KInWaHWGZ"
+        ],
+        "Members": [
+          "rectCpey1Bub9xCl0",
+          "rec3xSx5KInWaHWGZ",
+          "recjtKA9tsvgYMKPt",
+          "rechfc21EA5EG7huY",
+          "recAq6zqNmqZxZUd2"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec2VyCvLNNtlmHSK",
+            "name": "45 166"
+          },
+          {
+            "id": "recqEYbTVajd93M09",
+            "name": "48 174"
+          },
+          {
+            "id": "rec9PLTPi3PeGN4DU",
+            "name": "48 182"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/496/Overview",
+        "fldfVpdLNDqreVofj": "Senate Natural Resources",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "rectCpey1Bub9xCl0",
+            "name": "Roberta Lange"
+          },
+          {
+            "id": "rec3xSx5KInWaHWGZ",
+            "name": "Michelee \"Shelly\" Cruz-Crawford"
+          },
+          {
+            "id": "recjtKA9tsvgYMKPt",
+            "name": "Melanie Scheible"
+          },
+          {
+            "id": "rechfc21EA5EG7huY",
+            "name": "John Ellison"
+          },
+          {
+            "id": "recAq6zqNmqZxZUd2",
+            "name": "Ira Hansen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recnGDxQKz8AWpimZ",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Senate Legislative Operations and Elections",
+        "House": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/504/Overview",
+        "Notes": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "Bills": [
+          {
+            "id": "recCopwNqXdccIZ4r",
+            "name": "17 14"
+          },
+          {
+            "id": "rec7wqSitODfqWjqr",
+            "name": "17 40"
+          },
+          {
+            "id": "rec3u3nVfh5WZymD5",
+            "name": "24 76"
+          },
+          {
+            "id": "recS9sUBjV2JYzI2B",
+            "name": "23 131"
+          },
+          {
+            "id": "rec64D13XhAMwvkGd",
+            "name": "23 234"
+          },
+          {
+            "id": "reck3t6Gs9Uy6uMuq",
+            "name": "24 593"
+          },
+          {
+            "id": "rec2R7tmKE4pCmMYe",
+            "name": "24 642"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          },
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          },
+          {
+            "id": "recE8YG0rLah8tRVS",
+            "name": "Edgar Flores"
+          },
+          {
+            "id": "recthrNN94XSBi16m",
+            "name": "Danielle Gallant"
+          },
+          {
+            "id": "recWcA0miR8uuXjDq",
+            "name": "Lisa Krasner"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "recCopwNqXdccIZ4r",
+          "rec7wqSitODfqWjqr",
+          "rec3u3nVfh5WZymD5",
+          "recS9sUBjV2JYzI2B",
+          "rec64D13XhAMwvkGd",
+          "reck3t6Gs9Uy6uMuq",
+          "rec2R7tmKE4pCmMYe"
+        ],
+        "Chair": [
+          "recpsDM7fQyAE5rxT"
+        ],
+        "Vice Chair": [
+          "recvYDQ4mgIR227XE"
+        ],
+        "Members": [
+          "recpsDM7fQyAE5rxT",
+          "recvYDQ4mgIR227XE",
+          "recE8YG0rLah8tRVS",
+          "recthrNN94XSBi16m",
+          "recWcA0miR8uuXjDq"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "recCopwNqXdccIZ4r",
+            "name": "17 14"
+          },
+          {
+            "id": "rec7wqSitODfqWjqr",
+            "name": "17 40"
+          },
+          {
+            "id": "rec3u3nVfh5WZymD5",
+            "name": "24 76"
+          },
+          {
+            "id": "recS9sUBjV2JYzI2B",
+            "name": "23 131"
+          },
+          {
+            "id": "rec64D13XhAMwvkGd",
+            "name": "23 234"
+          },
+          {
+            "id": "reck3t6Gs9Uy6uMuq",
+            "name": "24 593"
+          },
+          {
+            "id": "rec2R7tmKE4pCmMYe",
+            "name": "24 642"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the Senate Majority Leader press release on 2027 committee assignments (Nov 25, 2026). NELIS committee pages did not yet list members.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "sel6b1ticnQtfB0V2",
+          "name": "Senate",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/504/Overview",
+        "fldfVpdLNDqreVofj": "Senate Legislative Operations and Elections",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recpsDM7fQyAE5rxT",
+            "name": "James Ohrenschall"
+          },
+          {
+            "id": "recvYDQ4mgIR227XE",
+            "name": "Skip Daly"
+          },
+          {
+            "id": "recE8YG0rLah8tRVS",
+            "name": "Edgar Flores"
+          },
+          {
+            "id": "recthrNN94XSBi16m",
+            "name": "Danielle Gallant"
+          },
+          {
+            "id": "recWcA0miR8uuXjDq",
+            "name": "Lisa Krasner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recow53XYZQocV0is",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Education",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/490/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "rec6UN92tG4AWfOXx",
+            "name": "34 228"
+          },
+          {
+            "id": "recK0B3dtqODEPR2X",
+            "name": "34 230"
+          },
+          {
+            "id": "recQYwZjjxT3eGtnw",
+            "name": "34 232"
+          },
+          {
+            "id": "recR7sL5YitcE0vF9",
+            "name": "34 423"
+          },
+          {
+            "id": "recVTLEUUV58rmDDE",
+            "name": "34 525"
+          },
+          {
+            "id": "recuwtowuVXHXqwmG",
+            "name": "34 537"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          },
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          },
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "rec76ZYIeRkWwrogV",
+            "name": "Kamilah A. Bywaters"
+          },
+          {
+            "id": "recw4IYRPCMamuhak",
+            "name": "Daniel J. Andrews"
+          },
+          {
+            "id": "recZLFE3rBoMBW1k6",
+            "name": "Eileen Eady"
+          },
+          {
+            "id": "recNyzST0HtCSouBO",
+            "name": "Vinny Spotleson"
+          },
+          {
+            "id": "recyPfzsXJ6TxgM1c",
+            "name": "Ryan Hampton"
+          },
+          {
+            "id": "recZswcXiueEifG1U",
+            "name": "Alexis M. Hansen"
+          },
+          {
+            "id": "rec1LzDQ6SjN9trRy",
+            "name": "Gregory S. Koenig"
+          },
+          {
+            "id": "recSjZrx7g3aK5rpC",
+            "name": "Rich DeLong"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "rec6UN92tG4AWfOXx",
+          "recK0B3dtqODEPR2X",
+          "recQYwZjjxT3eGtnw",
+          "recR7sL5YitcE0vF9",
+          "recVTLEUUV58rmDDE",
+          "recuwtowuVXHXqwmG"
+        ],
+        "Chair": [
+          "recVJt6eIqu4Zenzi"
+        ],
+        "Vice Chair": [
+          "recy29wkYvEjxm16y"
+        ],
+        "Members": [
+          "recVJt6eIqu4Zenzi",
+          "recy29wkYvEjxm16y",
+          "recnuXSzr1La9cUJj",
+          "recqjLr7QpuseYhxx",
+          "rec76ZYIeRkWwrogV",
+          "recw4IYRPCMamuhak",
+          "recZLFE3rBoMBW1k6",
+          "recNyzST0HtCSouBO",
+          "recyPfzsXJ6TxgM1c",
+          "recZswcXiueEifG1U",
+          "rec1LzDQ6SjN9trRy",
+          "recSjZrx7g3aK5rpC"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "rec6UN92tG4AWfOXx",
+            "name": "34 228"
+          },
+          {
+            "id": "recK0B3dtqODEPR2X",
+            "name": "34 230"
+          },
+          {
+            "id": "recQYwZjjxT3eGtnw",
+            "name": "34 232"
+          },
+          {
+            "id": "recR7sL5YitcE0vF9",
+            "name": "34 423"
+          },
+          {
+            "id": "recVTLEUUV58rmDDE",
+            "name": "34 525"
+          },
+          {
+            "id": "recuwtowuVXHXqwmG",
+            "name": "34 537"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/490/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Education",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recVJt6eIqu4Zenzi",
+            "name": "Reuben D'Silva"
+          },
+          {
+            "id": "recy29wkYvEjxm16y",
+            "name": "Linda F. Hunt"
+          },
+          {
+            "id": "recnuXSzr1La9cUJj",
+            "name": "Brittney M. Miller"
+          },
+          {
+            "id": "recqjLr7QpuseYhxx",
+            "name": "Selena La Rue Hatch"
+          },
+          {
+            "id": "rec76ZYIeRkWwrogV",
+            "name": "Kamilah A. Bywaters"
+          },
+          {
+            "id": "recw4IYRPCMamuhak",
+            "name": "Daniel J. Andrews"
+          },
+          {
+            "id": "recZLFE3rBoMBW1k6",
+            "name": "Eileen Eady"
+          },
+          {
+            "id": "recNyzST0HtCSouBO",
+            "name": "Vinny Spotleson"
+          },
+          {
+            "id": "recyPfzsXJ6TxgM1c",
+            "name": "Ryan Hampton"
+          },
+          {
+            "id": "recZswcXiueEifG1U",
+            "name": "Alexis M. Hansen"
+          },
+          {
+            "id": "rec1LzDQ6SjN9trRy",
+            "name": "Gregory S. Koenig"
+          },
+          {
+            "id": "recSjZrx7g3aK5rpC",
+            "name": "Rich DeLong"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recrCCBppxO725gQq",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Growth and Infrastructure",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/508/Overview",
+        "Notes": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "Bills": [
+          {
+            "id": "reci37rvhFfdbVWO4",
+            "name": "43 156"
+          },
+          {
+            "id": "recn90rdYXBKMYuqT",
+            "name": "43 158"
+          },
+          {
+            "id": "recWtTzQl0ZxGJ1is",
+            "name": "43 168"
+          },
+          {
+            "id": "recCRW6bz2hwUa336",
+            "name": "58 549"
+          }
+        ],
+        "Chair": [
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          }
+        ],
+        "Vice Chair": [
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          }
+        ],
+        "Members": [
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          },
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          },
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          },
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          },
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          },
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recTC5NszD2mj8VgP",
+            "name": "Miguel Dávila"
+          },
+          {
+            "id": "recsQahtOXHEp6ugd",
+            "name": "Jill Dickman"
+          },
+          {
+            "id": "recSjZrx7g3aK5rpC",
+            "name": "Rich DeLong"
+          },
+          {
+            "id": "reckmybpZ63RzZMLZ",
+            "name": "Bert K. Gurr"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bills": [
+          "reci37rvhFfdbVWO4",
+          "recn90rdYXBKMYuqT",
+          "recWtTzQl0ZxGJ1is",
+          "recCRW6bz2hwUa336"
+        ],
+        "Chair": [
+          "recmombZ5PYldeEyh"
+        ],
+        "Vice Chair": [
+          "recM6tr0zN3ABYtsN"
+        ],
+        "Members": [
+          "recmombZ5PYldeEyh",
+          "recM6tr0zN3ABYtsN",
+          "recllTusAkH2w2S7U",
+          "recv4UJmlaN1sHPfY",
+          "reczeKUWkswFMf8wc",
+          "recLUDUpzwnRqMDI4",
+          "recZluhlPKF0z6FG4",
+          "recTC5NszD2mj8VgP",
+          "recsQahtOXHEp6ugd",
+          "recSjZrx7g3aK5rpC",
+          "reckmybpZ63RzZMLZ"
+        ]
+      },
+      "fieldsById": {
+        "fld43rrrA15gWxMOC": [
+          {
+            "id": "reci37rvhFfdbVWO4",
+            "name": "43 156"
+          },
+          {
+            "id": "recn90rdYXBKMYuqT",
+            "name": "43 158"
+          },
+          {
+            "id": "recWtTzQl0ZxGJ1is",
+            "name": "43 168"
+          },
+          {
+            "id": "recCRW6bz2hwUa336",
+            "name": "58 549"
+          }
+        ],
+        "fld5ZGL1kUyGYRFhv": [
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          }
+        ],
+        "fld61AnofKmi1AD4E": [
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          }
+        ],
+        "fldBhDhwe781eZQYP": "Membership from the 2027 Assembly committee assignment sheet (Nov 20, 2026); names matched to the official 84th roster.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/508/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Growth and Infrastructure",
+        "fldgTXWoCafC2o5hq": [
+          {
+            "id": "recmombZ5PYldeEyh",
+            "name": "Max E. Carter II"
+          },
+          {
+            "id": "recM6tr0zN3ABYtsN",
+            "name": "Cinthia Zermeño Moore"
+          },
+          {
+            "id": "recllTusAkH2w2S7U",
+            "name": "Tracy Brown-May"
+          },
+          {
+            "id": "recv4UJmlaN1sHPfY",
+            "name": "C.H. Miller"
+          },
+          {
+            "id": "reczeKUWkswFMf8wc",
+            "name": "Heather Goulding"
+          },
+          {
+            "id": "recLUDUpzwnRqMDI4",
+            "name": "Venise Karris"
+          },
+          {
+            "id": "recZluhlPKF0z6FG4",
+            "name": "Jovan A. Jackson"
+          },
+          {
+            "id": "recTC5NszD2mj8VgP",
+            "name": "Miguel Dávila"
+          },
+          {
+            "id": "recsQahtOXHEp6ugd",
+            "name": "Jill Dickman"
+          },
+          {
+            "id": "recSjZrx7g3aK5rpC",
+            "name": "Rich DeLong"
+          },
+          {
+            "id": "reckmybpZ63RzZMLZ",
+            "name": "Bert K. Gurr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rect9QeOmyOmA5LE4",
+      "createdTime": "2026-12-08T17:57:00.000Z",
+      "fields": {
+        "Name": "Assembly Committee of the Whole",
+        "House": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "Agenda Link": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/487/Overview",
+        "Notes": "Committee of the Whole includes every member of the house; members not linked."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fldBhDhwe781eZQYP": "Committee of the Whole includes every member of the house; members not linked.",
+        "fldHgAisXFP3PKFdw": {
+          "id": "selCRt5RoUu04oSNY",
+          "name": "Assembly",
+          "color": "grayLight2"
+        },
+        "fldesP9jjiWXQrxcf": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/487/Overview",
+        "fldfVpdLNDqreVofj": "Assembly Committee of the Whole"
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { IdentityError } from "@/cursor/identity";
+import { requirePerson } from "@/lib/auth";
+import { getPool } from "@/lib/db";
+import { billHref } from "@/lib/format";
+
+const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
+const PRIORITIES = new Set(["High", "Medium", "Low", "None", ""]);
+
+function blank(value: FormDataEntryValue | null): string | null {
+  const text = String(value ?? "").trim();
+  return text === "" ? null : text;
+}
+
+async function logHuman(
+  billId: string,
+  label: string,
+  field: string,
+  oldValue: unknown,
+  newValue: unknown,
+) {
+  if ((oldValue ?? null) === (newValue ?? null)) return;
+  await getPool().query(
+    `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
+     values ('human', 'bill', $1, $2, 'update', $3, to_jsonb($4::text), to_jsonb($5::text), $6)`,
+    [
+      billId,
+      label,
+      field,
+      oldValue == null ? null : String(oldValue),
+      newValue == null ? null : String(newValue),
+      `${label}: ${field} updated by hand`,
+    ],
+  );
+}
+
+export async function saveStance(formData: FormData) {
+  await requirePerson();
+  const billId = String(formData.get("billId") || "");
+  const position = blank(formData.get("position"));
+  const priority = blank(formData.get("priority"));
+  const notes = blank(formData.get("notes"));
+  if ((position && !POSITIONS.has(position)) || (priority && !PRIORITIES.has(priority))) {
+    throw new IdentityError(403, "forbidden");
+  }
+  const db = getPool();
+  const current = await db.query(
+    `select b.bill_number, b.bdr_number, s.position, s.priority, s.notes
+     from bills b left join bill_stances s on s.bill_id = b.id
+     where b.id = $1`,
+    [billId],
+  );
+  const row = current.rows[0];
+  if (!row) return;
+  await db.query(
+    `insert into bill_stances (bill_id, position, priority, notes, human_edited, updated_at)
+     values ($1, $2, $3, $4, true, now())
+     on conflict (bill_id) do update set
+       position = excluded.position,
+       priority = excluded.priority,
+       notes = excluded.notes,
+       human_edited = true,
+       updated_at = now()`,
+    [billId, position, priority, notes],
+  );
+  const label = row.bill_number || row.bdr_number;
+  await logHuman(billId, label, "position", row.position, position);
+  await logHuman(billId, label, "priority", row.priority, priority);
+  await logHuman(billId, label, "notes", row.notes, notes);
+  revalidatePath(billHref(row));
+  revalidatePath("/");
+  revalidatePath("/bills");
+  revalidatePath("/changes");
+}
+
+export async function saveWatchlist(formData: FormData) {
+  await requirePerson();
+  const name = blank(formData.get("name"));
+  const description = blank(formData.get("description"));
+  if (!name) return;
+  await getPool().query(
+    `insert into watchlists (name, description) values ($1, $2)
+     on conflict (name) do update set description = excluded.description`,
+    [name, description],
+  );
+  revalidatePath("/bills");
+}
+
+export async function toggleWatch(formData: FormData) {
+  await requirePerson();
+  const billId = String(formData.get("billId") || "");
+  const watchlistId = String(formData.get("watchlistId") || "");
+  const on = String(formData.get("on") || "") === "1";
+  const db = getPool();
+  if (on) {
+    await db.query("delete from watchlist_bills where watchlist_id = $1 and bill_id = $2", [watchlistId, billId]);
+  } else {
+    await db.query(
+      `insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2)
+       on conflict do nothing`,
+      [watchlistId, billId],
+    );
+  }
+  const bill = await db.query("select bill_number, bdr_number from bills where id = $1", [billId]);
+  if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+  revalidatePath("/bills");
+}

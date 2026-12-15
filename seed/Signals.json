@@ -1,0 +1,158 @@
+{
+  "table": "Signals",
+  "tableId": "tblD1yOpAZIGERK9N",
+  "recordCount": 5,
+  "records": [
+    {
+      "id": "rec1YcJVhcee5qC5P",
+      "createdTime": "2026-12-11T16:02:12.000Z",
+      "fields": {
+        "Signal": "Secretary of State's nearly 100 page election bill (ballot curing, mail ballot counting 22 days out)",
+        "Source": {
+          "id": "selhWVefIhapMaET1",
+          "name": "News",
+          "color": "grayLight2"
+        },
+        "URL": "https://thenevadaindependent.com/article/voted-id-passed-in-nevada-what-other-election-changes-might-be-in-store-ahead-of-the-legislature",
+        "Date": "2026-12-11",
+        "Notes": "The Nevada Independent, Dec 2026. BDR number not known. Not matched."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fld91YodqHt42Z5D7": "Secretary of State's nearly 100 page election bill (ballot curing, mail ballot counting 22 days out)",
+        "fldZw2rPVkBfomSUx": "The Nevada Independent, Dec 2026. BDR number not known. Not matched.",
+        "fldku4IPEncmq7mIS": "https://thenevadaindependent.com/article/voted-id-passed-in-nevada-what-other-election-changes-might-be-in-store-ahead-of-the-legislature",
+        "fldn9uqQRvk86Psxv": "2026-12-11",
+        "flduaJEcKS9aWSXdj": {
+          "id": "selhWVefIhapMaET1",
+          "name": "News",
+          "color": "grayLight2"
+        }
+      }
+    },
+    {
+      "id": "rec5TJSUhoZIhzq5f",
+      "createdTime": "2026-12-11T16:02:12.000Z",
+      "fields": {
+        "Signal": "GOED approves $137M data center tax abatements; Ford pledges pause",
+        "Source": {
+          "id": "selhWVefIhapMaET1",
+          "name": "News",
+          "color": "grayLight2"
+        },
+        "URL": "https://thenevadaindependent.com/article/nevada-officials-want-to-reform-data-center-tax-breaks-the-state-just-gave-out-137m-more",
+        "Date": "2026-12-11",
+        "Notes": "The Nevada Independent. News item, no BDR matched."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fld91YodqHt42Z5D7": "GOED approves $137M data center tax abatements; Ford pledges pause",
+        "fldZw2rPVkBfomSUx": "The Nevada Independent. News item, no BDR matched.",
+        "fldku4IPEncmq7mIS": "https://thenevadaindependent.com/article/nevada-officials-want-to-reform-data-center-tax-breaks-the-state-just-gave-out-137m-more",
+        "fldn9uqQRvk86Psxv": "2026-12-11",
+        "flduaJEcKS9aWSXdj": {
+          "id": "selhWVefIhapMaET1",
+          "name": "News",
+          "color": "grayLight2"
+        }
+      }
+    },
+    {
+      "id": "rec8TCAhvwc0oducR",
+      "createdTime": "2026-12-08T18:01:11.000Z",
+      "fields": {
+        "Signal": "Hampton announces Safe Access Act BDR",
+        "Source": {
+          "id": "seltfIkRdBQYKvpUg",
+          "name": "X",
+          "color": "grayLight2"
+        },
+        "URL": "https://x.com/i/status/2128542619324305775",
+        "Date": "2026-12-03",
+        "Notes": "Assemblymember Ryan Hampton posted his Dec 3 Assembly press release saying he filed a BDR for the Safe Access Act (limits on immigration enforcement at schools and colleges, hospitals and clinics, courthouses, libraries, and community mental health and recovery settings). The release gave no BDR number. BDR 23 704 (Hampton, requested 11/30/2026: prohibits access to certain protected spaces and records for the purposes of immigration enforcement) appeared on NELIS by Dec 8 and looks like a match; not confirmed until bill text posts.",
+        "Bill": [
+          {
+            "id": "recYiFltUaMeCWwJL",
+            "name": "23 704"
+          }
+        ]
+      },
+      "linkedRecordIds": {
+        "Bill": [
+          "recYiFltUaMeCWwJL"
+        ]
+      },
+      "fieldsById": {
+        "fld91YodqHt42Z5D7": "Hampton announces Safe Access Act BDR",
+        "fldZw2rPVkBfomSUx": "Assemblymember Ryan Hampton posted his Dec 3 Assembly press release saying he filed a BDR for the Safe Access Act (limits on immigration enforcement at schools and colleges, hospitals and clinics, courthouses, libraries, and community mental health and recovery settings). The release gave no BDR number. BDR 23 704 (Hampton, requested 11/30/2026: prohibits access to certain protected spaces and records for the purposes of immigration enforcement) appeared on NELIS by Dec 8 and looks like a match; not confirmed until bill text posts.",
+        "fldg2ScJJD7yrXKmn": [
+          {
+            "id": "recYiFltUaMeCWwJL",
+            "name": "23 704"
+          }
+        ],
+        "fldku4IPEncmq7mIS": "https://x.com/i/status/2128542619324305775",
+        "fldn9uqQRvk86Psxv": "2026-12-03",
+        "flduaJEcKS9aWSXdj": {
+          "id": "seltfIkRdBQYKvpUg",
+          "name": "X",
+          "color": "grayLight2"
+        }
+      }
+    },
+    {
+      "id": "recM3U7j5we1wUcZY",
+      "createdTime": "2026-12-14T16:03:51.000Z",
+      "fields": {
+        "Signal": "NV Energy delays daily demand charge to July 1, 2027 at Ford's request",
+        "Source": {
+          "id": "selhWVefIhapMaET1",
+          "name": "News",
+          "color": "grayLight2"
+        },
+        "URL": "https://lasvegassun.com/news/2026/dec/14/nv-energy-puts-demand-charge-on-hold-until-july/",
+        "Date": "2026-12-14",
+        "Notes": "Ford wants a law barring mandatory residential and small commercial peak demand charges. No bill or BDR number yet. Unmatched."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fld91YodqHt42Z5D7": "NV Energy delays daily demand charge to July 1, 2027 at Ford's request",
+        "fldZw2rPVkBfomSUx": "Ford wants a law barring mandatory residential and small commercial peak demand charges. No bill or BDR number yet. Unmatched.",
+        "fldku4IPEncmq7mIS": "https://lasvegassun.com/news/2026/dec/14/nv-energy-puts-demand-charge-on-hold-until-july/",
+        "fldn9uqQRvk86Psxv": "2026-12-14",
+        "flduaJEcKS9aWSXdj": {
+          "id": "selhWVefIhapMaET1",
+          "name": "News",
+          "color": "grayLight2"
+        }
+      }
+    },
+    {
+      "id": "recbd536AKnxfPF8y",
+      "createdTime": "2026-12-14T16:03:51.000Z",
+      "fields": {
+        "Signal": "Assm. D'Silva to introduce sex workers' bill of rights (Kate Reynolds X post)",
+        "Source": {
+          "id": "seltfIkRdBQYKvpUg",
+          "name": "X",
+          "color": "grayLight2"
+        },
+        "URL": "https://x.com/katecreynolds/status/2131508967994237203",
+        "Date": "2026-12-11",
+        "Notes": "No BDR number given. D'Silva has BDRs 2 749 and 980 on the list; not confirmed. Unmatched."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fld91YodqHt42Z5D7": "Assm. D'Silva to introduce sex workers' bill of rights (Kate Reynolds X post)",
+        "fldZw2rPVkBfomSUx": "No BDR number given. D'Silva has BDRs 2 749 and 980 on the list; not confirmed. Unmatched.",
+        "fldku4IPEncmq7mIS": "https://x.com/katecreynolds/status/2131508967994237203",
+        "fldn9uqQRvk86Psxv": "2026-12-11",
+        "flduaJEcKS9aWSXdj": {
+          "id": "seltfIkRdBQYKvpUg",
+          "name": "X",
+          "color": "grayLight2"
+        }
+      }
+    }
+  ]
+}

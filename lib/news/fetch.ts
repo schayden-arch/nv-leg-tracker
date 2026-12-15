@@ -1,0 +1,186 @@
+import { getPool } from "@/lib/db";
+import { matchBills, type BillRef } from "@/lib/news/match";
+import { isLegislativeCoverage } from "@/lib/news/relevance";
+import { parseFeed } from "@/lib/news/rss";
+import { CONFIG, enabledSources, expandUrl, hostOf, itemWeight, noAiDomain, queryTerms, type NewsSource } from "@/lib/news/sources";
+
+export type FetchReport = {
+  feeds: Array<{ id: string; name: string; query: string; http: number | null; items: number; linked: number; error: string | null }>;
+  stoppedEarly: boolean;
+};
+
+type Cursor = { etag: string | null; last_modified: string | null; next_due_at: string | null };
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function bills(): Promise<BillRef[]> {
+  const result = await getPool().query<BillRef>("select id, bill_number, bdr_number, title from bills");
+  return result.rows;
+}
+
+async function legislatorNames(): Promise<string[]> {
+  const result = await getPool().query<{ name: string }>("select name from legislators where name not ilike 'vacant%'");
+  return result.rows.map((row) => row.name);
+}
+
+async function cursor(sourceId: string, query: string): Promise<Cursor> {
+  const result = await getPool().query<Cursor>(
+    "select etag, last_modified, next_due_at::text from feed_cursors where source_id = $1 and query = $2",
+    [sourceId, query],
+  );
+  return result.rows[0] || { etag: null, last_modified: null, next_due_at: null };
+}
+
+async function saveCursor(sourceId: string, query: string, patch: { etag?: string | null; lastModified?: string | null; http: number | null; items: number; error: string | null; delayMinutes: number }) {
+  const due = new Date(Date.now() + patch.delayMinutes * 60000).toISOString();
+  await getPool().query(
+    `insert into feed_cursors (source_id, query, etag, last_modified, fetched_at, next_due_at, http_status, item_count, error)
+     values ($1, $2, $3, $4, now(), $5, $6, $7, $8)
+     on conflict (source_id, query) do update set
+       etag = excluded.etag, last_modified = excluded.last_modified, fetched_at = now(),
+       next_due_at = excluded.next_due_at, http_status = excluded.http_status,
+       item_count = excluded.item_count, error = excluded.error`,
+    [sourceId, query, patch.etag ?? null, patch.lastModified ?? null, due, patch.http, patch.items, patch.error],
+  );
+}
+
+async function due(source: NewsSource, query: string): Promise<boolean> {
+  const row = await cursor(source.id, query);
+  if (!row.next_due_at) return true;
+  return new Date(row.next_due_at).getTime() <= Date.now();
+}
+
+const lastHit = new Map<string, number>();
+
+async function polite(url: string, delayMs: number) {
+  const host = hostOf(url) || url;
+  const wait = delayMs - (Date.now() - (lastHit.get(host) || 0));
+  if (wait > 0) await sleep(wait);
+  lastHit.set(host, Date.now());
+}
+
+async function pull(url: string, source: NewsSource, query: string, fetchImpl: typeof fetch, timeoutMs: number) {
+  const saved = await cursor(source.id, query);
+  const headers: Record<string, string> = {
+    "user-agent": CONFIG.settings.userAgent,
+    accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+  };
+  if (saved.etag) headers["if-none-match"] = saved.etag;
+  if (saved.last_modified) headers["if-modified-since"] = saved.last_modified;
+  await polite(url, CONFIG.settings.hostDelayMs);
+  const response = await fetchImpl(url, { headers, redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
+  return { response, saved };
+}
+
+async function storeItem(source: NewsSource, item: ReturnType<typeof parseFeed>[number], links: Array<{ id: string; match: "bill_number" | "bdr_number" | "keyword" }>) {
+  const domain = hostOf(item.publisherUrl) || (source.aggregator ? null : hostOf(item.url)) || source.domain;
+  const weight = itemWeight(source, domain);
+  const blocked = source.noAi || noAiDomain(domain);
+  const strongest = links.some((link) => link.match === "bill_number") ? "bill_number" : links.some((link) => link.match === "bdr_number") ? "bdr_number" : links[0]?.match ?? null;
+  const result = await getPool().query(
+    `insert into news_items (
+       url, source_id, source_name, source_domain, source_type, author, published_at, title, excerpt,
+       ai_summary, no_ai, source_weight, match_kind
+     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,null,$10,$11,$12)
+     on conflict (url) do update set
+       source_name = excluded.source_name,
+       source_domain = coalesce(excluded.source_domain, news_items.source_domain),
+       title = coalesce(excluded.title, news_items.title),
+       excerpt = coalesce(excluded.excerpt, news_items.excerpt),
+       author = coalesce(excluded.author, news_items.author),
+       published_at = coalesce(excluded.published_at, news_items.published_at),
+       source_weight = excluded.source_weight,
+       no_ai = excluded.no_ai,
+       ai_summary = case when excluded.no_ai then null else news_items.ai_summary end,
+       match_kind = coalesce(excluded.match_kind, news_items.match_kind),
+       fetched_at = now()
+     returning id`,
+    [item.url, source.id, item.publisherName || source.name, domain, source.itemType, item.author, item.publishedAt, item.title, item.excerpt, blocked, weight, strongest],
+  );
+  const id = result.rows[0].id as string;
+  for (const link of links) {
+    await getPool().query(
+      `insert into news_item_bills (news_item_id, bill_id, match) values ($1, $2, $3)
+       on conflict (news_item_id, bill_id) do update set match = case
+         when news_item_bills.match = 'bill_number' or excluded.match = 'bill_number' then 'bill_number'
+         when news_item_bills.match = 'bdr_number' or excluded.match = 'bdr_number' then 'bdr_number'
+         else excluded.match end`,
+      [id, link.id, link.match],
+    );
+  }
+  return links.length;
+}
+
+export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typeof fetch; includePerBill?: boolean; perBillBatch?: number } = {}): Promise<FetchReport> {
+  const started = Date.now();
+  const budget = options.budgetMs ?? CONFIG.settings.timeBudgetSeconds * 1000;
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const [catalog, names] = await Promise.all([bills(), legislatorNames()]);
+  const jobs: Array<{ source: NewsSource; query: string; url: string; focus: string | null }> = [];
+  for (const source of enabledSources("global")) jobs.push({ source, query: "", url: source.url, focus: null });
+  if (options.includePerBill !== false) {
+    const numbered = catalog.filter((bill) => bill.bill_number).slice(0, options.perBillBatch ?? CONFIG.settings.perBillBatch);
+    for (const source of enabledSources("per_bill")) {
+      for (const bill of numbered) {
+        for (const term of queryTerms(bill)) {
+          jobs.push({ source, query: term, url: expandUrl(source.url, term), focus: bill.id });
+        }
+      }
+    }
+  }
+  const report: FetchReport = { feeds: [], stoppedEarly: false };
+  for (const job of jobs) {
+    if (Date.now() - started > budget) {
+      report.stoppedEarly = true;
+      break;
+    }
+    if (!(await due(job.source, job.query))) continue;
+    const entry = { id: job.source.id, name: job.source.name, query: job.query, http: null as number | null, items: 0, linked: 0, error: null as string | null };
+    try {
+      const { response } = await pull(job.url, job.source, job.query, fetchImpl, CONFIG.settings.requestTimeoutMs);
+      entry.http = response.status;
+      if (response.status === 304) {
+        await saveCursor(job.source.id, job.query, { http: 304, items: 0, error: null, delayMinutes: job.source.minIntervalMinutes, etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") });
+        report.feeds.push(entry);
+        continue;
+      }
+      if (response.status === 429) {
+        entry.error = "429, backing off";
+        await saveCursor(job.source.id, job.query, { http: 429, items: 0, error: entry.error, delayMinutes: Math.max(60, job.source.minIntervalMinutes * 2) });
+        report.feeds.push(entry);
+        continue;
+      }
+      if (!response.ok) {
+        entry.error = `HTTP ${response.status}`;
+        await saveCursor(job.source.id, job.query, { http: response.status, items: 0, error: entry.error, delayMinutes: job.source.minIntervalMinutes });
+        report.feeds.push(entry);
+        continue;
+      }
+      const xml = await response.text();
+      const items = parseFeed(xml, CONFIG.settings.excerptChars).slice(0, CONFIG.settings.maxItemsPerFeed);
+      entry.items = items.length;
+      for (const item of items) {
+        const haystack = `${item.title || ""} ${item.excerpt || ""}`;
+        let links = matchBills(haystack, catalog, item.publishedAt, CONFIG.settings.billMatchSince);
+        if (job.focus) links = links.filter((link) => link.id === job.focus);
+        if (job.source.scope === "per_bill" && links.length === 0) continue;
+        const anchored = links.some((link) => link.match === "bill_number" || link.match === "bdr_number");
+        if (!isLegislativeCoverage(haystack, { names, linked: anchored })) continue;
+        entry.linked += await storeItem(job.source, item, links);
+      }
+      await saveCursor(job.source.id, job.query, {
+        http: response.status,
+        items: items.length,
+        error: null,
+        delayMinutes: job.source.minIntervalMinutes,
+        etag: response.headers.get("etag"),
+        lastModified: response.headers.get("last-modified"),
+      });
+    } catch (error) {
+      entry.error = error instanceof Error ? error.message : "fetch failed";
+      await saveCursor(job.source.id, job.query, { http: entry.http, items: 0, error: entry.error, delayMinutes: job.source.minIntervalMinutes });
+    }
+    report.feeds.push(entry);
+  }
+  return report;
+}

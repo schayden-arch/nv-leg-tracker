@@ -1,0 +1,46 @@
+import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import pg from "pg";
+import { pgClientConfig } from "./pg-config.mjs";
+
+const url = process.env.DATABASE_URL?.trim() ?? "";
+if (url === "") {
+  console.log("post-migrate: no DATABASE_URL, nothing to do");
+  process.exit(0);
+}
+
+const client = new pg.Client(pgClientConfig(process.env.DATABASE_URL_UNPOOLED?.trim() || url));
+await client.connect();
+let bills = 0;
+try {
+  bills = (await client.query("select count(*)::int as n from bills")).rows[0].n;
+} finally {
+  await client.end();
+}
+
+// The import resets seed-owned bill fields, so it only runs on an empty database.
+if (bills === 0) {
+  console.log("post-migrate: empty database, importing seed/");
+  const run = spawnSync(process.execPath, ["scripts/import-seed.mjs"], { stdio: "inherit", env: process.env });
+  if (run.status !== 0) process.exit(run.status ?? 1);
+} else {
+  console.log(`post-migrate: ${bills} bills present, seed import skipped`);
+}
+
+const photos = JSON.parse(await readFile("data/legislator-photos.json", "utf8"));
+const db = new pg.Client(pgClientConfig(process.env.DATABASE_URL_UNPOOLED?.trim() || url));
+await db.connect();
+try {
+  let filled = 0;
+  for (const row of photos.legislators) {
+    if (!row.photo_source_url || !row.airtable_id) continue;
+    const result = await db.query(
+      "update legislators set photo_source_url = $2 where airtable_id = $1 and photo_source_url is null",
+      [row.airtable_id, row.photo_source_url],
+    );
+    filled += result.rowCount ?? 0;
+  }
+  console.log(`post-migrate: photo sources filled for ${filled} legislators`);
+} finally {
+  await db.end();
+}

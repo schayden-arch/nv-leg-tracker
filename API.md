@@ -1,0 +1,210 @@
+# Ingest API
+
+Daily scans run outside this app. They post changes here. The app does not call X or a language model. It does fetch public RSS and Atom feeds when `POST /api/jobs/fetch-news` is called.
+
+When the app is published, Grok Build sign-in sits in front of every route. A scanner also sends a Grok Build API key in `x-cursor-app-token`. That header gets the request through the sign-in gate. It is not a substitute for the ingest token below. Locally there is no gate, so only the ingest token is checked.
+
+## Auth
+
+```
+Authorization: Bearer $INGEST_TOKEN
+Content-Type: application/json
+```
+
+`INGEST_TOKEN` is an environment variable. It is not in the repository. If it is unset, every ingest call is rejected. Comparison is timing-safe. A missing or wrong token returns `401`.
+
+```json
+{ "error": "unauthorized" }
+```
+
+Position, priority, notes, files, tasks, projects, pages, reminders, checklists, and saved views are human-only. Sending any of those fields to an ingest route fails the item and writes nothing:
+
+```json
+{ "ok": false, "error": "human-only fields cannot be ingested: position, priority, notes" }
+```
+
+## Shape
+
+Send one object, or many:
+
+```json
+{ "items": [ { "...": "..." }, { "...": "..." } ] }
+```
+
+A single object returns one result. If that one item fails, the HTTP status is 400. A batch returns 200 even when some items fail:
+
+```json
+{
+  "ok": false,
+  "results": [
+    { "ok": true, "id": "…", "action": "updated", "changed": ["status"] },
+    { "ok": false, "error": "bill not found for AB9999" }
+  ]
+}
+```
+
+`action` is `created`, `updated`, or `unchanged`. Only keys present in the JSON are written. Omitted keys stay as they are. Re-posting the same payload is safe.
+
+## Bills
+
+`POST /api/ingest/bills`
+
+Upsert by `bdrNumber`. If `billNumber` is sent, an existing row with that bill number is the same target. If the two keys point at different rows, the item returns a conflict and neither row changes.
+
+Create requires `bdrNumber`. A new row starts as status `BDR` unless `status` is sent. A status change appends `status_history` and a change-log row. Every other changed field is a change-log row with source `ingest`.
+
+```json
+{
+  "bdrNumber": "54 21",
+  "bdrRaw": "54-21",
+  "billNumber": "AB104",
+  "title": "Revises provisions relating to health care.",
+  "requester": "Assemblymember Example",
+  "house": "Assembly",
+  "requesterType": "Legislator",
+  "status": "Introduced",
+  "textPosted": true,
+  "plainEnglishSummary": "Short read of the posted text.",
+  "proBusinessLens": "What the text changes for businesses.",
+  "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/AB104",
+  "dateRequested": "2026-08-01",
+  "lastChecked": "2026-12-14",
+  "governorAgenda": false,
+  "fiscalNote": "Yes",
+  "fiscalNoteDetail": "The fiscal note on page 1, copied verbatim.",
+  "issueTags": ["Health Care"],
+  "sponsorName": "Erica P. Roth",
+  "committeeName": "Assembly Commerce and Labor"
+}
+```
+
+Allowed values:
+
+- `house`: Assembly, Senate, Other
+- `requesterType`: Legislator, Committee, Governor, Agency, Local Government, Other
+- `status`: BDR, Prefiled, Introduced, In Committee, Passed Committee, Passed House of Origin, In Second House, Passed Both, Enrolled, Signed, Vetoed, Died, Withdrawn
+- `fiscalNote`: Yes, No, Unknown
+- `issueTags`: Taxes, Business Regulation, Insurance and Liability, Labor, Elections and Voting, Energy and Data Centers, Guns, Education, Health Care, Immigration, Other
+
+`sponsorLegislatorId` may be sent instead of `sponsorName`. The name must match one legislator. Sending a sponsor replaces the primary sponsor and leaves cosponsors in place. `committeeName` sets the current referral. An unknown committee name is created.
+
+A partial update, which does not touch the title, sponsor, or notes:
+
+```json
+{ "bdrNumber": "54 21", "lastChecked": "2026-12-15" }
+```
+
+```json
+{ "ok": true, "id": "…", "action": "updated", "changed": ["last_checked"], "warnings": [] }
+```
+
+Posting that body again returns `"action": "unchanged"`.
+
+## Signals
+
+`POST /api/ingest/signals`
+
+Upsert by `url`.
+
+```json
+{
+  "url": "https://thenevadaindependent.com/article/example",
+  "signal": "Headline as the scan saw it",
+  "source": "News",
+  "date": "2026-12-11",
+  "matched": false,
+  "notes": "BDR number not in the story.",
+  "bdrNumber": "23 704"
+}
+```
+
+`source` is X, News, Press Release, or Other. `bdrNumber` or `billNumber` links a bill. Omit both to leave the link alone. Send JSON `null` for both to clear it. `matched` stays false until the scan is sure.
+
+## Social posts
+
+`POST /api/ingest/social-posts`
+
+Upsert by `url`. This is the only way posts enter the app.
+
+```json
+{
+  "url": "https://x.com/example/status/1",
+  "authorHandle": "example",
+  "authorType": "reporter",
+  "text": "What the post said.",
+  "postedAt": "2026-12-11T18:04:00Z",
+  "engagement": { "likes": 12, "reposts": 3, "replies": 1, "quotes": 0 },
+  "sentiment": "neutral",
+  "sentimentScore": 0.05,
+  "billNumbers": ["AB104"],
+  "bdrNumbers": ["54 21"]
+}
+```
+
+- `authorType`: reporter, legislator, org, other. Required when the URL is new.
+- `sentiment`: positive, negative, or neutral.
+- `sentimentScore`: number from -1 to 1.
+- Engagement counts are integers, zero or greater.
+- `billNumbers` and `bdrNumbers`, when either key is present, replace the post's bill links. Omit both to leave links alone.
+
+## Hearings
+
+`POST /api/ingest/hearings`
+
+Upsert by committee name plus `startsAt`. Same committee and same timestamp is the same hearing. Agenda items are the bills on that hearing. Votes hang off the hearing and store one row per member.
+
+```json
+{
+  "committee": "Assembly Commerce and Labor",
+  "startsAt": "2027-02-04T09:00:00-08:00",
+  "type": "Hearing",
+  "event": "Sample hearing posted by the scan",
+  "outcome": null,
+  "notes": "Not an official NELIS agenda.",
+  "agenda": [
+    { "billNumber": "AB104", "bdrNumber": "54 21", "sortOrder": 1 }
+  ],
+  "votes": [
+    {
+      "billNumber": "AB104",
+      "outcome": "Do pass",
+      "yea": 8,
+      "nay": 5,
+      "takenAt": "2027-02-04T11:10:00-08:00",
+      "members": [
+        { "legislator": "Erica P. Roth", "vote": "yea" }
+      ]
+    }
+  ]
+}
+```
+
+`type` is Hearing, Work Session, or Floor Vote. Member `vote` is yea, nay, excused, absent, or not_voting. `agenda` replaces the agenda when the key is present. `members` replaces that vote's member rows when the key is present. Other vote fields update only when sent.
+
+An unknown committee name is created. An unknown bill number fails that hearing item.
+
+## POST /api/ingest/news
+
+Upserts one story into the same ranked feed as the RSS fetch. Keyed by `url`. Only sent fields change.
+
+```json
+{
+  "url": "https://example.com/story",
+  "source": "The Nevada Independent",
+  "sourceType": "news",
+  "author": "Jane Reporter",
+  "publishedAt": "2026-12-02T15:00:00Z",
+  "title": "AB104 clears committee",
+  "excerpt": "The bill moved.",
+  "sentiment": "support",
+  "aiSummary": "One or two sentences from the outside scan.",
+  "billNumbers": ["AB104"],
+  "bdrNumbers": ["52-596"]
+}
+```
+
+`sourceType` is news, press_release, op_ed, or social. `sentiment` is support, oppose, neutral, or mixed. A story that is not Nevada legislative or political coverage is rejected, unless `billNumbers` or `bdrNumbers` ties it to a tracked bill. Sports, crime, entertainment, and national-only items are not stored. A summary for a Nevada Appeal URL is dropped: that publisher's text is never stored as an AI summary. Social posts still go to `POST /api/ingest/social-posts`, which now also accepts `aiSummary`.
+
+## POST /api/jobs/fetch-news
+
+Same bearer token. There is no in-app scheduler, so an outside job calls this. `?perBill=0` fetches only the standing feeds. A run stops at its time budget and continues on the next call. Items that are not Nevada legislative or political coverage are skipped. The Nevada Independent stays the highest-weighted source.

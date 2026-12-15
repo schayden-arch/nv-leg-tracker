@@ -1,0 +1,82 @@
+export const STATUS_ORDER = [
+  "BDR",
+  "Prefiled",
+  "Introduced",
+  "In Committee",
+  "Passed Committee",
+  "Passed House of Origin",
+  "In Second House",
+  "Passed Both",
+  "Enrolled",
+  "Signed",
+  "Vetoed",
+  "Died",
+  "Withdrawn",
+] as const;
+
+export const SESSION = {
+  stateOfTheState: "2027-01-13",
+  convenes: "2027-02-01",
+  sineDie: "2027-05-31",
+};
+
+export function pacificToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export function daysUntil(isoDate: string, now = new Date()): number {
+  const today = Date.parse(`${pacificToday(now)}T00:00:00Z`);
+  const target = Date.parse(`${isoDate}T00:00:00Z`);
+  return Math.round((target - today) / 86400000);
+}
+
+export function formatDay(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const day = iso.slice(0, 10);
+  const date = new Date(`${day}T12:00:00-08:00`);
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+export function formatWhen(value: string | Date | null | undefined): string {
+  if (!value) return "—";
+  const date = value instanceof Date ? value : new Date(value);
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export function billSlug(bill: { bill_number: string | null; bdr_number: string }): string {
+  if (bill.bill_number) return bill.bill_number;
+  return `bdr-${bill.bdr_number.replace(/ /g, "~")}`;
+}
+
+export function billHref(bill: { bill_number: string | null; bdr_number: string }): string {
+  return `/bills/${billSlug(bill)}`;
+}
+
+export function committeeSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function countdownLabel(days: number): string {
+  if (days > 1) return `${days} days`;
+  if (days === 1) return "Tomorrow";
+  if (days === 0) return "Today";
+  if (days === -1) return "Yesterday";
+  return `${Math.abs(days)} days ago`;
+}

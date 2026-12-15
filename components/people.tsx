@@ -1,0 +1,57 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { PersonPhoto } from "@/components/avatar";
+import { PartyBadge } from "@/components/ui";
+
+export type PersonCard = {
+  id: string;
+  name: string;
+  house: string | null;
+  district: number | null;
+  party: string | null;
+  photo: boolean;
+  leadership_role: string | null;
+  sponsored: number;
+  chairs: string | null;
+};
+
+export function PeopleGrid({ people }: { people: PersonCard[] }) {
+  const [q, setQ] = useState("");
+  const [party, setParty] = useState("");
+  const [house, setHouse] = useState("");
+  const shown = useMemo(
+    () => people.filter((person) => (!q || person.name.toLowerCase().includes(q.toLowerCase())) && (!party || person.party === party) && (!house || person.house === house)),
+    [people, q, party, house],
+  );
+  return (
+    <div>
+      <div className="filterbar">
+        <input className="input" placeholder="Find a member" value={q} onChange={(event) => setQ(event.target.value)} />
+        <div className="segmented">
+          {["", "Senate", "Assembly"].map((item) => <button key={item || "all"} type="button" className={house === item ? "on" : ""} onClick={() => setHouse(item)}>{item || "Both"}</button>)}
+        </div>
+        <div className="segmented">
+          {["", "Democratic", "Republican", "Nonpartisan", "Vacant"].map((item) => <button key={item || "any"} type="button" className={party === item ? "on" : ""} onClick={() => setParty(item)}>{item || "Any party"}</button>)}
+        </div>
+        <span className="faint">{shown.length} shown</span>
+      </div>
+      <div className="people-grid">
+        {shown.map((person) => (
+          <Link key={person.id} href={`/legislators/${person.id}`} className={`person-card card${person.party ? ` party-${person.party}` : ""}`}>
+            <div className="person-photo"><PersonPhoto id={person.id} name={person.name} hasPhoto={person.photo} priority={person.district != null && person.district <= 8} /></div>
+            <div className="person-body">
+              <div className="person-name">
+                <PartyBadge party={person.party} />
+                <strong title={person.name}>{person.name}</strong>
+              </div>
+              <span className="meta" title={`${person.house || "Member"} · District ${person.district ?? "—"}`}>{person.house || "Member"} · District {person.district ?? "—"}</span>
+              <span className="role" title={person.leadership_role || person.chairs || `${person.sponsored} requests`}>{person.leadership_role || person.chairs || `${person.sponsored} requests`}</span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

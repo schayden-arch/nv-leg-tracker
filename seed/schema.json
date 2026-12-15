@@ -1,0 +1,2740 @@
+{
+  "baseId": "appQIr5iAXqbXScnD",
+  "exportedAt": "2026-12-14 (America/Los_Angeles)",
+  "tables": [
+    {
+      "id": "tblR03NjdBJPlPxqd",
+      "name": "Bills and BDRs",
+      "primaryFieldId": "fldNHkDFHlsJzXtD8",
+      "description": "One row per bill draft request for the 84th Session (2027). The same row stays when the request becomes a bill. Source: NELIS.",
+      "fields": [
+        {
+          "id": "fldNHkDFHlsJzXtD8",
+          "name": "BDR Number",
+          "type": "singleLineText",
+          "description": "BDR number written with a space, for example 57 678. Holds the bill number only when no BDR exists.",
+          "primary": true
+        },
+        {
+          "id": "fld7bdVeE0ujwGZPr",
+          "name": "Bill Number",
+          "type": "singleLineText",
+          "description": "Bill number once introduced or prefiled, for example AB102."
+        },
+        {
+          "id": "fldiAtWixPvsIIQ0K",
+          "name": "Title or Summary",
+          "type": "multilineText",
+          "description": "Summary as NELIS lists it."
+        },
+        {
+          "id": "fldXGH7IIFGNnYiwV",
+          "name": "Requester",
+          "type": "singleLineText",
+          "description": "Requester as NELIS lists it."
+        },
+        {
+          "id": "fldXVRm9ASkmg3IDj",
+          "name": "House",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selLQ4YPng0nDNUNM",
+                "name": "Assembly",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selIgwcwwzx4Zaxhy",
+                "name": "Senate",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel1O19g7fyXGVrIv",
+                "name": "Other",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selLQ4YPng0nDNUNM",
+              "name": "Assembly"
+            },
+            {
+              "id": "selIgwcwwzx4Zaxhy",
+              "name": "Senate"
+            },
+            {
+              "id": "sel1O19g7fyXGVrIv",
+              "name": "Other"
+            }
+          ]
+        },
+        {
+          "id": "fldIqLUrWCPUk8vSs",
+          "name": "Requester Type",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selFsbyjB9kjj1QLI",
+                "name": "Legislator",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selgrR0iASKYFHoTC",
+                "name": "Committee",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selr71ml3ucPT1KPW",
+                "name": "Governor",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel7iChz5OzDMtqYJ",
+                "name": "Agency",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selCpMl9tx76hd42G",
+                "name": "Local Government",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seluAT309Z38wnKaz",
+                "name": "Other",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selFsbyjB9kjj1QLI",
+              "name": "Legislator"
+            },
+            {
+              "id": "selgrR0iASKYFHoTC",
+              "name": "Committee"
+            },
+            {
+              "id": "selr71ml3ucPT1KPW",
+              "name": "Governor"
+            },
+            {
+              "id": "sel7iChz5OzDMtqYJ",
+              "name": "Agency"
+            },
+            {
+              "id": "selCpMl9tx76hd42G",
+              "name": "Local Government"
+            },
+            {
+              "id": "seluAT309Z38wnKaz",
+              "name": "Other"
+            }
+          ]
+        },
+        {
+          "id": "fld1loGDrd3p5xLuo",
+          "name": "Status",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "seltECsGn4ZX1Nxnm",
+                "name": "BDR",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel2p60KPkyqos7cI",
+                "name": "Prefiled",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selREyKKmZAVNSCpR",
+                "name": "Introduced",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selFUbcOX4vByzS9B",
+                "name": "In Committee",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selsLJXhZdD2z7mRI",
+                "name": "Passed Committee",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selWS7D1Q4sK6v83w",
+                "name": "Passed House of Origin",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selz6mXO4YShL3Pv9",
+                "name": "In Second House",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selMnnrha7cQZthS0",
+                "name": "Passed Both",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selm8i8eB3wewWm3a",
+                "name": "Enrolled",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seluy3VqL9UVy3Ey2",
+                "name": "Signed",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selRHiWsRyypeQCZc",
+                "name": "Vetoed",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sela9Odykm2sXKmyi",
+                "name": "Died",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel0wBjCAkp1RTouP",
+                "name": "Withdrawn",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "seltECsGn4ZX1Nxnm",
+              "name": "BDR"
+            },
+            {
+              "id": "sel2p60KPkyqos7cI",
+              "name": "Prefiled"
+            },
+            {
+              "id": "selREyKKmZAVNSCpR",
+              "name": "Introduced"
+            },
+            {
+              "id": "selFUbcOX4vByzS9B",
+              "name": "In Committee"
+            },
+            {
+              "id": "selsLJXhZdD2z7mRI",
+              "name": "Passed Committee"
+            },
+            {
+              "id": "selWS7D1Q4sK6v83w",
+              "name": "Passed House of Origin"
+            },
+            {
+              "id": "selz6mXO4YShL3Pv9",
+              "name": "In Second House"
+            },
+            {
+              "id": "selMnnrha7cQZthS0",
+              "name": "Passed Both"
+            },
+            {
+              "id": "selm8i8eB3wewWm3a",
+              "name": "Enrolled"
+            },
+            {
+              "id": "seluy3VqL9UVy3Ey2",
+              "name": "Signed"
+            },
+            {
+              "id": "selRHiWsRyypeQCZc",
+              "name": "Vetoed"
+            },
+            {
+              "id": "sela9Odykm2sXKmyi",
+              "name": "Died"
+            },
+            {
+              "id": "sel0wBjCAkp1RTouP",
+              "name": "Withdrawn"
+            }
+          ]
+        },
+        {
+          "id": "fldtcbPwFA7nuszsC",
+          "name": "Fiscal Note",
+          "type": "singleSelect",
+          "description": "Yes when the bill text shows any fiscal effect on local government, the state, or the State Highway Fund. Unknown until text is posted.",
+          "config": {
+            "choices": [
+              {
+                "id": "selm1WVJGO55dYqwo",
+                "name": "Yes",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seld3yEJEzjtguX32",
+                "name": "No",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selEZX4qBO0gtkhv4",
+                "name": "Unknown",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selm1WVJGO55dYqwo",
+              "name": "Yes"
+            },
+            {
+              "id": "seld3yEJEzjtguX32",
+              "name": "No"
+            },
+            {
+              "id": "selEZX4qBO0gtkhv4",
+              "name": "Unknown"
+            }
+          ]
+        },
+        {
+          "id": "fldSOnNYvOqid5Xjy",
+          "name": "Fiscal Note Detail",
+          "type": "multilineText",
+          "description": "Fiscal note line copied from the bill text."
+        },
+        {
+          "id": "fldTC1Zoa0IO6dghF",
+          "name": "Text Posted",
+          "type": "checkbox",
+          "config": {
+            "icon": "check",
+            "color": "greenBright"
+          }
+        },
+        {
+          "id": "fldZIrsvtQAhDCoJi",
+          "name": "Issue Tags",
+          "type": "multipleSelects",
+          "config": {
+            "choices": [
+              {
+                "id": "sel2EXYdqNgjgFZhF",
+                "name": "Taxes",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selYjdqUJi6b4xeyt",
+                "name": "Business Regulation",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selpRI0GcqwoBdGLO",
+                "name": "Insurance and Liability",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selIgOjK5xMjqhb3I",
+                "name": "Labor",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selkYz9quAs8PN7ZT",
+                "name": "Elections and Voting",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selmzLeOdNGIsma0D",
+                "name": "Energy and Data Centers",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selatex8Ae8ks0xtV",
+                "name": "Guns",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selomt3fMTNIxzugo",
+                "name": "Education",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selM5StLsam3dUIp3",
+                "name": "Health Care",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seltsKpGSd8dOLEiH",
+                "name": "Immigration",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selNVuM22fxFW573z",
+                "name": "Other",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "sel2EXYdqNgjgFZhF",
+              "name": "Taxes"
+            },
+            {
+              "id": "selYjdqUJi6b4xeyt",
+              "name": "Business Regulation"
+            },
+            {
+              "id": "selpRI0GcqwoBdGLO",
+              "name": "Insurance and Liability"
+            },
+            {
+              "id": "selIgOjK5xMjqhb3I",
+              "name": "Labor"
+            },
+            {
+              "id": "selkYz9quAs8PN7ZT",
+              "name": "Elections and Voting"
+            },
+            {
+              "id": "selmzLeOdNGIsma0D",
+              "name": "Energy and Data Centers"
+            },
+            {
+              "id": "selatex8Ae8ks0xtV",
+              "name": "Guns"
+            },
+            {
+              "id": "selomt3fMTNIxzugo",
+              "name": "Education"
+            },
+            {
+              "id": "selM5StLsam3dUIp3",
+              "name": "Health Care"
+            },
+            {
+              "id": "seltsKpGSd8dOLEiH",
+              "name": "Immigration"
+            },
+            {
+              "id": "selNVuM22fxFW573z",
+              "name": "Other"
+            }
+          ]
+        },
+        {
+          "id": "fldBwPvBZSNzNtCoc",
+          "name": "Priority",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selftuL8idTCU2DgQ",
+                "name": "High",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seliOLYa6hZI37ETb",
+                "name": "Medium",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selT7gYXNkVlQ0ise",
+                "name": "Low",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selleX7uco5mLFi5O",
+                "name": "None",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selftuL8idTCU2DgQ",
+              "name": "High"
+            },
+            {
+              "id": "seliOLYa6hZI37ETb",
+              "name": "Medium"
+            },
+            {
+              "id": "selT7gYXNkVlQ0ise",
+              "name": "Low"
+            },
+            {
+              "id": "selleX7uco5mLFi5O",
+              "name": "None"
+            }
+          ]
+        },
+        {
+          "id": "fldgV6B8cK6cSFRKE",
+          "name": "Position",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selUihPrwcy4Qbjuh",
+                "name": "Support",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selEyoye1X1W2pdll",
+                "name": "Oppose",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selzTbUogszCaKesY",
+                "name": "Watch",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel8bVrg92v6LQPTD",
+                "name": "Neutral",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selUu6pZnwrgEXNX5",
+                "name": "Undecided",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selUihPrwcy4Qbjuh",
+              "name": "Support"
+            },
+            {
+              "id": "selEyoye1X1W2pdll",
+              "name": "Oppose"
+            },
+            {
+              "id": "selzTbUogszCaKesY",
+              "name": "Watch"
+            },
+            {
+              "id": "sel8bVrg92v6LQPTD",
+              "name": "Neutral"
+            },
+            {
+              "id": "selUu6pZnwrgEXNX5",
+              "name": "Undecided"
+            }
+          ]
+        },
+        {
+          "id": "fldy3Nge0XLkay6PE",
+          "name": "Plain English Summary",
+          "type": "multilineText"
+        },
+        {
+          "id": "fld3SwiyunZ41IVuO",
+          "name": "Pro Business Lens",
+          "type": "multilineText"
+        },
+        {
+          "id": "fld2yB5EJPqUas0Hz",
+          "name": "NELIS Link",
+          "type": "url",
+          "description": "Bill overview page on NELIS once a bill number exists."
+        },
+        {
+          "id": "fldUEjoCMF05unuKJ",
+          "name": "Date Requested",
+          "type": "date",
+          "config": {
+            "dateFormat": {
+              "name": "us",
+              "format": "M/D/YYYY"
+            }
+          }
+        },
+        {
+          "id": "fldb4n0icXvcJ31AV",
+          "name": "Last Checked",
+          "type": "date",
+          "config": {
+            "dateFormat": {
+              "name": "us",
+              "format": "M/D/YYYY"
+            }
+          }
+        },
+        {
+          "id": "fldCO5u5rRLfxGvJg",
+          "name": "Governor Agenda",
+          "type": "checkbox",
+          "description": "Checked only when the Office of the Governor requested it and the bill carries a fiscal note.",
+          "config": {
+            "icon": "flag",
+            "color": "orangeBright"
+          }
+        },
+        {
+          "id": "fld54kxhAukudw1gy",
+          "name": "Notes",
+          "type": "multilineText"
+        },
+        {
+          "id": "fldjeYqhmWRr3fzPD",
+          "name": "Sponsor",
+          "type": "multipleRecordLinks",
+          "description": "Linked legislator when the requester is a current member.",
+          "config": {
+            "linkedTableId": "tblIYxzyAzvsypDeb",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fld2nCKY7fs938t8P"
+          },
+          "linkedTableId": "tblIYxzyAzvsypDeb",
+          "linkedTableName": "Legislators",
+          "inverseLinkFieldId": "fld2nCKY7fs938t8P"
+        },
+        {
+          "id": "fld7URMMvhuBxW7sP",
+          "name": "Current Committee",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblPaIjUVgAxk2HIf",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fld43rrrA15gWxMOC"
+          },
+          "linkedTableId": "tblPaIjUVgAxk2HIf",
+          "linkedTableName": "Committees",
+          "inverseLinkFieldId": "fld43rrrA15gWxMOC"
+        },
+        {
+          "id": "fldW041vRkchT9jVd",
+          "name": "Hearings and Votes",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblecERs0dnAYfRHC",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldQ9cXEYDJ6464CP"
+          },
+          "linkedTableId": "tblecERs0dnAYfRHC",
+          "linkedTableName": "Hearings and Votes",
+          "inverseLinkFieldId": "fldQ9cXEYDJ6464CP"
+        },
+        {
+          "id": "fldxro8b8trr1HjQD",
+          "name": "Stakeholders",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblVHpHJvLKLRBARt",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldiTfl5pYVpR9sXp"
+          },
+          "linkedTableId": "tblVHpHJvLKLRBARt",
+          "linkedTableName": "Stakeholders",
+          "inverseLinkFieldId": "fldiTfl5pYVpR9sXp"
+        },
+        {
+          "id": "fldDtZsrXUkBvVZyN",
+          "name": "Tasks and Testimony",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tbldpMxtUZAZrjKW2",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldknarlansenXLpB"
+          },
+          "linkedTableId": "tbldpMxtUZAZrjKW2",
+          "linkedTableName": "Tasks and Testimony",
+          "inverseLinkFieldId": "fldknarlansenXLpB"
+        },
+        {
+          "id": "fldwZfssKEWwRN4AH",
+          "name": "Signals",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblD1yOpAZIGERK9N",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldg2ScJJD7yrXKmn"
+          },
+          "linkedTableId": "tblD1yOpAZIGERK9N",
+          "linkedTableName": "Signals",
+          "inverseLinkFieldId": "fldg2ScJJD7yrXKmn"
+        },
+        {
+          "id": "fldAfpOfPPc6jvXhd",
+          "name": "Next Hearing",
+          "type": "rollup",
+          "description": "Earliest linked hearing, work session, or vote dated today or later.",
+          "config": {
+            "isValid": true,
+            "recordLinkFieldId": "fldW041vRkchT9jVd",
+            "fieldIdInLinkedTable": "fldqNim9EsxCHBDXP",
+            "referencedFieldIds": [],
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": ">=",
+                  "operands": [
+                    "fldqNim9EsxCHBDXP",
+                    {
+                      "mode": "today",
+                      "timeZone": "America/Los_Angeles"
+                    }
+                  ]
+                }
+              ]
+            },
+            "result": {
+              "type": "date",
+              "options": {
+                "dateFormat": {
+                  "name": "us",
+                  "format": "M/D/YYYY"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "fldSvbIMXXooGbuQB",
+          "name": "Open Tasks",
+          "type": "count",
+          "description": "Linked tasks not marked Done.",
+          "config": {
+            "isValid": true,
+            "recordLinkFieldId": "fldDtZsrXUkBvVZyN",
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "!=",
+                  "operands": [
+                    "fldsoJ4okB0tYtiBL",
+                    "seloMCToVS9l9N5kT"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "fldoRPPBnEcsmzdjj",
+          "name": "Last Vote Date",
+          "type": "rollup",
+          "description": "Most recent linked work session or floor vote.",
+          "config": {
+            "isValid": true,
+            "recordLinkFieldId": "fldW041vRkchT9jVd",
+            "fieldIdInLinkedTable": "fldqNim9EsxCHBDXP",
+            "referencedFieldIds": [],
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isAnyOf",
+                  "operands": [
+                    "fldwVYr6l246hLuPC",
+                    [
+                      "selSX79npWdneN2FJ",
+                      "selSMJteSD03He8PR"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "result": {
+              "type": "date",
+              "options": {
+                "dateFormat": {
+                  "name": "us",
+                  "format": "M/D/YYYY"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "fldHWyHR6ElXUY7Ng",
+          "name": "Vote Results",
+          "type": "rollup",
+          "description": "Every linked work session and floor vote with date, outcome, and count.",
+          "config": {
+            "isValid": true,
+            "recordLinkFieldId": "fldW041vRkchT9jVd",
+            "fieldIdInLinkedTable": "fldz1G9tyHtpdsBQJ",
+            "referencedFieldIds": [],
+            "result": {
+              "type": "singleLineText"
+            }
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "viwPKi2JOhaFR2w5z",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwwKaxmbbw2BWRbs",
+          "name": "Dashboard",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isNoneOf",
+                  "operands": [
+                    "fld1loGDrd3p5xLuo",
+                    [
+                      "sel0wBjCAkp1RTouP",
+                      "sela9Odykm2sXKmyi",
+                      "selRHiWsRyypeQCZc"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldAfpOfPPc6jvXhd",
+                "direction": "asc"
+              },
+              {
+                "fieldId": "fldBwPvBZSNzNtCoc",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fld1loGDrd3p5xLuo",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fld7URMMvhuBxW7sP",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwrlMTh6IqfIPker",
+          "name": "By Position",
+          "type": "kanban",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isNoneOf",
+                  "operands": [
+                    "fld1loGDrd3p5xLuo",
+                    [
+                      "sel0wBjCAkp1RTouP",
+                      "sela9Odykm2sXKmyi"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldBwPvBZSNzNtCoc",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldBwPvBZSNzNtCoc",
+              "fldAfpOfPPc6jvXhd"
+            ],
+            "type": "kanban"
+          }
+        },
+        {
+          "id": "viwEmZElhYdjJfpIz",
+          "name": "By Priority",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isNotEmpty",
+                  "operands": [
+                    "fldBwPvBZSNzNtCoc"
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldAfpOfPPc6jvXhd",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [
+              {
+                "fieldId": "fldBwPvBZSNzNtCoc",
+                "direction": "asc"
+              }
+            ],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwK19iQOFaf3o3bt",
+          "name": "By Committee",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isNotEmpty",
+                  "operands": [
+                    "fld7URMMvhuBxW7sP"
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fld7bdVeE0ujwGZPr",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [
+              {
+                "fieldId": "fldXVRm9ASkmg3IDj",
+                "direction": "asc"
+              },
+              {
+                "fieldId": "fld7URMMvhuBxW7sP",
+                "direction": "asc"
+              }
+            ],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viw2HywYYsY6bZozr",
+          "name": "By Sponsor",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isNotEmpty",
+                  "operands": [
+                    "fldjeYqhmWRr3fzPD"
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldUEjoCMF05unuKJ",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [
+              {
+                "fieldId": "fldjeYqhmWRr3fzPD",
+                "direction": "asc"
+              }
+            ],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viw6W7d2qkX8XWryQ",
+          "name": "New This Week",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isWithin",
+                  "operands": [
+                    "fldUEjoCMF05unuKJ",
+                    {
+                      "mode": "pastWeek",
+                      "timeZone": "America/Los_Angeles"
+                    }
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldUEjoCMF05unuKJ",
+                "direction": "desc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwMXJeVagvSAAuNM",
+          "name": "Governor Agenda",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "=",
+                  "operands": [
+                    "fldCO5u5rRLfxGvJg",
+                    true
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fld7bdVeE0ujwGZPr",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwRBl7kQs6drg0fV",
+          "name": "Governor Requests",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "=",
+                  "operands": [
+                    "fldIqLUrWCPUk8vSs",
+                    "selr71ml3ucPT1KPW"
+                  ]
+                }
+              ]
+            },
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwH66RGOF0ubyE57",
+          "name": "No Text Yet",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "=",
+                  "operands": [
+                    "fldTC1Zoa0IO6dghF",
+                    false
+                  ]
+                },
+                {
+                  "operator": "!=",
+                  "operands": [
+                    "fld1loGDrd3p5xLuo",
+                    "sel0wBjCAkp1RTouP"
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldUEjoCMF05unuKJ",
+                "direction": "desc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwx9inGB0gODAzqG",
+          "name": "Withdrawn or Dead",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "isAnyOf",
+                  "operands": [
+                    "fld1loGDrd3p5xLuo",
+                    [
+                      "sel0wBjCAkp1RTouP",
+                      "sela9Odykm2sXKmyi",
+                      "selRHiWsRyypeQCZc"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldNHkDFHlsJzXtD8",
+              "fld7bdVeE0ujwGZPr",
+              "fldiAtWixPvsIIQ0K",
+              "fldXGH7IIFGNnYiwV",
+              "fldXVRm9ASkmg3IDj",
+              "fldIqLUrWCPUk8vSs",
+              "fld1loGDrd3p5xLuo",
+              "fldtcbPwFA7nuszsC",
+              "fldSOnNYvOqid5Xjy",
+              "fldTC1Zoa0IO6dghF",
+              "fldZIrsvtQAhDCoJi",
+              "fldBwPvBZSNzNtCoc",
+              "fldgV6B8cK6cSFRKE",
+              "fldy3Nge0XLkay6PE",
+              "fld3SwiyunZ41IVuO",
+              "fld2yB5EJPqUas0Hz",
+              "fldUEjoCMF05unuKJ",
+              "fldb4n0icXvcJ31AV",
+              "fldCO5u5rRLfxGvJg",
+              "fld54kxhAukudw1gy",
+              "fldjeYqhmWRr3fzPD",
+              "fld7URMMvhuBxW7sP",
+              "fldW041vRkchT9jVd",
+              "fldxro8b8trr1HjQD",
+              "fldDtZsrXUkBvVZyN",
+              "fldwZfssKEWwRN4AH",
+              "fldAfpOfPPc6jvXhd",
+              "fldSvbIMXXooGbuQB",
+              "fldoRPPBnEcsmzdjj",
+              "fldHWyHR6ElXUY7Ng"
+            ],
+            "groups": [
+              {
+                "fieldId": "fld1loGDrd3p5xLuo",
+                "direction": "asc"
+              }
+            ],
+            "type": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tblIYxzyAzvsypDeb",
+      "name": "Legislators",
+      "primaryFieldId": "fld1vlbXr4GHdiN1Y",
+      "description": "Members of the 84th Session (2027). Source: official rosters on leg.state.nv.us.",
+      "fields": [
+        {
+          "id": "fld1vlbXr4GHdiN1Y",
+          "name": "Name",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "fldLXYiRb3lG3z6Nd",
+          "name": "House",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selNk85X6ymSbFtDN",
+                "name": "Assembly",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selxCTJt9yTvkjTen",
+                "name": "Senate",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selNk85X6ymSbFtDN",
+              "name": "Assembly"
+            },
+            {
+              "id": "selxCTJt9yTvkjTen",
+              "name": "Senate"
+            }
+          ]
+        },
+        {
+          "id": "fldsx89iPMhHErcjv",
+          "name": "District",
+          "type": "number",
+          "config": {
+            "precision": 0
+          }
+        },
+        {
+          "id": "fldAl86Bg0ldJy2wK",
+          "name": "Party",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "sel4pSutTHywh3GjK",
+                "name": "Democratic",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selxrhTGWL6305yku",
+                "name": "Republican",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selyhbrktNft6lucf",
+                "name": "Nonpartisan",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel4A4joU0DsuP8uA",
+                "name": "Vacant",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "sel4pSutTHywh3GjK",
+              "name": "Democratic"
+            },
+            {
+              "id": "selxrhTGWL6305yku",
+              "name": "Republican"
+            },
+            {
+              "id": "selyhbrktNft6lucf",
+              "name": "Nonpartisan"
+            },
+            {
+              "id": "sel4A4joU0DsuP8uA",
+              "name": "Vacant"
+            }
+          ]
+        },
+        {
+          "id": "fldRjKfJoxyBY4SNy",
+          "name": "Leadership Role",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fld3F8MC9XVOmHw0o",
+          "name": "Counties",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldu0yGFuju48sScN",
+          "name": "Relationship",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selkerGlewTWa5J1I",
+                "name": "Ally",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel5IdmueDuQ8nV7M",
+                "name": "Persuadable",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel7abS3q0eWc8mV2",
+                "name": "Opposed",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seliSyQewqLTDEza8",
+                "name": "Unknown",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selkerGlewTWa5J1I",
+              "name": "Ally"
+            },
+            {
+              "id": "sel5IdmueDuQ8nV7M",
+              "name": "Persuadable"
+            },
+            {
+              "id": "sel7abS3q0eWc8mV2",
+              "name": "Opposed"
+            },
+            {
+              "id": "seliSyQewqLTDEza8",
+              "name": "Unknown"
+            }
+          ]
+        },
+        {
+          "id": "flduQBh01gL7hKOsq",
+          "name": "Staff Contact",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldYEaRIeMFNtaxy9",
+          "name": "NELIS Profile",
+          "type": "url"
+        },
+        {
+          "id": "fldKsipXtn2N4Vwsn",
+          "name": "Notes",
+          "type": "multilineText"
+        },
+        {
+          "id": "fld2nCKY7fs938t8P",
+          "name": "Sponsored Bills",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblR03NjdBJPlPxqd",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldjeYqhmWRr3fzPD"
+          },
+          "linkedTableId": "tblR03NjdBJPlPxqd",
+          "linkedTableName": "Bills and BDRs",
+          "inverseLinkFieldId": "fldjeYqhmWRr3fzPD"
+        },
+        {
+          "id": "fldaOt03pVJNhAcnR",
+          "name": "Chair Of",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblPaIjUVgAxk2HIf",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fld61AnofKmi1AD4E"
+          },
+          "linkedTableId": "tblPaIjUVgAxk2HIf",
+          "linkedTableName": "Committees",
+          "inverseLinkFieldId": "fld61AnofKmi1AD4E"
+        },
+        {
+          "id": "fldCpIqiPhr8oVZj0",
+          "name": "Vice Chair Of",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblPaIjUVgAxk2HIf",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fld5ZGL1kUyGYRFhv"
+          },
+          "linkedTableId": "tblPaIjUVgAxk2HIf",
+          "linkedTableName": "Committees",
+          "inverseLinkFieldId": "fld5ZGL1kUyGYRFhv"
+        },
+        {
+          "id": "fldAiJz2DAcCTG3O7",
+          "name": "Committees",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblPaIjUVgAxk2HIf",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldgTXWoCafC2o5hq"
+          },
+          "linkedTableId": "tblPaIjUVgAxk2HIf",
+          "linkedTableName": "Committees",
+          "inverseLinkFieldId": "fldgTXWoCafC2o5hq"
+        }
+      ],
+      "views": [
+        {
+          "id": "viwxo50nuztRyCXDR",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fld1vlbXr4GHdiN1Y",
+              "fldLXYiRb3lG3z6Nd",
+              "fldsx89iPMhHErcjv",
+              "fldAl86Bg0ldJy2wK",
+              "fldRjKfJoxyBY4SNy",
+              "fld3F8MC9XVOmHw0o",
+              "fldu0yGFuju48sScN",
+              "flduQBh01gL7hKOsq",
+              "fldYEaRIeMFNtaxy9",
+              "fldKsipXtn2N4Vwsn",
+              "fld2nCKY7fs938t8P",
+              "fldaOt03pVJNhAcnR",
+              "fldCpIqiPhr8oVZj0",
+              "fldAiJz2DAcCTG3O7"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwTsg1egnC2cdIwW",
+          "name": "By House and Party",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [
+              {
+                "fieldId": "fldsx89iPMhHErcjv",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fld1vlbXr4GHdiN1Y",
+              "fldLXYiRb3lG3z6Nd",
+              "fldsx89iPMhHErcjv",
+              "fldAl86Bg0ldJy2wK",
+              "fldRjKfJoxyBY4SNy",
+              "fld3F8MC9XVOmHw0o",
+              "fldu0yGFuju48sScN",
+              "flduQBh01gL7hKOsq",
+              "fldYEaRIeMFNtaxy9",
+              "fldKsipXtn2N4Vwsn",
+              "fld2nCKY7fs938t8P",
+              "fldaOt03pVJNhAcnR",
+              "fldCpIqiPhr8oVZj0",
+              "fldAiJz2DAcCTG3O7"
+            ],
+            "groups": [
+              {
+                "fieldId": "fldLXYiRb3lG3z6Nd",
+                "direction": "asc"
+              },
+              {
+                "fieldId": "fldAl86Bg0ldJy2wK",
+                "direction": "asc"
+              }
+            ],
+            "type": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tblPaIjUVgAxk2HIf",
+      "name": "Committees",
+      "primaryFieldId": "fldfVpdLNDqreVofj",
+      "description": "Standing committees of the 84th Session (2027).",
+      "fields": [
+        {
+          "id": "fldfVpdLNDqreVofj",
+          "name": "Name",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "fldHgAisXFP3PKFdw",
+          "name": "House",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selCRt5RoUu04oSNY",
+                "name": "Assembly",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel6b1ticnQtfB0V2",
+                "name": "Senate",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sellEfACHFDgWp8en",
+                "name": "Joint",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selCRt5RoUu04oSNY",
+              "name": "Assembly"
+            },
+            {
+              "id": "sel6b1ticnQtfB0V2",
+              "name": "Senate"
+            },
+            {
+              "id": "sellEfACHFDgWp8en",
+              "name": "Joint"
+            }
+          ]
+        },
+        {
+          "id": "fldQuCyn048VEduRO",
+          "name": "Meeting Days",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldCkPxy0sVmZLxGq",
+          "name": "Room",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldesP9jjiWXQrxcf",
+          "name": "Agenda Link",
+          "type": "url"
+        },
+        {
+          "id": "fldBhDhwe781eZQYP",
+          "name": "Notes",
+          "type": "multilineText"
+        },
+        {
+          "id": "fld43rrrA15gWxMOC",
+          "name": "Bills",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblR03NjdBJPlPxqd",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fld7URMMvhuBxW7sP"
+          },
+          "linkedTableId": "tblR03NjdBJPlPxqd",
+          "linkedTableName": "Bills and BDRs",
+          "inverseLinkFieldId": "fld7URMMvhuBxW7sP"
+        },
+        {
+          "id": "fld61AnofKmi1AD4E",
+          "name": "Chair",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblIYxzyAzvsypDeb",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldaOt03pVJNhAcnR"
+          },
+          "linkedTableId": "tblIYxzyAzvsypDeb",
+          "linkedTableName": "Legislators",
+          "inverseLinkFieldId": "fldaOt03pVJNhAcnR"
+        },
+        {
+          "id": "fld5ZGL1kUyGYRFhv",
+          "name": "Vice Chair",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblIYxzyAzvsypDeb",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldCpIqiPhr8oVZj0"
+          },
+          "linkedTableId": "tblIYxzyAzvsypDeb",
+          "linkedTableName": "Legislators",
+          "inverseLinkFieldId": "fldCpIqiPhr8oVZj0"
+        },
+        {
+          "id": "fldgTXWoCafC2o5hq",
+          "name": "Members",
+          "type": "multipleRecordLinks",
+          "description": "All members including chair and vice chair.",
+          "config": {
+            "linkedTableId": "tblIYxzyAzvsypDeb",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldAiJz2DAcCTG3O7"
+          },
+          "linkedTableId": "tblIYxzyAzvsypDeb",
+          "linkedTableName": "Legislators",
+          "inverseLinkFieldId": "fldAiJz2DAcCTG3O7"
+        },
+        {
+          "id": "fldXwL9yZ8mIB9XLr",
+          "name": "Hearings and Votes",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblecERs0dnAYfRHC",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fld6N6Dcvwhvnq9Jd"
+          },
+          "linkedTableId": "tblecERs0dnAYfRHC",
+          "linkedTableName": "Hearings and Votes",
+          "inverseLinkFieldId": "fld6N6Dcvwhvnq9Jd"
+        }
+      ],
+      "views": [
+        {
+          "id": "viwz3Z6dlAEKb54gJ",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldfVpdLNDqreVofj",
+              "fldHgAisXFP3PKFdw",
+              "fldQuCyn048VEduRO",
+              "fldCkPxy0sVmZLxGq",
+              "fldesP9jjiWXQrxcf",
+              "fldBhDhwe781eZQYP",
+              "fld43rrrA15gWxMOC",
+              "fld61AnofKmi1AD4E",
+              "fld5ZGL1kUyGYRFhv",
+              "fldgTXWoCafC2o5hq",
+              "fldXwL9yZ8mIB9XLr"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tblecERs0dnAYfRHC",
+      "name": "Hearings and Votes",
+      "primaryFieldId": "fldyK8NH9anPO9ZhA",
+      "description": "Committee hearings, work sessions, and floor votes.",
+      "fields": [
+        {
+          "id": "fldyK8NH9anPO9ZhA",
+          "name": "Event",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "fldwVYr6l246hLuPC",
+          "name": "Type",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selaQfkri15q3FYrv",
+                "name": "Hearing",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selSX79npWdneN2FJ",
+                "name": "Work Session",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selSMJteSD03He8PR",
+                "name": "Floor Vote",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selaQfkri15q3FYrv",
+              "name": "Hearing"
+            },
+            {
+              "id": "selSX79npWdneN2FJ",
+              "name": "Work Session"
+            },
+            {
+              "id": "selSMJteSD03He8PR",
+              "name": "Floor Vote"
+            }
+          ]
+        },
+        {
+          "id": "fldqNim9EsxCHBDXP",
+          "name": "Date and Time",
+          "type": "dateTime",
+          "config": {
+            "dateFormat": {
+              "name": "us",
+              "format": "M/D/YYYY"
+            },
+            "timeFormat": {
+              "name": "12hour",
+              "format": "h:mma"
+            },
+            "timeZone": "America/Los_Angeles"
+          }
+        },
+        {
+          "id": "fldillFzU4TDvaYxN",
+          "name": "Outcome",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldhoSPiORDThAmxO",
+          "name": "Vote Count",
+          "type": "singleLineText",
+          "description": "For example 8 Yes, 3 No, 0 Excused."
+        },
+        {
+          "id": "fld8SjwaocfBQebif",
+          "name": "Notes",
+          "type": "multilineText"
+        },
+        {
+          "id": "fldQ9cXEYDJ6464CP",
+          "name": "Bills",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblR03NjdBJPlPxqd",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldW041vRkchT9jVd"
+          },
+          "linkedTableId": "tblR03NjdBJPlPxqd",
+          "linkedTableName": "Bills and BDRs",
+          "inverseLinkFieldId": "fldW041vRkchT9jVd"
+        },
+        {
+          "id": "fld6N6Dcvwhvnq9Jd",
+          "name": "Committee",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblPaIjUVgAxk2HIf",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldXwL9yZ8mIB9XLr"
+          },
+          "linkedTableId": "tblPaIjUVgAxk2HIf",
+          "linkedTableName": "Committees",
+          "inverseLinkFieldId": "fldXwL9yZ8mIB9XLr"
+        },
+        {
+          "id": "fldLCMzPEfh16PuxY",
+          "name": "Tasks and Testimony",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tbldpMxtUZAZrjKW2",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldlkWm7LwekNo2cV"
+          },
+          "linkedTableId": "tbldpMxtUZAZrjKW2",
+          "linkedTableName": "Tasks and Testimony",
+          "inverseLinkFieldId": "fldlkWm7LwekNo2cV"
+        },
+        {
+          "id": "fldz1G9tyHtpdsBQJ",
+          "name": "Vote Summary",
+          "type": "formula",
+          "description": "Date, type, outcome, and count for work sessions and floor votes.",
+          "config": {
+            "isValid": true,
+            "formula": "IF(AND({fldwVYr6l246hLuPC}!='Hearing',{fldwVYr6l246hLuPC}),DATETIME_FORMAT(SET_TIMEZONE({fldqNim9EsxCHBDXP},'America/Los_Angeles'),'M/D/YYYY')&' '&{fldwVYr6l246hLuPC}&': '&{fldillFzU4TDvaYxN}&' '&{fldhoSPiORDThAmxO},'')",
+            "referencedFieldIds": [
+              "fldwVYr6l246hLuPC",
+              "fldqNim9EsxCHBDXP",
+              "fldillFzU4TDvaYxN",
+              "fldhoSPiORDThAmxO"
+            ],
+            "result": {
+              "type": "singleLineText"
+            }
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "viwHNp0c9aoYytogh",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldyK8NH9anPO9ZhA",
+              "fldwVYr6l246hLuPC",
+              "fldqNim9EsxCHBDXP",
+              "fldillFzU4TDvaYxN",
+              "fldhoSPiORDThAmxO",
+              "fld8SjwaocfBQebif",
+              "fldQ9cXEYDJ6464CP",
+              "fld6N6Dcvwhvnq9Jd",
+              "fldLCMzPEfh16PuxY",
+              "fldz1G9tyHtpdsBQJ"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwNBowjLV2UFxVyl",
+          "name": "Hearing Calendar",
+          "type": "calendar",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldyK8NH9anPO9ZhA"
+            ],
+            "type": "calendar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tblVHpHJvLKLRBARt",
+      "name": "Stakeholders",
+      "primaryFieldId": "fldIwHoevuV0AVpy9",
+      "description": "Organizations and people with a stake in bills.",
+      "fields": [
+        {
+          "id": "fldIwHoevuV0AVpy9",
+          "name": "Name",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "fldB8lC0PkQBckIo8",
+          "name": "Type",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selCItslsB8G4lNUS",
+                "name": "Business Group",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selIaaFuEgTaaKBWH",
+                "name": "Trade Association",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selTddyfPQyskp1u2",
+                "name": "Advocacy Group",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selKDHr2SZDhlam94",
+                "name": "Client",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selBDLVGBtYNdyBEp",
+                "name": "Ally",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selGvNVOmYLoITLLI",
+                "name": "Opponent",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel6PvcSG4cnIPLy5",
+                "name": "Agency",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selcIpih4UNer2Tk8",
+                "name": "Local Government",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selRh6Y4wMkJObgXh",
+                "name": "Other",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selCItslsB8G4lNUS",
+              "name": "Business Group"
+            },
+            {
+              "id": "selIaaFuEgTaaKBWH",
+              "name": "Trade Association"
+            },
+            {
+              "id": "selTddyfPQyskp1u2",
+              "name": "Advocacy Group"
+            },
+            {
+              "id": "selKDHr2SZDhlam94",
+              "name": "Client"
+            },
+            {
+              "id": "selBDLVGBtYNdyBEp",
+              "name": "Ally"
+            },
+            {
+              "id": "selGvNVOmYLoITLLI",
+              "name": "Opponent"
+            },
+            {
+              "id": "sel6PvcSG4cnIPLy5",
+              "name": "Agency"
+            },
+            {
+              "id": "selcIpih4UNer2Tk8",
+              "name": "Local Government"
+            },
+            {
+              "id": "selRh6Y4wMkJObgXh",
+              "name": "Other"
+            }
+          ]
+        },
+        {
+          "id": "fldRExskHjDRqiBda",
+          "name": "Contact Person",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldzSIPqpd84UEjT7",
+          "name": "Notes",
+          "type": "multilineText"
+        },
+        {
+          "id": "fldiTfl5pYVpR9sXp",
+          "name": "Bills",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblR03NjdBJPlPxqd",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldxro8b8trr1HjQD"
+          },
+          "linkedTableId": "tblR03NjdBJPlPxqd",
+          "linkedTableName": "Bills and BDRs",
+          "inverseLinkFieldId": "fldxro8b8trr1HjQD"
+        }
+      ],
+      "views": [
+        {
+          "id": "viw1pyfcrvEiGgwwF",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldIwHoevuV0AVpy9",
+              "fldB8lC0PkQBckIo8",
+              "fldRExskHjDRqiBda",
+              "fldzSIPqpd84UEjT7",
+              "fldiTfl5pYVpR9sXp"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbldpMxtUZAZrjKW2",
+      "name": "Tasks and Testimony",
+      "primaryFieldId": "fldSHYXIpRd0MBJHZ",
+      "description": "Testimony, calls, alerts, and other work tied to bills and hearings.",
+      "fields": [
+        {
+          "id": "fldSHYXIpRd0MBJHZ",
+          "name": "Task",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "fldyEjErJSelH5o9A",
+          "name": "Type",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selckP1HU37IU4guz",
+                "name": "Testimony",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selLU2OD8e3TJg0Av",
+                "name": "Written Testimony",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selYhYrBdgefaj3Ai",
+                "name": "Call Member",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selDBn8lbyfe4EWEY",
+                "name": "Alert",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selwCCxnySmIBtSyV",
+                "name": "One Pager",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selu0IbYsnsKifgYS",
+                "name": "Other",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selckP1HU37IU4guz",
+              "name": "Testimony"
+            },
+            {
+              "id": "selLU2OD8e3TJg0Av",
+              "name": "Written Testimony"
+            },
+            {
+              "id": "selYhYrBdgefaj3Ai",
+              "name": "Call Member"
+            },
+            {
+              "id": "selDBn8lbyfe4EWEY",
+              "name": "Alert"
+            },
+            {
+              "id": "selwCCxnySmIBtSyV",
+              "name": "One Pager"
+            },
+            {
+              "id": "selu0IbYsnsKifgYS",
+              "name": "Other"
+            }
+          ]
+        },
+        {
+          "id": "fldtHaItV1T6A31ds",
+          "name": "Due Date",
+          "type": "date",
+          "config": {
+            "dateFormat": {
+              "name": "us",
+              "format": "M/D/YYYY"
+            }
+          }
+        },
+        {
+          "id": "fld2uJzbf9B0jntPy",
+          "name": "Owner",
+          "type": "singleLineText"
+        },
+        {
+          "id": "fldsoJ4okB0tYtiBL",
+          "name": "Status",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "selUCwJ3WKyyHoD2u",
+                "name": "To Do",
+                "color": "grayLight2"
+              },
+              {
+                "id": "sel6pypVYVLDx7Srl",
+                "name": "In Progress",
+                "color": "grayLight2"
+              },
+              {
+                "id": "seloMCToVS9l9N5kT",
+                "name": "Done",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "selUCwJ3WKyyHoD2u",
+              "name": "To Do"
+            },
+            {
+              "id": "sel6pypVYVLDx7Srl",
+              "name": "In Progress"
+            },
+            {
+              "id": "seloMCToVS9l9N5kT",
+              "name": "Done"
+            }
+          ]
+        },
+        {
+          "id": "fldEe0qoMMn9O1xSN",
+          "name": "Attachment",
+          "type": "multipleAttachments",
+          "config": {
+            "isReversed": false
+          }
+        },
+        {
+          "id": "fldknarlansenXLpB",
+          "name": "Bill",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblR03NjdBJPlPxqd",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldDtZsrXUkBvVZyN"
+          },
+          "linkedTableId": "tblR03NjdBJPlPxqd",
+          "linkedTableName": "Bills and BDRs",
+          "inverseLinkFieldId": "fldDtZsrXUkBvVZyN"
+        },
+        {
+          "id": "fldlkWm7LwekNo2cV",
+          "name": "Hearing",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblecERs0dnAYfRHC",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldLCMzPEfh16PuxY"
+          },
+          "linkedTableId": "tblecERs0dnAYfRHC",
+          "linkedTableName": "Hearings and Votes",
+          "inverseLinkFieldId": "fldLCMzPEfh16PuxY"
+        }
+      ],
+      "views": [
+        {
+          "id": "viwBvDPj06qp9963Z",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldSHYXIpRd0MBJHZ",
+              "fldyEjErJSelH5o9A",
+              "fldtHaItV1T6A31ds",
+              "fld2uJzbf9B0jntPy",
+              "fldsoJ4okB0tYtiBL",
+              "fldEe0qoMMn9O1xSN",
+              "fldknarlansenXLpB",
+              "fldlkWm7LwekNo2cV"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwStCcCPBdrnBZ3p",
+          "name": "Open Tasks",
+          "type": "kanban",
+          "configuration": {
+            "filters": null,
+            "sorts": [
+              {
+                "fieldId": "fldtHaItV1T6A31ds",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldSHYXIpRd0MBJHZ",
+              "fldyEjErJSelH5o9A",
+              "fldtHaItV1T6A31ds",
+              "fld2uJzbf9B0jntPy",
+              "fldknarlansenXLpB",
+              "fldlkWm7LwekNo2cV"
+            ],
+            "type": "kanban"
+          }
+        },
+        {
+          "id": "viwgemxRyq1jUnDoH",
+          "name": "Due Soon",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "!=",
+                  "operands": [
+                    "fldsoJ4okB0tYtiBL",
+                    "seloMCToVS9l9N5kT"
+                  ]
+                },
+                {
+                  "operator": "isWithin",
+                  "operands": [
+                    "fldtHaItV1T6A31ds",
+                    {
+                      "mode": "nextWeek",
+                      "timeZone": "America/Los_Angeles"
+                    }
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldtHaItV1T6A31ds",
+                "direction": "asc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fldSHYXIpRd0MBJHZ",
+              "fldyEjErJSelH5o9A",
+              "fldtHaItV1T6A31ds",
+              "fld2uJzbf9B0jntPy",
+              "fldsoJ4okB0tYtiBL",
+              "fldEe0qoMMn9O1xSN",
+              "fldknarlansenXLpB",
+              "fldlkWm7LwekNo2cV"
+            ],
+            "groups": [
+              {
+                "fieldId": "fld2uJzbf9B0jntPy",
+                "direction": "asc"
+              }
+            ],
+            "type": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tblD1yOpAZIGERK9N",
+      "name": "Signals",
+      "primaryFieldId": "fld91YodqHt42Z5D7",
+      "description": "Posts, news, and releases that may point to a bill or BDR.",
+      "fields": [
+        {
+          "id": "fld91YodqHt42Z5D7",
+          "name": "Signal",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "flduaJEcKS9aWSXdj",
+          "name": "Source",
+          "type": "singleSelect",
+          "config": {
+            "choices": [
+              {
+                "id": "seltfIkRdBQYKvpUg",
+                "name": "X",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selhWVefIhapMaET1",
+                "name": "News",
+                "color": "grayLight2"
+              },
+              {
+                "id": "selvHrowBPNcvG3bM",
+                "name": "Press Release",
+                "color": "grayLight2"
+              },
+              {
+                "id": "self7FeT1q2Pv2gmE",
+                "name": "Other",
+                "color": "grayLight2"
+              }
+            ]
+          },
+          "selectOptions": [
+            {
+              "id": "seltfIkRdBQYKvpUg",
+              "name": "X"
+            },
+            {
+              "id": "selhWVefIhapMaET1",
+              "name": "News"
+            },
+            {
+              "id": "selvHrowBPNcvG3bM",
+              "name": "Press Release"
+            },
+            {
+              "id": "self7FeT1q2Pv2gmE",
+              "name": "Other"
+            }
+          ]
+        },
+        {
+          "id": "fldku4IPEncmq7mIS",
+          "name": "URL",
+          "type": "url"
+        },
+        {
+          "id": "fldn9uqQRvk86Psxv",
+          "name": "Date",
+          "type": "date",
+          "config": {
+            "dateFormat": {
+              "name": "us",
+              "format": "M/D/YYYY"
+            }
+          }
+        },
+        {
+          "id": "fldizHRIZgNXVdseP",
+          "name": "Matched",
+          "type": "checkbox",
+          "description": "Checked once the signal is confirmed against NELIS.",
+          "config": {
+            "icon": "check",
+            "color": "greenBright"
+          }
+        },
+        {
+          "id": "fldZw2rPVkBfomSUx",
+          "name": "Notes",
+          "type": "multilineText"
+        },
+        {
+          "id": "fldg2ScJJD7yrXKmn",
+          "name": "Bill",
+          "type": "multipleRecordLinks",
+          "config": {
+            "linkedTableId": "tblR03NjdBJPlPxqd",
+            "isReversed": false,
+            "prefersSingleRecordLink": false,
+            "inverseLinkFieldId": "fldwZfssKEWwRN4AH"
+          },
+          "linkedTableId": "tblR03NjdBJPlPxqd",
+          "linkedTableName": "Bills and BDRs",
+          "inverseLinkFieldId": "fldwZfssKEWwRN4AH"
+        }
+      ],
+      "views": [
+        {
+          "id": "viw5tcHu1Iatd5NQX",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fld91YodqHt42Z5D7",
+              "flduaJEcKS9aWSXdj",
+              "fldku4IPEncmq7mIS",
+              "fldn9uqQRvk86Psxv",
+              "fldizHRIZgNXVdseP",
+              "fldZw2rPVkBfomSUx",
+              "fldg2ScJJD7yrXKmn"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwsKoGvIoUEIj2fb",
+          "name": "Unmatched",
+          "type": "grid",
+          "configuration": {
+            "filters": {
+              "operator": "and",
+              "operands": [
+                {
+                  "operator": "=",
+                  "operands": [
+                    "fldizHRIZgNXVdseP",
+                    false
+                  ]
+                }
+              ]
+            },
+            "sorts": [
+              {
+                "fieldId": "fldn9uqQRvk86Psxv",
+                "direction": "desc"
+              }
+            ],
+            "autoSort": true,
+            "visibleFieldIds": [
+              "fld91YodqHt42Z5D7",
+              "flduaJEcKS9aWSXdj",
+              "fldku4IPEncmq7mIS",
+              "fldn9uqQRvk86Psxv",
+              "fldizHRIZgNXVdseP",
+              "fldZw2rPVkBfomSUx",
+              "fldg2ScJJD7yrXKmn"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tblhmICpV98ROQdRq",
+      "name": "Deadlines",
+      "primaryFieldId": "fldoCwziIVbOF1kQk",
+      "description": "Session deadlines for the 84th Session (2027).",
+      "fields": [
+        {
+          "id": "fldoCwziIVbOF1kQk",
+          "name": "Deadline",
+          "type": "singleLineText",
+          "primary": true
+        },
+        {
+          "id": "fldMvajcvIaFYXRje",
+          "name": "Date",
+          "type": "date",
+          "config": {
+            "dateFormat": {
+              "name": "us",
+              "format": "M/D/YYYY"
+            }
+          }
+        },
+        {
+          "id": "fldGqdz8uDS1gld4Q",
+          "name": "Description",
+          "type": "multilineText"
+        }
+      ],
+      "views": [
+        {
+          "id": "viwJD7HFZgHNHdov2",
+          "name": "Grid view",
+          "type": "grid",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldoCwziIVbOF1kQk",
+              "fldMvajcvIaFYXRje",
+              "fldGqdz8uDS1gld4Q"
+            ],
+            "groups": [],
+            "type": "grid"
+          }
+        },
+        {
+          "id": "viwu6Zz48gks7eU9p",
+          "name": "Calendar",
+          "type": "calendar",
+          "configuration": {
+            "filters": null,
+            "sorts": [],
+            "autoSort": false,
+            "visibleFieldIds": [
+              "fldoCwziIVbOF1kQk"
+            ],
+            "type": "calendar"
+          }
+        }
+      ]
+    }
+  ],
+  "interfaces": {
+    "interfaces": [],
+    "draftPages": [],
+    "standaloneForms": [],
+    "embeddedForms": []
+  },
+  "automations": {
+    "automations": [],
+    "sections": [
+      {
+        "id": "wscDrbSWbCopVLzfd",
+        "name": "More",
+        "isDefaultSection": true,
+        "automationIds": []
+      }
+    ]
+  }
+}
