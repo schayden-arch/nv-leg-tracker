@@ -1,50 +1,8 @@
 import { requirePerson } from "@/lib/auth";
+import { BILL_ORDER_SQL } from "@/lib/constants";
 import { getPool } from "@/lib/db";
 import { billHref, billLabel, changeSentence, committeeSlug } from "@/lib/format";
 import { bottomLine } from "@/lib/hearing";
-
-export type BillRow = {
-  id: string;
-  bdr_number: string;
-  bill_number: string | null;
-  title: string | null;
-  requester: string | null;
-  house: string | null;
-  requester_type: string | null;
-  status: string;
-  text_posted: boolean;
-  governor_agenda: boolean;
-  date_requested: string | null;
-  last_checked: string | null;
-  priority: string | null;
-  position: string | null;
-  sponsor: string | null;
-  committee: string | null;
-  fiscal: string | null;
-  tags: string[] | null;
-};
-
-export type Filters = {
-  q?: string;
-  tag?: string;
-  sponsor?: string;
-  committee?: string;
-  status?: string;
-  house?: string;
-  priority?: string;
-  position?: string;
-  fiscal?: string;
-  governor?: string;
-  watchlist?: string;
-  page?: number;
-};
-
-const PAGE_SIZE = 40;
-
-const BILL_ORDER = `case when b.bill_number is null then 1 else 0 end,
-              substring(b.bill_number from '^[A-Za-z]+'),
-              coalesce(nullif(substring(b.bill_number from '[0-9]+$'), '')::int, 0),
-              b.bdr_number`;
 
 export type ExplorerBill = {
   id: string;
@@ -104,7 +62,7 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
        select c.id, c.name from bill_committees bc join committees c on c.id = bc.committee_id
        where bc.bill_id = b.id and bc.is_current limit 1
      ) cm on true
-     order by ${BILL_ORDER}`,
+     order by ${BILL_ORDER_SQL}`,
   );
   return result.rows;
 }
@@ -183,7 +141,7 @@ export async function search(q: string) {
           or b.title ilike $1 or b.requester ilike $1
        order by case when upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) = $2 then 0
                      when upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) like $2 || '%' then 1 else 2 end,
-                ${BILL_ORDER}
+                ${BILL_ORDER_SQL}
        limit 8`,
       [like, compact],
     ),
@@ -737,67 +695,6 @@ export async function filterOptions() {
   return { tags: tags.rows, sponsors: sponsors.rows, committees: committees.rows, watchlists: watchlists.rows };
 }
 
-export async function listBills(filters: Filters) {
-  await requirePerson();
-  const db = getPool();
-  const where: string[] = [];
-  const params: unknown[] = [];
-  const add = (sql: string, value: unknown) => {
-    params.push(value);
-    where.push(sql.replace("$?", `$${params.length}`));
-  };
-  if (filters.q) add("(b.bdr_number ilike $? or b.bill_number ilike $? or b.title ilike $? or b.requester ilike $?)", `%${filters.q}%`);
-  if (filters.q) {
-    const idx = params.length;
-    where[where.length - 1] = `(b.bdr_number ilike $${idx} or b.bill_number ilike $${idx} or b.title ilike $${idx} or b.requester ilike $${idx})`;
-  }
-  if (filters.tag) add("exists (select 1 from bill_issue_tags bt join issue_tags t on t.id = bt.tag_id where bt.bill_id = b.id and t.name = $?)", filters.tag);
-  if (filters.sponsor) add("exists (select 1 from sponsorships sp where sp.bill_id = b.id and sp.legislator_id = $?::uuid)", filters.sponsor);
-  if (filters.committee) add("exists (select 1 from bill_committees bc where bc.bill_id = b.id and bc.is_current and bc.committee_id = $?::uuid)", filters.committee);
-  if (filters.status) add("b.status = $?", filters.status);
-  if (filters.house) add("b.house = $?", filters.house);
-  if (filters.priority) add("s.priority = $?", filters.priority);
-  if (filters.position) add("s.position = $?", filters.position);
-  if (filters.fiscal) add("fn.value = $?", filters.fiscal);
-  if (filters.governor === "yes") where.push("b.governor_agenda");
-  if (filters.governor === "no") where.push("not b.governor_agenda");
-  if (filters.watchlist) add("exists (select 1 from watchlist_bills wb where wb.bill_id = b.id and wb.watchlist_id = $?::uuid)", filters.watchlist);
-
-  const clause = where.length ? `where ${where.join(" and ")}` : "";
-  const page = Math.max(1, filters.page || 1);
-  const count = await db.query<{ n: number }>(
-    `select count(*)::int as n
-     from bills b
-     left join bill_stances s on s.bill_id = b.id
-     left join fiscal_notes fn on fn.bill_id = b.id and fn.is_current
-     ${clause}`,
-    params,
-  );
-  const rows = await db.query<BillRow>(
-    `select b.id, b.bdr_number, b.bill_number, b.title, b.requester, b.house, b.requester_type,
-            b.status, b.text_posted, b.governor_agenda,
-            b.date_requested::text, b.last_checked::text,
-            s.priority, s.position, fn.value as fiscal,
-            (select l.name from sponsorships sp join legislators l on l.id = sp.legislator_id
-              where sp.bill_id = b.id and sp.role = 'sponsor' order by l.name limit 1) as sponsor,
-            (select c.name from bill_committees bc join committees c on c.id = bc.committee_id
-              where bc.bill_id = b.id and bc.is_current limit 1) as committee,
-            (select array_agg(t.name order by t.name) from bill_issue_tags bt join issue_tags t on t.id = bt.tag_id
-              where bt.bill_id = b.id) as tags
-     from bills b
-     left join bill_stances s on s.bill_id = b.id
-     left join fiscal_notes fn on fn.bill_id = b.id and fn.is_current
-     ${clause}
-     order by case when b.bill_number is null then 1 else 0 end,
-              substring(b.bill_number from '^[A-Za-z]+'),
-              coalesce(nullif(substring(b.bill_number from '[0-9]+$'), '')::int, 0),
-              b.bdr_number
-     limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`,
-    params,
-  );
-  return { rows: rows.rows, total: count.rows[0]?.n ?? 0, page, pages: Math.max(1, Math.ceil((count.rows[0]?.n ?? 0) / PAGE_SIZE)) };
-}
-
 export async function getBill(slug: string) {
   await requirePerson();
   const db = getPool();
@@ -1040,10 +937,7 @@ export async function getCommittee(slug: string) {
       `select b.id, b.bill_number, b.bdr_number, b.title, b.status
        from bill_committees bc join bills b on b.id = bc.bill_id
        where bc.committee_id = $1 and bc.is_current
-       order by case when b.bill_number is null then 1 else 0 end,
-              substring(b.bill_number from '^[A-Za-z]+'),
-              coalesce(nullif(substring(b.bill_number from '[0-9]+$'), '')::int, 0),
-              b.bdr_number`,
+       order by ${BILL_ORDER_SQL}`,
       [committee.id],
     ),
     db.query(
@@ -1161,66 +1055,4 @@ export async function calendarExport() {
     deadlines: deadlines.rows as Array<{ name: string; day: string; description: string | null }>,
     tasks: tasks.rows as Array<{ id: string; title: string; day: string }>,
   };
-}
-
-export async function calendar(month: string) {
-  await requirePerson();
-  const db = getPool();
-  const [hearings, deadlines] = await Promise.all([
-    db.query(
-      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, h.type, h.event, h.outcome, c.name as committee,
-              coalesce(json_agg(json_build_object(
-                'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title
-              ) order by a.sort_order) filter (where b.id is not null), '[]') as agenda
-       from hearings h
-       join committees c on c.id = h.committee_id
-       left join agenda_items a on a.hearing_id = h.id
-       left join bills b on b.id = a.bill_id
-       where to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM') = $1
-       group by h.id, c.name
-       order by h.starts_at`,
-      [month],
-    ),
-    db.query(
-      `select name, deadline_date::text, description
-       from deadlines
-       where to_char(deadline_date, 'YYYY-MM') = $1
-       order by deadline_date`,
-      [month],
-    ),
-  ]);
-  return { hearings: hearings.rows, deadlines: deadlines.rows };
-}
-
-export async function changes(day: string | null) {
-  await requirePerson();
-  const db = getPool();
-  const days = await db.query<{ day: string; n: number }>(
-    `select to_char(happened_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, count(*)::int as n
-     from change_log
-     group by 1
-     order by 1 desc
-     limit 21`,
-  );
-  const selected = day || days.rows[0]?.day || null;
-  if (!selected) return { days: [], selected: null, summary: [], rows: [] };
-  const [summary, rows] = await Promise.all([
-    db.query(
-      `select entity_type, action, count(*)::int as n
-       from change_log
-       where (happened_at at time zone 'America/Los_Angeles')::date = $1::date
-       group by 1, 2
-       order by n desc`,
-      [selected],
-    ),
-    db.query(
-      `select id, happened_at, source, entity_type, entity_label, action, field, old_value, new_value, summary
-       from change_log
-       where (happened_at at time zone 'America/Los_Angeles')::date = $1::date
-       order by case when action = 'import' then 1 else 0 end, happened_at desc
-       limit 80`,
-      [selected],
-    ),
-  ]);
-  return { days: days.rows, selected, summary: summary.rows, rows: rows.rows };
 }

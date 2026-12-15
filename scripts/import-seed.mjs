@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
+import { STATUSES as STATUS_LIST } from "../lib/constants.ts";
 import { pgClientConfig } from "./pg-config.mjs";
 
 pg.types.setTypeParser(1082, (value) => value);
@@ -34,11 +35,7 @@ const README = {
   fiscalUnknown: 693,
 };
 
-const STATUSES = new Set([
-  "BDR", "Prefiled", "Introduced", "In Committee", "Passed Committee",
-  "Passed House of Origin", "In Second House", "Passed Both", "Enrolled",
-  "Signed", "Vetoed", "Died", "Withdrawn",
-]);
+const STATUSES = new Set(STATUS_LIST);
 
 function opt(value) {
   if (value == null || value === "") return null;

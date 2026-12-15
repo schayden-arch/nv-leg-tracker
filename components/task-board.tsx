@@ -9,9 +9,9 @@ import { billLabel } from "@/lib/format";
 import { dropTask, patchTask, taskLane } from "@/lib/task-model";
 import { addCheckItem, deleteTask, removeCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
 import type { TaskRow } from "@/lib/workspace";
+import { PRIORITIES } from "@/lib/constants";
 
 const COLUMNS = ["To Do", "In Progress", "Blocked", "Done"];
-const PRIORITIES = ["High", "Medium", "Low", "None"];
 type BillChoice = { id: string; label: string; title: string | null };
 
 export function TaskBoard({ tasks, projects, projectId, bills = [], compose = false, focusId = null }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string; bills?: BillChoice[]; compose?: boolean; focusId?: string | null }) {

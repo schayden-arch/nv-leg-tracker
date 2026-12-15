@@ -27,7 +27,7 @@ try {
 // The import resets seed-owned bill fields, so it only runs on an empty database.
 if (bills === 0) {
   console.log("post-migrate: empty database, importing seed/");
-  const run = spawnSync(process.execPath, ["scripts/import-seed.mjs"], { stdio: "inherit", env: process.env });
+  const run = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/import-seed.mjs"], { stdio: "inherit", env: process.env });
   if (run.status !== 0) process.exit(run.status ?? 1);
 } else {
   console.log(`post-migrate: ${bills} bills present, seed import skipped`);
@@ -56,3 +56,9 @@ const purge = spawnSync(process.execPath, ["--experimental-strip-types", "--impo
   env: { ...process.env, NODE_NO_WARNINGS: "1" },
 });
 if (purge.status !== 0) process.exit(purge.status ?? 1);
+
+const prewarm = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/prewarm-photos.ts"], {
+  stdio: "inherit",
+  env: { ...process.env, NODE_NO_WARNINGS: "1" },
+});
+if (prewarm.status !== 0) process.exit(prewarm.status ?? 1);

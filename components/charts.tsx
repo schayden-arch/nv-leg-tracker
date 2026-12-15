@@ -92,34 +92,6 @@ export function StatusFunnel({
   );
 }
 
-export function StatusBars({
-  data,
-  selected = [],
-  onSelect,
-  height = 300,
-}: {
-  data: Array<{ status: string; n: number }>;
-  selected?: string[];
-  onSelect?: (status: string) => void;
-  height?: number;
-}) {
-  if (data.every((row) => row.n === 0)) return <EmptyState icon={BarChart3} title="No bills in this cut" />;
-  return (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 36, bottom: 0, left: 0 }} barCategoryGap={4}>
-        <XAxis type="number" hide />
-        <YAxis type="category" dataKey="status" width={150} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#2a3142" }} />
-        <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
-        <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} label={{ position: "right", fontSize: 11.5, fill: "#5d6576" }} onClick={(entry) => onSelect?.(String((entry as { status?: string }).status ?? (entry as { payload?: { status: string } }).payload?.status))} style={{ cursor: onSelect ? "pointer" : "default" }}>
-          {data.map((row) => (
-            <Cell key={row.status} fill={statusColor(row.status)} fillOpacity={selected.length && !selected.includes(row.status) ? 0.3 : 1} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
 export function PartyDonut({
   data,
   selected = [],

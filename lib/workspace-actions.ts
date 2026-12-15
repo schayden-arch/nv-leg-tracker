@@ -1,18 +1,20 @@
 "use server";
 
 import { run } from "@/lib/action-result";
+import { POSITIONS as POSITION_VALUES, PRIORITIES as PRIORITY_VALUES } from "@/lib/constants";
 
 import { revalidatePath } from "next/cache";
 import { requirePerson } from "@/lib/auth";
-import { getPool } from "@/lib/db";
+import { getPool, withTx } from "@/lib/db";
+import type pg from "pg";
 import { billHref, pacificTimestamp } from "@/lib/format";
 import { shouldSnapshot } from "@/lib/note-save";
 import { ownerColumn } from "@/lib/owners";
 import { fileStore } from "@/lib/storage";
 
-const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
+const POSITIONS = new Set<string>([...POSITION_VALUES, ""]);
 const TASK_STATUS = new Set(["To Do", "In Progress", "Blocked", "Done"]);
-const PRIORITIES = new Set(["High", "Medium", "Low", "None", ""]);
+const PRIORITIES = new Set<string>([...PRIORITY_VALUES, ""]);
 const VIEWS = new Set(["table", "kanban", "calendar", "timeline"]);
 const OWNERS = new Set(["bill", "project", "page", "hearing"]);
 
@@ -21,13 +23,12 @@ function text(value: FormDataEntryValue | null): string | null {
   return out === "" ? null : out;
 }
 
-async function writeVersion(documentId: string, json: string, body: string) {
-  const db = getPool();
-  const inserted = await db.query(
+async function writeVersion(client: pg.PoolClient, documentId: string, json: string, body: string) {
+  const inserted = await client.query(
     "insert into document_versions (document_id, blocks, plain_text) values ($1, $2::jsonb, $3) returning id, saved_at",
     [documentId, json, body],
   );
-  await db.query(
+  await client.query(
     `delete from document_versions where document_id = $1 and id not in (
        select id from document_versions where document_id = $1 order by saved_at desc limit 40
      )`,
@@ -36,30 +37,59 @@ async function writeVersion(documentId: string, json: string, body: string) {
   return { id: String(inserted.rows[0].id), savedAt: new Date(inserted.rows[0].saved_at).toISOString() };
 }
 
+async function revalidateOwner(ownerType: string, ownerId: string) {
+  if (ownerType === "bill") {
+    const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [ownerId]);
+    if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+    return;
+  }
+  if (ownerType === "project") {
+    revalidatePath(`/projects/${ownerId}`);
+    revalidatePath("/projects");
+    return;
+  }
+  if (ownerType === "page") revalidatePath(`/pages/${ownerId}`);
+  if (ownerType === "hearing") revalidatePath(`/hearings/${ownerId}`);
+}
+
+async function revalidateTask(links: { bill_id?: string | null; project_id?: string | null }) {
+  revalidatePath("/tasks");
+  revalidatePath("/projects");
+  revalidatePath("/");
+  if (links.project_id) revalidatePath(`/projects/${links.project_id}`);
+  if (links.bill_id) {
+    const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [links.bill_id]);
+    if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+  }
+}
+
 export async function saveDocument(ownerType: string, ownerId: string, blocks: unknown, plainText: string) {
   return run(async () => {
   await requirePerson();
   if (!OWNERS.has(ownerType)) throw new Error("unknown document");
   const column = ownerColumn(ownerType);
-  const db = getPool();
   const json = JSON.stringify(Array.isArray(blocks) ? blocks : []);
   const body = plainText.slice(0, 20000);
-  const existing = await db.query(`select id from documents where ${column} = $1`, [ownerId]);
-  const last = existing.rows[0]
-    ? await db.query("select saved_at from document_versions where document_id = $1 order by saved_at desc limit 1", [existing.rows[0].id])
-    : { rows: [] as Array<{ saved_at: string }> };
-  const saved = await db.query(
-    `insert into documents (${column}, blocks, plain_text, updated_at)
-     values ($1, $2::jsonb, $3, now())
-     on conflict (${column}) where ${column} is not null
-     do update set blocks = excluded.blocks, plain_text = excluded.plain_text, updated_at = now()
-     returning id, updated_at`,
-    [ownerId, json, body],
-  );
-  const id = saved.rows[0].id as string;
-  const lastMs = last.rows[0] ? new Date(last.rows[0].saved_at).getTime() : null;
-  const version = shouldSnapshot(lastMs, Date.now()) ? await writeVersion(id, json, body) : null;
-  return { updatedAt: new Date(saved.rows[0].updated_at).toISOString(), version };
+  const result = await withTx(async (client) => {
+    const existing = await client.query(`select id from documents where ${column} = $1`, [ownerId]);
+    const last = existing.rows[0]
+      ? await client.query("select saved_at from document_versions where document_id = $1 order by saved_at desc limit 1", [existing.rows[0].id])
+      : { rows: [] as Array<{ saved_at: string }> };
+    const saved = await client.query(
+      `insert into documents (${column}, blocks, plain_text, updated_at)
+       values ($1, $2::jsonb, $3, now())
+       on conflict (${column}) where ${column} is not null
+       do update set blocks = excluded.blocks, plain_text = excluded.plain_text, updated_at = now()
+       returning id, updated_at`,
+      [ownerId, json, body],
+    );
+    const id = saved.rows[0].id as string;
+    const lastMs = last.rows[0] ? new Date(last.rows[0].saved_at).getTime() : null;
+    const version = shouldSnapshot(lastMs, Date.now()) ? await writeVersion(client, id, json, body) : null;
+    return { updatedAt: new Date(saved.rows[0].updated_at).toISOString(), version };
+  });
+  await revalidateOwner(ownerType, ownerId);
+  return result;
   });
 }
 
@@ -68,38 +98,50 @@ export async function restoreDocument(ownerType: string, ownerId: string, versio
   await requirePerson();
   if (!OWNERS.has(ownerType) || !/^\d+$/.test(versionId)) throw new Error("unknown version");
   const column = ownerColumn(ownerType);
-  const db = getPool();
-  const version = await db.query(
-    `select v.blocks, v.plain_text
-     from document_versions v
-     join documents d on d.id = v.document_id
-     where v.id = $1 and d.${column} = $2`,
-    [versionId, ownerId],
-  );
-  const row = version.rows[0];
-  if (!row) throw new Error("unknown version");
-  const json = JSON.stringify(row.blocks ?? []);
-  const body = String(row.plain_text ?? "").slice(0, 20000);
-  const saved = await db.query(
-    `update documents set blocks = $2::jsonb, plain_text = $3, updated_at = now()
-     where ${column} = $1
-     returning id, updated_at`,
-    [ownerId, json, body],
-  );
-  const created = await writeVersion(saved.rows[0].id as string, json, body);
-  return {
-    blocks: row.blocks,
-    plainText: body,
-    updatedAt: new Date(saved.rows[0].updated_at).toISOString(),
-    version: created,
-  };
+  const result = await withTx(async (client) => {
+    const version = await client.query(
+      `select v.blocks, v.plain_text
+       from document_versions v
+       join documents d on d.id = v.document_id
+       where v.id = $1 and d.${column} = $2`,
+      [versionId, ownerId],
+    );
+    const row = version.rows[0];
+    if (!row) throw new Error("unknown version");
+    const json = JSON.stringify(row.blocks ?? []);
+    const body = String(row.plain_text ?? "").slice(0, 20000);
+    const saved = await client.query(
+      `update documents set blocks = $2::jsonb, plain_text = $3, updated_at = now()
+       where ${column} = $1
+       returning id, updated_at`,
+      [ownerId, json, body],
+    );
+    const created = await writeVersion(client, saved.rows[0].id as string, json, body);
+    return {
+      blocks: row.blocks,
+      plainText: body,
+      updatedAt: new Date(saved.rows[0].updated_at).toISOString(),
+      version: created,
+    };
+  });
+  await revalidateOwner(ownerType, ownerId);
+  return result;
   });
 }
 
 export async function deleteAttachment(id: string) {
   return run(async () => {
   await requirePerson();
+  const row = await getPool().query(
+    "select bill_id, project_id, page_id, hearing_id from attachments where id = $1",
+    [id],
+  );
+  const found = row.rows[0];
   await fileStore().remove(id);
+  if (found?.bill_id) await revalidateOwner("bill", found.bill_id);
+  if (found?.project_id) await revalidateOwner("project", found.project_id);
+  if (found?.page_id) await revalidateOwner("page", found.page_id);
+  if (found?.hearing_id) await revalidateOwner("hearing", found.hearing_id);
   revalidatePath("/bills");
   });
 }
@@ -135,25 +177,29 @@ export async function setBillBoard(billId: string, field: "position" | "priority
   if (field === "position" && !POSITIONS.has(value)) return;
   if (field === "priority" && !PRIORITIES.has(value)) return;
   if (field === "stage" && !STAGES.has(value)) return;
-  const db = getPool();
-  const bill = (await db.query("select id, bill_number, bdr_number from bills where id = $1", [billId])).rows[0];
+  const bill = await withTx(async (client) => {
+    const found = (await client.query("select id, bill_number, bdr_number from bills where id = $1", [billId])).rows[0];
+    if (!found) return null;
+    const next = value === "" ? null : value;
+    const current = (await client.query(`select ${field} from bill_stances where bill_id = $1`, [billId])).rows[0];
+    await client.query(
+      `insert into bill_stances (bill_id, ${field}, human_edited, updated_at) values ($1, $2, true, now())
+       on conflict (bill_id) do update set ${field} = excluded.${field}, human_edited = true, updated_at = now()`,
+      [billId, next],
+    );
+    const label = found.bill_number || found.bdr_number;
+    await client.query(
+      `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
+       values ('human', 'bill', $1, $2, 'update', $3, to_jsonb($4::text), to_jsonb($5::text), $6)`,
+      [billId, label, field, current?.[field] ?? null, next, `${label}: ${field} updated by hand`],
+    );
+    return found;
+  });
   if (!bill) return;
-  const next = value === "" ? null : value;
-  const current = (await db.query(`select ${field} from bill_stances where bill_id = $1`, [billId])).rows[0];
-  await db.query(
-    `insert into bill_stances (bill_id, ${field}, human_edited, updated_at) values ($1, $2, true, now())
-     on conflict (bill_id) do update set ${field} = excluded.${field}, human_edited = true, updated_at = now()`,
-    [billId, next],
-  );
-  const label = bill.bill_number || bill.bdr_number;
-  await db.query(
-    `insert into change_log (source, entity_type, entity_id, entity_label, action, field, old_value, new_value, summary)
-     values ('human', 'bill', $1, $2, 'update', $3, to_jsonb($4::text), to_jsonb($5::text), $6)`,
-    [billId, label, field, current?.[field] ?? null, next, `${label}: ${field} updated by hand`],
-  );
   revalidatePath("/bills");
   revalidatePath(billHref(bill));
   revalidatePath("/");
+  revalidatePath("/changes");
   });
 }
 
@@ -162,22 +208,25 @@ export async function bulkBills(ids: string[], kind: "priority" | "position" | "
   await requirePerson();
   const clean = [...new Set(ids.map((id) => id.trim()).filter(Boolean))].slice(0, 100);
   if (!clean.length) return;
-  const db = getPool();
   if (kind === "priority" || kind === "position") {
     for (const id of clean) await setBillBoard(id, kind, value);
   } else if (kind === "list") {
-    for (const id of clean) {
-      await db.query(
-        "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
-        [value, id],
-      );
-    }
+    await withTx(async (client) => {
+      for (const id of clean) {
+        await client.query(
+          "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
+          [value, id],
+        );
+      }
+    });
   } else if (kind === "task") {
     const title = value.trim();
     if (!title) return;
-    for (const id of clean) {
-      await db.query("insert into tasks (title, status, bill_id) values ($1, 'To Do', $2)", [title, id]);
-    }
+    await withTx(async (client) => {
+      for (const id of clean) {
+        await client.query("insert into tasks (title, status, bill_id) values ($1, 'To Do', $2)", [title, id]);
+      }
+    });
   }
   revalidatePath("/bills");
   revalidatePath("/tasks");
@@ -221,6 +270,11 @@ export async function saveTask(formData: FormData) {
   revalidatePath("/tasks");
   revalidatePath("/projects");
   revalidatePath("/");
+  if (projectId) revalidatePath(`/projects/${projectId}`);
+  if (billId) {
+    const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [billId]);
+    if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+  }
   });
 }
 
@@ -228,33 +282,41 @@ export async function setTaskStatus(id: string, status: string) {
   return run(async () => {
   await requirePerson();
   if (!TASK_STATUS.has(status)) return;
+  const current = await getPool().query("select bill_id, project_id from tasks where id = $1", [id]);
   await getPool().query("update tasks set status = $2, updated_at = now() where id = $1", [id, status]);
-  revalidatePath("/tasks");
+  if (current.rows[0]) await revalidateTask(current.rows[0]);
   });
 }
 
 export async function toggleCheck(id: string, index: number) {
   return run(async () => {
   await requirePerson();
-  const current = await getPool().query("select checklist from tasks where id = $1", [id]);
-  const list = Array.isArray(current.rows[0]?.checklist) ? [...current.rows[0].checklist] : [];
-  if (!list[index]) return;
-  list[index] = { ...list[index], done: !list[index].done };
-  await getPool().query("update tasks set checklist = $2::jsonb, updated_at = now() where id = $1", [id, JSON.stringify(list)]);
-  revalidatePath("/tasks");
+  const links = await withTx(async (client) => {
+    const current = await client.query("select checklist, bill_id, project_id from tasks where id = $1", [id]);
+    const row = current.rows[0];
+    const list = Array.isArray(row?.checklist) ? [...row.checklist] : [];
+    if (!list[index]) return null;
+    list[index] = { ...list[index], done: !list[index].done };
+    await client.query("update tasks set checklist = $2::jsonb, updated_at = now() where id = $1", [id, JSON.stringify(list)]);
+    return row;
+  });
+  if (links) await revalidateTask(links);
   });
 }
 
 export async function removeCheckItem(id: string, index: number) {
   return run(async () => {
   await requirePerson();
-  const current = await getPool().query("select checklist from tasks where id = $1", [id]);
-  const list = Array.isArray(current.rows[0]?.checklist) ? [...current.rows[0].checklist] : [];
-  if (!list[index]) return;
-  list.splice(index, 1);
-  await getPool().query("update tasks set checklist = $2::jsonb, updated_at = now() where id = $1", [id, JSON.stringify(list)]);
-  revalidatePath("/tasks");
-  revalidatePath("/projects");
+  const links = await withTx(async (client) => {
+    const current = await client.query("select checklist, bill_id, project_id from tasks where id = $1", [id]);
+    const row = current.rows[0];
+    const list = Array.isArray(row?.checklist) ? [...row.checklist] : [];
+    if (!list[index]) return null;
+    list.splice(index, 1);
+    await client.query("update tasks set checklist = $2::jsonb, updated_at = now() where id = $1", [id, JSON.stringify(list)]);
+    return row;
+  });
+  if (links) await revalidateTask(links);
   });
 }
 
@@ -262,9 +324,13 @@ export async function deleteTask(id: string) {
   return run(async () => {
   await requirePerson();
   if (!id) return;
+  const current = await getPool().query("select bill_id, project_id from tasks where id = $1", [id]);
   await getPool().query("delete from tasks where id = $1", [id]);
-  revalidatePath("/tasks");
-  revalidatePath("/projects");
+  if (current.rows[0]) await revalidateTask(current.rows[0]);
+  else {
+    revalidatePath("/tasks");
+    revalidatePath("/projects");
+  }
   });
 }
 
@@ -273,11 +339,12 @@ export async function addCheckItem(id: string, label: string) {
   await requirePerson();
   const textValue = label.trim();
   if (!textValue) return;
+  const current = await getPool().query("select bill_id, project_id from tasks where id = $1", [id]);
   await getPool().query(
     `update tasks set checklist = checklist || $2::jsonb, updated_at = now() where id = $1`,
     [id, JSON.stringify([{ text: textValue, done: false }])],
   );
-  revalidatePath("/tasks");
+  if (current.rows[0]) await revalidateTask(current.rows[0]);
   });
 }
 

@@ -4,9 +4,9 @@ import { useRef, useState } from "react";
 import { createList, setStanceField, setWatch } from "@/lib/actions";
 import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
+import { POSITIONS, PRIORITIES } from "@/lib/constants";
 
-const POSITIONS = ["Support", "Oppose", "Watch", "Neutral", "Undecided"];
-const PRIORITIES = ["High", "Medium", "Low"];
+const PRIORITY_CHOICES = PRIORITIES.filter((value) => value !== "None");
 
 type List = { id: string; name: string; on_list: boolean };
 
@@ -65,7 +65,7 @@ export function BillControls({
         ))}
       </div>
       <div className="segmented" role="group" aria-label="Priority">
-        {PRIORITIES.map((value) => (
+        {PRIORITY_CHOICES.map((value) => (
           <button key={value} type="button" className={pri === value ? "on" : ""} onClick={() => choose("priority", pri, value)}>{value}</button>
         ))}
       </div>

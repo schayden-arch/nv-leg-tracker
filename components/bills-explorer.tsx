@@ -15,12 +15,13 @@ import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { loadTimeline } from "@/lib/actions";
+import { POSITIONS as STORED_POSITIONS, PRIORITIES as STORED_PRIORITIES } from "@/lib/constants";
 import { FILTER_DEBOUNCE_MS, visibleWindow } from "@/lib/window-rows";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
 type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
-const POSITIONS = ["Support", "Oppose", "Watch", "Neutral", "Undecided", UNSET];
-const PRIORITIES = ["High", "Medium", "Low", "None", UNSET];
+const POSITIONS = [...STORED_POSITIONS, UNSET];
+const PRIORITIES = [...STORED_PRIORITIES, UNSET];
 
 function href(bill: ExplorerBill) {
   return billHref({ bill_number: bill.num, bdr_number: bill.bdr });

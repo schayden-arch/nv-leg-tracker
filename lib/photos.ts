@@ -87,6 +87,35 @@ async function discover(id: string, profile: string | null): Promise<string | nu
 }
 
 export async function legislatorPhoto(id: string): Promise<Photo | null> {
+  const found = await getPool().query(
+    `select bytes, content_type, fetched_at from legislator_photos where legislator_id = $1`,
+    [id],
+  );
+  const row = found.rows[0];
+  if (!row?.bytes) return null;
+  return { bytes: row.bytes as Buffer, contentType: row.content_type as string, fetchedAt: row.fetched_at as Date };
+}
+
+export async function prewarmLegislatorPhotos(): Promise<{ stored: number; missed: number }> {
+  const due = await getPool().query<{ id: string }>(
+    `select l.id
+     from legislators l
+     left join legislator_photos p on p.legislator_id = l.id
+     where (l.photo_source_url is not null or l.nelis_profile is not null)
+       and (p.fetched_at is null or p.fetched_at < now() - interval '30 days')
+     order by l.name`,
+  );
+  let stored = 0;
+  let missed = 0;
+  for (const row of due.rows) {
+    const saved = await refreshLegislatorPhoto(row.id);
+    if (saved && saved.bytes.length > 0) stored += 1;
+    else missed += 1;
+  }
+  return { stored, missed };
+}
+
+async function refreshLegislatorPhoto(id: string): Promise<Photo | null> {
   const db = getPool();
   const found = await db.query(
     `select l.photo_source_url, l.photo_checked_at, l.nelis_profile,
