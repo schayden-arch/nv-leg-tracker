@@ -928,12 +928,14 @@ export async function getLegislator(id: string) {
   const db = getPool();
   const person = await db.query("select * from legislators where id = $1", [id]);
   if (!person.rows[0]) return null;
-  const [bills, seats] = await Promise.all([
+  const [bills, seats, votes, interactions] = await Promise.all([
     db.query(
-      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, sp.role
+      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, sp.role,
+              exists (select 1 from watchlist_bills w where w.bill_id = b.id) as on_list
        from sponsorships sp join bills b on b.id = sp.bill_id
        where sp.legislator_id = $1
-       order by case when b.bill_number is null then 1 else 0 end,
+       order by exists (select 1 from watchlist_bills w where w.bill_id = b.id) desc,
+              case when b.bill_number is null then 1 else 0 end,
               substring(b.bill_number from '^[A-Za-z]+'),
               coalesce(nullif(substring(b.bill_number from '[0-9]+$'), '')::int, 0),
               b.bdr_number`,
@@ -946,11 +948,35 @@ export async function getLegislator(id: string) {
        order by case m.role when 'chair' then 0 when 'vice_chair' then 1 else 2 end, c.name`,
       [id],
     ),
+    db.query(
+      `select v.id, v.taken_at, mv.vote, b.bill_number, b.bdr_number, b.title, s.position
+       from member_votes mv
+       join votes v on v.id = mv.vote_id
+       join bills b on b.id = v.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       where mv.legislator_id = $1
+         and (
+           s.priority is not null or s.position is not null
+           or exists (select 1 from watchlist_bills w where w.bill_id = b.id)
+         )
+       order by v.taken_at desc nulls last`,
+      [id],
+    ),
+    db.query(
+      `select i.id, i.happened_at, i.kind, i.summary, b.bill_number, b.bdr_number
+       from legislator_interactions i
+       left join bills b on b.id = i.bill_id
+       where i.legislator_id = $1
+       order by i.happened_at desc`,
+      [id],
+    ),
   ]);
   return {
     person: person.rows[0],
     bills: bills.rows,
     seats: seats.rows.map((row) => ({ ...row, slug: committeeSlug(row.name as string) })),
+    votes: votes.rows,
+    interactions: interactions.rows,
   };
 }
 

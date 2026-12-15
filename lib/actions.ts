@@ -120,6 +120,8 @@ export async function setStanceField(billId: string, field: "position" | "priori
 }
 
 const EXPECTED = new Set(["yea", "nay", "undecided", ""]);
+const RELATIONSHIPS = new Set(["Ally", "Persuadable", "Opposed", "Unknown", ""]);
+const INTERACTION_KINDS = new Set(["Call", "Meeting", "Email", "Note"]);
 
 export async function setExpectedVote(hearingId: string, billId: string, legislatorId: string, value: string) {
   await requirePerson();
@@ -136,6 +138,31 @@ export async function setExpectedVote(hearingId: string, billId: string, legisla
     );
   }
   revalidatePath(`/hearings/${hearingId}`);
+}
+
+export async function saveLegislator(id: string, relationship: string, staffContact: string, notes: string) {
+  await requirePerson();
+  if (!RELATIONSHIPS.has(relationship)) return;
+  await getPool().query(
+    `update legislators
+     set relationship = $2, staff_contact = $3, notes = $4, human_edited = true, updated_at = now()
+     where id = $1`,
+    [id, relationship || null, staffContact.trim() || null, notes.trim() || null],
+  );
+  revalidatePath(`/legislators/${id}`);
+  revalidatePath("/legislators");
+}
+
+export async function addInteraction(legislatorId: string, happenedOn: string, kind: string, summary: string, billId: string) {
+  await requirePerson();
+  const text = summary.trim();
+  if (!text || !INTERACTION_KINDS.has(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(happenedOn)) return;
+  await getPool().query(
+    `insert into legislator_interactions (legislator_id, bill_id, happened_at, kind, summary)
+     values ($1, $2, ($3::date + time '12:00') at time zone 'America/Los_Angeles', $4, $5)`,
+    [legislatorId, billId || null, happenedOn, kind, text],
+  );
+  revalidatePath(`/legislators/${legislatorId}`);
 }
 
 export async function ensureTestimony(hearingId: string) {
