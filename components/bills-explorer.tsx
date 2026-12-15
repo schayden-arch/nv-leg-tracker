@@ -116,11 +116,13 @@ export function BillsExplorer({
         </form>
         <span className="faint" style={{ marginLeft: "auto", fontSize: 12 }}>{rows.length.toLocaleString()} bills</span>
       </div>
-      <div className="grid-3" style={{ marginBottom: 16 }}>
-        <div className="card" style={{ padding: 14 }}><div className="card-title">Status</div><StatusFunnel data={statusData} selected={filters.status} onSelect={(status) => toggle("status", status)} /></div>
-        <div className="card" style={{ padding: 14 }}><div className="card-title">Sponsor party</div><PartyDonut data={partyData} selected={filters.party} onSelect={(party) => toggle("party", party)} /></div>
-        <div className="card" style={{ padding: 14 }}><div className="card-title">Issues</div><IssueBars data={issueData} selected={filters.tag} onSelect={(tag) => toggle("tag", tag)} /></div>
-      </div>
+      {view === "table" ? (
+        <div className="grid-3" style={{ marginBottom: 16 }}>
+          <div className="card" style={{ padding: 14 }}><div className="card-title">Status</div><StatusFunnel data={statusData} selected={filters.status} onSelect={(status) => toggle("status", status)} /></div>
+          <div className="card" style={{ padding: 14 }}><div className="card-title">Sponsor party</div><PartyDonut data={partyData} selected={filters.party} onSelect={(party) => toggle("party", party)} /></div>
+          <div className="card" style={{ padding: 14 }}><div className="card-title">Issues</div><IssueBars data={issueData} selected={filters.tag} onSelect={(tag) => toggle("tag", tag)} /></div>
+        </div>
+      ) : null}
       {rows.length === 0 ? <EmptyState title="Nothing matches">Clear a filter or try another word.</EmptyState> : null}
       {view === "table" && rows.length > 0 ? <BillTable rows={rows} group={group} labels={labels} sort={sort} dir={dir} onSort={(key) => { setDir(sort === key && dir === "asc" ? "desc" : "asc"); setSort(key); }} /> : null}
       {view === "kanban" ? <BillBoard rows={rows} group={group === "position" ? "position" : "status"} onGroup={(next) => setGroup(next)} /> : null}

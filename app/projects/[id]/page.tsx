@@ -23,7 +23,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div className="grid-2">
         <section className="card">
           <h2>Project note</h2>
-          <NoteEditor ownerType="project" ownerId={id} initial={doc.blocks} updatedAt={doc.updatedAt} versions={doc.versions} />
+          <NoteEditor ownerType="project" ownerId={id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />
         </section>
         <section className="card">
           <h2>Pages</h2>
@@ -37,7 +37,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </div>
       <section style={{ marginTop: 16 }}>
         <h2>Tasks in this project</h2>
-        <TaskBoard tasks={mine} projects={projects.map((project) => ({ id: project.id, name: project.name }))} />
+        <TaskBoard tasks={mine} projectId={id} projects={projects.map((project) => ({ id: project.id, name: project.name }))} />
       </section>
     </>
   );

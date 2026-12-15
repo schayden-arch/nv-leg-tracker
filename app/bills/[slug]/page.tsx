@@ -54,7 +54,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
           <section className="card">
             <h2>Notes</h2>
             <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>
-            <NoteEditor ownerType="bill" ownerId={bill.id} initial={doc.blocks} updatedAt={doc.updatedAt} versions={doc.versions} />
+            <NoteEditor ownerType="bill" ownerId={bill.id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />
           </section>
           <section className="card">
             <h2>Files</h2>

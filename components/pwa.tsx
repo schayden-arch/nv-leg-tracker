@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-export function Installer() {
+export function Installer({ registerOnly = false }: { registerOnly?: boolean }) {
   useEffect(() => {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     const timer = window.setInterval(async () => {
@@ -35,8 +35,9 @@ export function Installer() {
     });
   }
 
+  if (registerOnly) return null;
   return (
-    <button type="button" className="btn btn-sm" style={{ position: "fixed", right: 16, bottom: 16, zIndex: 30 }} onClick={enable}>
+    <button type="button" className="btn btn-sm" onClick={enable}>
       Enable reminders
     </button>
   );

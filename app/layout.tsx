@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return (
       <html lang="en" className={fonts}>
         <body>
-          <Installer />
+          <Installer registerOnly />
           <AppShell viewer={viewerLabel(identity)} simulated={identity.simulated} session={sessionLabel()}>
             {children}
           </AppShell>

@@ -17,7 +17,7 @@ export default async function PageView({ params }: { params: Promise<{ id: strin
         </div>
       </header>
       <section className="card">
-        <NoteEditor ownerType="page" ownerId={id} initial={doc.blocks} updatedAt={doc.updatedAt} versions={doc.versions} />
+        <NoteEditor ownerType="page" ownerId={id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />
       </section>
     </>
   );

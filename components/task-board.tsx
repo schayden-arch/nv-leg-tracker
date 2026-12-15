@@ -13,7 +13,7 @@ function bucket(task: TaskRow, today: string): "overdue" | "today" | "upcoming" 
   return "upcoming";
 }
 
-export function TaskBoard({ tasks, projects }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }> }) {
+export function TaskBoard({ tasks, projects, projectId }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string }) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const [view, setView] = useState<"mine" | "board">("mine");
   const groups = useMemo(() => ({
@@ -37,7 +37,7 @@ export function TaskBoard({ tasks, projects }: { tasks: TaskRow[]; projects: Arr
           <input className="input" type="datetime-local" name="reminder" title="Reminder" />
           <select className="select" name="priority" defaultValue="Medium"><option>High</option><option>Medium</option><option>Low</option><option>None</option></select>
           <select className="select" name="status" defaultValue="To Do">{COLUMNS.map((status) => <option key={status}>{status}</option>)}</select>
-          <select className="select" name="projectId" defaultValue=""><option value="">No project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select>
+          <select className="select" name="projectId" defaultValue={projectId || ""}><option value="">No project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select>
           <button className="btn btn-primary" type="submit">Add</button>
         </div>
       </form>

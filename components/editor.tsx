@@ -101,12 +101,14 @@ export function NoteEditor({
   ownerType,
   ownerId,
   initial,
+  plainText = "",
   updatedAt,
   versions,
 }: {
   ownerType: "bill" | "project" | "page";
   ownerId: string;
   initial: unknown;
+  plainText?: string;
   updatedAt: string | null;
   versions: Array<{ savedAt: string }>;
 }) {
@@ -114,6 +116,7 @@ export function NoteEditor({
   const [when, setWhen] = useState(updatedAt);
   const [history, setHistory] = useState(versions);
   const timer = useRef<number | null>(null);
+  const savedText = useRef(plainText);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -131,11 +134,14 @@ export function NoteEditor({
     content: { type: "doc", content: Array.isArray(initial) && initial.length ? initial : [{ type: "paragraph" }] },
     editorProps: { attributes: { class: "note-body" } },
     onUpdate: ({ editor: current }) => {
+      const text = current.getText();
+      if (text === savedText.current) return;
       setState("saving");
       if (timer.current) window.clearTimeout(timer.current);
       timer.current = window.setTimeout(async () => {
         const json = current.getJSON();
-        const result = await saveDocument(ownerType, ownerId, json.content || [], current.getText());
+        const result = await saveDocument(ownerType, ownerId, json.content || [], text);
+        savedText.current = text;
         setWhen(result.updatedAt);
         setHistory((items) => [{ savedAt: result.updatedAt }, ...items].slice(0, 12));
         setState("saved");

@@ -45,5 +45,9 @@ export function titleFor(pathname: string): { parent?: string; title: string } {
   const base = map[first] || first;
   if (!second) return { title: base };
   const detail = decodeURIComponent(second).replace(/^bdr-/, "BDR ").replace(/~/g, " ");
-  return { parent: base, title: first === "bills" ? detail.toUpperCase().replace(/^BDR /, "BDR ") : first === "committees" ? detail.replace(/-/g, " ") : "Profile" };
+  if (first === "bills") return { parent: base, title: detail.toUpperCase().replace(/^BDR /, "BDR ") };
+  if (first === "committees") return { parent: base, title: detail.replace(/-/g, " ") };
+  if (first === "projects") return { parent: base, title: "Project" };
+  if (first === "pages") return { parent: base, title: "Page" };
+  return { parent: base, title: "Member" };
 }
