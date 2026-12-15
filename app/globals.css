@@ -790,11 +790,20 @@ button.cal-day { width: 100%; border-top: 0; border-left: 0; background: transpa
 .file-row { display: grid; grid-template-columns: 88px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line-2); }
 .file-preview { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
 .file-frame { width: 88px; height: 72px; border: 0; border-radius: 8px; background: var(--fill); }
-.list li.news-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+.list li.news-card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line-2); min-width: 0; }
+.list li.news-card:last-child { border-bottom: 0; }
+.list li.news-card.is-read { opacity: 0.72; }
 .list li.file-row { display: grid; grid-template-columns: 88px 1fr auto auto; }
-.news-title { display: inline-flex; gap: 6px; align-items: center; font-weight: 650; margin-top: 6px; }
-.news-summary { margin: 4px 0 0; color: var(--ink-2); }
-.favicon { width: 16px; height: 16px; border-radius: 4px; }
+.news-head { margin-bottom: 12px; min-width: 0; }
+.news-head .btn { margin-left: auto; }
+.news-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; min-width: 0; }
+.news-tools .input, .news-tools .select, .news-actions .input { min-width: 0; flex: 1 1 160px; max-width: 100%; }
+.news-title { display: inline-flex; gap: 6px; align-items: center; font-weight: 650; margin-top: 6px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.news-summary { margin: 4px 0 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.news-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; min-width: 0; }
+.also-in { margin: 4px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.favicon { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+.favicon-fallback { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: var(--accent-50); color: var(--accent); font-size: 10px; font-weight: 700; flex: none; }
 .person-hero { display: flex; gap: 18px; align-items: center; padding: 18px; }
 .person-hero .person-photo { width: 148px; height: 184px; }
 .main-text { display: flex; flex-direction: column; min-width: 0; }
