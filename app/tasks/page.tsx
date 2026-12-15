@@ -1,9 +1,11 @@
+import { requirePage } from "@/lib/auth";
 import { Installer } from "@/components/pwa";
 import { TaskBoard } from "@/components/task-board";
 import { PageHead } from "@/components/ui";
 import { listProjects, listTasks } from "@/lib/workspace";
 
 export default async function TasksPage() {
+  await requirePage();
   const [tasks, projects] = await Promise.all([listTasks(), listProjects()]);
   return (
     <>

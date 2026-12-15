@@ -1,9 +1,11 @@
+import { requirePage } from "@/lib/auth";
 import { SessionCalendar } from "@/components/session-calendar";
 import { PageHead } from "@/components/ui";
 import { calendarAll } from "@/lib/queries";
 import { listTasks } from "@/lib/workspace";
 
 export default async function CalendarPage() {
+  await requirePage();
   const [calendar, tasks] = await Promise.all([calendarAll(), listTasks()]);
   return (
     <>

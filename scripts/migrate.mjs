@@ -1,6 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
+import { migrateOnThisBuild } from "./deploy-stage.mjs";
 import { pgClientConfig } from "./pg-config.mjs";
+
+if (!migrateOnThisBuild()) {
+  console.log("migrate skipped");
+  process.exit(0);
+}
 
 const url = process.env.DATABASE_URL?.trim() ?? "";
 const files = (await readdir("migrations").catch(() => []))

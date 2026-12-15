@@ -1,24 +1,27 @@
+import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 
 export async function getDocument(ownerType: string, ownerId: string) {
+  await requirePerson();
   const result = await getPool().query(
     `select d.id, d.blocks, d.plain_text, d.updated_at,
-            (select json_agg(json_build_object('savedAt', v.saved_at) order by v.saved_at desc)
-             from (select saved_at from document_versions where document_id = d.id order by saved_at desc limit 12) v) as versions
+            (select json_agg(json_build_object('id', v.id::text, 'savedAt', v.saved_at) order by v.saved_at desc)
+             from (select id, saved_at from document_versions where document_id = d.id order by saved_at desc limit 12) v) as versions
      from documents d where d.owner_type = $1 and d.owner_id = $2`,
     [ownerType, ownerId],
   );
   const row = result.rows[0];
-  if (!row) return { blocks: [], plainText: "", updatedAt: null as string | null, versions: [] as Array<{ savedAt: string }> };
+  if (!row) return { blocks: [], plainText: "", updatedAt: null as string | null, versions: [] as Array<{ id: string; savedAt: string }> };
   return {
     blocks: row.blocks,
     plainText: row.plain_text as string,
     updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null,
-    versions: (row.versions || []) as Array<{ savedAt: string }>,
+    versions: (row.versions || []) as Array<{ id: string; savedAt: string }>,
   };
 }
 
 export async function listViews(entity: string) {
+  await requirePerson();
   const result = await getPool().query(
     "select id, name, view_type, config, created_at from saved_views where entity = $1 order by name",
     [entity],
@@ -34,6 +37,7 @@ export type TaskRow = {
   status: string;
   priority: string | null;
   reminderAt: string | null;
+  reminderLocal: string | null;
   notes: string | null;
   checklist: Array<{ text: string; done: boolean }>;
   billId: string | null;
@@ -44,9 +48,11 @@ export type TaskRow = {
 };
 
 export async function listTasks(): Promise<TaskRow[]> {
+  await requirePerson();
   const result = await getPool().query(
     `select t.id, t.title, t.type, t.due_date::text as due, coalesce(t.status, 'To Do') as status, t.priority,
-            t.reminder_at, t.notes, t.checklist, t.bill_id, b.bill_number, b.bdr_number, t.project_id, p.name as project_name
+            t.reminder_at, to_char(t.reminder_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD"T"HH24:MI') as reminder_local,
+            t.notes, t.checklist, t.bill_id, b.bill_number, b.bdr_number, t.project_id, p.name as project_name
      from tasks t
      left join bills b on b.id = t.bill_id
      left join projects p on p.id = t.project_id
@@ -60,6 +66,7 @@ export async function listTasks(): Promise<TaskRow[]> {
     status: row.status,
     priority: row.priority,
     reminderAt: row.reminder_at ? new Date(row.reminder_at).toISOString() : null,
+    reminderLocal: row.reminder_local,
     notes: row.notes,
     checklist: Array.isArray(row.checklist) ? row.checklist : [],
     billId: row.bill_id,
@@ -71,6 +78,7 @@ export async function listTasks(): Promise<TaskRow[]> {
 }
 
 export async function listProjects() {
+  await requirePerson();
   const result = await getPool().query(
     `select p.id, p.name, p.summary, p.status, p.updated_at,
             (select count(*)::int from tasks t where t.project_id = p.id and t.status is distinct from 'Done') as open_tasks,
@@ -81,6 +89,7 @@ export async function listProjects() {
 }
 
 export async function getProject(id: string) {
+  await requirePerson();
   const result = await getPool().query("select * from projects where id = $1", [id]);
   const project = result.rows[0];
   if (!project) return null;
@@ -89,6 +98,7 @@ export async function getProject(id: string) {
 }
 
 export async function getPage(id: string) {
+  await requirePerson();
   const result = await getPool().query(
     `select g.id, g.title, g.project_id, p.name as project_name
      from pages g left join projects p on p.id = g.project_id where g.id = $1`,

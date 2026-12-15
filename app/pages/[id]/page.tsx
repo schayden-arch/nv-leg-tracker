@@ -1,9 +1,11 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoteEditor } from "@/components/editor";
 import { getDocument, getPage } from "@/lib/workspace";
 
 export default async function PageView({ params }: { params: Promise<{ id: string }> }) {
+  await requirePage();
   const { id } = await params;
   const page = await getPage(id);
   if (!page) notFound();

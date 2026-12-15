@@ -1,3 +1,4 @@
+import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref, committeeSlug } from "@/lib/format";
 
@@ -73,6 +74,7 @@ export type ExplorerBill = {
 };
 
 export async function explorerBills(): Promise<ExplorerBill[]> {
+  await requirePerson();
   const result = await getPool().query<ExplorerBill>(
     `select b.id, b.bdr_number as bdr, b.bill_number as num, b.title, b.requester, b.house,
             b.requester_type as rtype, b.status, fn.value as fiscal, b.governor_agenda as gov, b.text_posted as text,
@@ -101,6 +103,7 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
 }
 
 export async function insights() {
+  await requirePerson();
   const db = getPool();
   const [party, issues, rtypes, topSponsors, volume, sentiment, recent, chamber] = await Promise.all([
     db.query<{ party: string; n: number }>(
@@ -159,6 +162,7 @@ export async function insights() {
 }
 
 export async function search(q: string) {
+  await requirePerson();
   const db = getPool();
   const term = q.trim();
   const like = `%${term.replace(/[%_]/g, "")}%`;
@@ -200,10 +204,12 @@ export async function search(q: string) {
 }
 
 export async function calendarAll() {
+  await requirePerson();
   const db = getPool();
   const [hearings, deadlines] = await Promise.all([
     db.query(
-      `select h.id, h.starts_at, h.type, h.event, h.outcome, c.name as committee,
+      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              h.type, h.event, h.outcome, c.name as committee,
               coalesce(json_agg(json_build_object(
                 'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title
               ) order by a.sort_order) filter (where b.id is not null), '[]') as agenda
@@ -217,8 +223,8 @@ export async function calendarAll() {
     db.query(`select name, deadline_date::text, description from deadlines order by deadline_date`),
   ]);
   return {
-    hearings: hearings.rows.map((row) => ({ ...row, starts_at: new Date(row.starts_at).toISOString() })) as Array<{
-      id: string; starts_at: string; type: string | null; event: string | null; outcome: string | null; committee: string;
+    hearings: hearings.rows.map((row) => ({ ...row, starts_at: new Date(row.starts_at).toISOString(), day: String(row.day) })) as Array<{
+      id: string; starts_at: string; day: string; type: string | null; event: string | null; outcome: string | null; committee: string;
       agenda: Array<{ bill_number: string | null; bdr_number: string; title: string | null }>;
     }>,
     deadlines: deadlines.rows as Array<{ name: string; deadline_date: string; description: string | null }>,
@@ -236,6 +242,7 @@ export type TimelineEvent = {
 };
 
 export async function sessionTimeline(): Promise<TimelineEvent[]> {
+  await requirePerson();
   const db = getPool();
   const [deadlines, hearings, statuses, votes] = await Promise.all([
     db.query<{ id: string; day: string; title: string; detail: string | null }>(
@@ -319,6 +326,7 @@ export async function sessionTimeline(): Promise<TimelineEvent[]> {
 export type ActivityDay = { day: string; status: number; hearing: number; vote: number; news: number; notes: number };
 
 export async function changeDays(): Promise<ActivityDay[]> {
+  await requirePerson();
   const result = await getPool().query<ActivityDay>(
     `with ev as (
        select (changed_at at time zone 'America/Los_Angeles')::date as day, 'status'::text as kind
@@ -365,6 +373,7 @@ export type ActivityItem = {
 };
 
 export async function changesForDay(day: string): Promise<ActivityItem[]> {
+  await requirePerson();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
   const db = getPool();
   const [status, hearings, votes, news, notes] = await Promise.all([
@@ -470,6 +479,7 @@ export async function changesForDay(day: string): Promise<ActivityItem[]> {
 }
 
 export async function dashboard() {
+  await requirePerson();
   const db = getPool();
   const [status, priority, hearings, deadlines, totals, tasks] = await Promise.all([
     db.query<{ status: string; n: number }>("select status, count(*)::int as n from bills group by status"),
@@ -523,6 +533,7 @@ export async function dashboard() {
 }
 
 export async function filterOptions() {
+  await requirePerson();
   const db = getPool();
   const [tags, sponsors, committees, watchlists] = await Promise.all([
     db.query<{ id: number; name: string }>("select id, name from issue_tags order by name"),
@@ -542,6 +553,7 @@ export async function filterOptions() {
 }
 
 export async function listBills(filters: Filters) {
+  await requirePerson();
   const db = getPool();
   const where: string[] = [];
   const params: unknown[] = [];
@@ -602,6 +614,7 @@ export async function listBills(filters: Filters) {
 }
 
 export async function getBill(slug: string) {
+  await requirePerson();
   const db = getPool();
   const byNumber = !slug.startsWith("bdr-");
   const key = byNumber ? slug : slug.slice(4).replace(/~/g, " ");
@@ -648,7 +661,7 @@ export async function getBill(slug: string) {
       [id],
     ),
     db.query(
-      `select v.id, v.outcome, v.yea, v.nay, v.excused, v.absent, v.vote_count, v.taken_at, v.notes,
+      `select v.id, v.outcome, v.yea, v.nay, v.excused, v.absent, v.vote_count, v.taken_at, v.scan_notes,
               coalesce(json_agg(json_build_object('name', l.name, 'vote', mv.vote) order by l.name)
                 filter (where mv.id is not null), '[]') as members
        from votes v
@@ -669,7 +682,7 @@ export async function getBill(slug: string) {
       [id],
     ),
     db.query(
-      `select id, title, url, source, signal_date::text, matched, notes
+      `select id, title, url, source, signal_date::text, matched, scan_notes
        from signals where bill_id = $1 order by signal_date desc nulls last`,
       [id],
     ),
@@ -711,6 +724,7 @@ export async function getBill(slug: string) {
 }
 
 export async function listLegislators() {
+  await requirePerson();
   const db = getPool();
   const result = await db.query(
     `select l.id, l.name, l.house, l.district, l.party, l.leadership_role, l.counties, l.relationship,
@@ -726,6 +740,7 @@ export async function listLegislators() {
 }
 
 export async function getLegislator(id: string) {
+  await requirePerson();
   const db = getPool();
   const person = await db.query("select * from legislators where id = $1", [id]);
   if (!person.rows[0]) return null;
@@ -756,6 +771,7 @@ export async function getLegislator(id: string) {
 }
 
 export async function listCommittees() {
+  await requirePerson();
   const db = getPool();
   const result = await db.query(
     `select c.id, c.name, c.house, c.meeting_days, c.room,
@@ -776,6 +792,7 @@ export async function listCommittees() {
 }
 
 export async function getCommittee(slug: string) {
+  await requirePerson();
   const db = getPool();
   const found = await db.query(
     `select * from committees
@@ -811,10 +828,11 @@ export async function getCommittee(slug: string) {
 }
 
 export async function calendar(month: string) {
+  await requirePerson();
   const db = getPool();
   const [hearings, deadlines] = await Promise.all([
     db.query(
-      `select h.id, h.starts_at, h.type, h.event, h.outcome, c.name as committee,
+      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, h.type, h.event, h.outcome, c.name as committee,
               coalesce(json_agg(json_build_object(
                 'bill_number', b.bill_number, 'bdr_number', b.bdr_number, 'title', b.title
               ) order by a.sort_order) filter (where b.id is not null), '[]') as agenda
@@ -839,6 +857,7 @@ export async function calendar(month: string) {
 }
 
 export async function changes(day: string | null) {
+  await requirePerson();
   const db = getPool();
   const days = await db.query<{ day: string; n: number }>(
     `select to_char(happened_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, count(*)::int as n

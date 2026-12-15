@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
-import { STATUS_ORDER, billHref } from "@/lib/format";
+import { STATUS_ORDER, billHref, pacificTimestamp } from "@/lib/format";
+import { shouldSnapshot } from "@/lib/note-save";
 import { fileStore } from "@/lib/storage";
 
 const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
@@ -17,33 +18,72 @@ function text(value: FormDataEntryValue | null): string | null {
   return out === "" ? null : out;
 }
 
+async function writeVersion(documentId: string, json: string, body: string) {
+  const db = getPool();
+  const inserted = await db.query(
+    "insert into document_versions (document_id, blocks, plain_text) values ($1, $2::jsonb, $3) returning id, saved_at",
+    [documentId, json, body],
+  );
+  await db.query(
+    `delete from document_versions where document_id = $1 and id not in (
+       select id from document_versions where document_id = $1 order by saved_at desc limit 40
+     )`,
+    [documentId],
+  );
+  return { id: String(inserted.rows[0].id), savedAt: new Date(inserted.rows[0].saved_at).toISOString() };
+}
+
 export async function saveDocument(ownerType: string, ownerId: string, blocks: unknown, plainText: string) {
   await requirePerson();
   if (!OWNERS.has(ownerType)) throw new Error("unknown document");
   const db = getPool();
   const json = JSON.stringify(Array.isArray(blocks) ? blocks : []);
   const body = plainText.slice(0, 20000);
-  const existing = await db.query("select id, plain_text from documents where owner_type = $1 and owner_id = $2", [ownerType, ownerId]);
-  const previous = (existing.rows[0]?.plain_text as string | undefined) ?? "";
+  const existing = await db.query("select id from documents where owner_type = $1 and owner_id = $2", [ownerType, ownerId]);
+  const last = existing.rows[0]
+    ? await db.query("select saved_at from document_versions where document_id = $1 order by saved_at desc limit 1", [existing.rows[0].id])
+    : { rows: [] as Array<{ saved_at: string }> };
   const saved = await db.query(
     `insert into documents (owner_type, owner_id, blocks, plain_text, updated_at)
      values ($1, $2, $3::jsonb, $4, now())
      on conflict (owner_type, owner_id) do update set blocks = excluded.blocks, plain_text = excluded.plain_text, updated_at = now()
-     returning id`,
+     returning id, updated_at`,
     [ownerType, ownerId, json, body],
   );
   const id = saved.rows[0].id as string;
-  if (previous !== body) {
-    await db.query("insert into document_versions (document_id, blocks, plain_text) values ($1, $2::jsonb, $3)", [id, json, body]);
-    await db.query(
-      `delete from document_versions where document_id = $1 and id not in (
-         select id from document_versions where document_id = $1 order by saved_at desc limit 40
-       )`,
-      [id],
-    );
-  }
-  const fresh = await db.query("select updated_at from documents where id = $1", [id]);
-  return { updatedAt: new Date(fresh.rows[0].updated_at).toISOString() };
+  const lastMs = last.rows[0] ? new Date(last.rows[0].saved_at).getTime() : null;
+  const version = shouldSnapshot(lastMs, Date.now()) ? await writeVersion(id, json, body) : null;
+  return { updatedAt: new Date(saved.rows[0].updated_at).toISOString(), version };
+}
+
+export async function restoreDocument(ownerType: string, ownerId: string, versionId: string) {
+  await requirePerson();
+  if (!OWNERS.has(ownerType) || !/^\d+$/.test(versionId)) throw new Error("unknown version");
+  const db = getPool();
+  const version = await db.query(
+    `select v.blocks, v.plain_text
+     from document_versions v
+     join documents d on d.id = v.document_id
+     where v.id = $1 and d.owner_type = $2 and d.owner_id = $3`,
+    [versionId, ownerType, ownerId],
+  );
+  const row = version.rows[0];
+  if (!row) throw new Error("unknown version");
+  const json = JSON.stringify(row.blocks ?? []);
+  const body = String(row.plain_text ?? "").slice(0, 20000);
+  const saved = await db.query(
+    `update documents set blocks = $3::jsonb, plain_text = $4, updated_at = now()
+     where owner_type = $1 and owner_id = $2
+     returning id, updated_at`,
+    [ownerType, ownerId, json, body],
+  );
+  const created = await writeVersion(saved.rows[0].id as string, json, body);
+  return {
+    blocks: row.blocks,
+    plainText: body,
+    updatedAt: new Date(saved.rows[0].updated_at).toISOString(),
+    version: created,
+  };
 }
 
 export async function deleteAttachment(id: string) {
@@ -118,7 +158,7 @@ export async function saveTask(formData: FormData) {
   if (!TASK_STATUS.has(status) || (priority && !PRIORITIES.has(priority))) return;
   const id = text(formData.get("id"));
   const due = text(formData.get("due"));
-  const reminder = text(formData.get("reminder"));
+  const reminder = pacificTimestamp(text(formData.get("reminder")));
   const billId = text(formData.get("billId"));
   const projectId = text(formData.get("projectId"));
   const notes = text(formData.get("notes"));
@@ -126,14 +166,19 @@ export async function saveTask(formData: FormData) {
   const db = getPool();
   if (id) {
     await db.query(
-      `update tasks set title=$2, type=$3, due_date=$4, status=$5, priority=$6, reminder_at=$7, notes=$8, bill_id=$9, project_id=$10, updated_at=now()
+      `update tasks set title=$2, type=$3, due_date=$4, status=$5, priority=$6,
+         reminder_at = case when $7::text is null then null else $7::timestamp at time zone 'America/Los_Angeles' end,
+         reminder_sent = case
+           when tasks.reminder_at is distinct from (case when $7::text is null then null else $7::timestamp at time zone 'America/Los_Angeles' end)
+           then false else tasks.reminder_sent end,
+         notes=$8, bill_id=$9, project_id=$10, updated_at=now()
        where id=$1`,
       [id, title, type, due, status, priority, reminder, notes, billId, projectId],
     );
   } else {
     await db.query(
       `insert into tasks (title, type, due_date, status, priority, reminder_at, notes, bill_id, project_id)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+       values ($1,$2,$3,$4,$5, case when $6::text is null then null else $6::timestamp at time zone 'America/Los_Angeles' end, $7,$8,$9)`,
       [title, type, due, status, priority, reminder, notes, billId, projectId],
     );
   }

@@ -44,3 +44,11 @@ Human edits to position, priority, and notes are kept on re-import.
 - `/legislators`, `/committees`
 - `/calendar`
 - `/changes` built from `change_log`
+
+## Backup
+
+Set `APP_STAGE=production` only on the production app. A preview build logs `migrate skipped` and does not open the database.
+`npm run migrate` still applies migrations on your machine.
+`GET /api/export`, while signed in, downloads notes, stances, tasks, projects, pages, views, watchlists, legislator notes, and file names.
+`POST /api/jobs/export` with the ingest token returns the same JSON, for a copy that lives outside this app.
+There is no interactions table yet, so that list is empty.

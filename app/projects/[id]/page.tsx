@@ -1,3 +1,4 @@
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
@@ -8,6 +9,7 @@ import { savePage, saveProject } from "@/lib/workspace-actions";
 import { getDocument, getProject, listProjects, listTasks } from "@/lib/workspace";
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePage();
   const { id } = await params;
   const found = await getProject(id);
   if (!found) notFound();

@@ -20,13 +20,33 @@ export const SESSION = {
   sineDie: "2027-05-31",
 };
 
-export function pacificToday(now = new Date()): string {
+export function pacificDay(value: string | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Los_Angeles",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(now);
+  }).format(date);
+}
+
+export function pacificToday(now = new Date()): string {
+  return pacificDay(now);
+}
+
+export function pacificTimestamp(value: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (/[zZ]|[+-]\d{2}:?\d{2}$/.test(trimmed)) return null;
+  const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2}))?$/.exec(trimmed);
+  if (!match) return null;
+  return `${match[1]} ${match[2]}:${match[3] || "00"}`;
+}
+
+export function hearingDay(hearing: { day?: string | null; starts_at: string }): string {
+  if (hearing.day && /^\d{4}-\d{2}-\d{2}$/.test(hearing.day)) return hearing.day;
+  return pacificDay(hearing.starts_at);
 }
 
 export function daysUntil(isoDate: string, now = new Date()): number {

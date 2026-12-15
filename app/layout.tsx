@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
-import { Lock } from "lucide-react";
+import { forbidden, unauthorized } from "next/navigation";
 import { IdentityError } from "@/cursor/identity";
 import { AppShell } from "@/components/app-shell";
 import { Installer } from "@/components/pwa";
@@ -46,19 +46,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     );
   } catch (error) {
     if (error instanceof IdentityError) {
-      return (
-        <html lang="en" className={fonts}>
-          <body>
-            <main className="gate">
-              <div className="card">
-                <span className="empty-icon" style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "var(--accent-50)", color: "var(--accent)" }}><Lock size={18} /></span>
-                <h1>This desk is private.</h1>
-                <p className="muted">Sign in with Grok Build to open it. API keys reach the ingest routes, not these pages.</p>
-              </div>
-            </main>
-          </body>
-        </html>
-      );
+      if (error.status === 403) forbidden();
+      unauthorized();
     }
     throw error;
   }

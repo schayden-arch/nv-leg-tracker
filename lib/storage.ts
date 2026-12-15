@@ -30,7 +30,7 @@ export type FileStore = {
 
 function cleanName(name: string): string {
   const base = name.split(/[/\\]/).pop() || "file";
-  const cleaned = base.replace(/[^\w.\- ()]+/g, "_").slice(0, 180);
+  const cleaned = base.replace(/[\u0000-\u001f\u007f"\\]/g, "_").slice(0, 180).trim();
   return cleaned || "file";
 }
 
@@ -40,7 +40,14 @@ function sniff(bytes: Buffer, claimed: string): string {
   if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
   if (bytes.length >= 12 && bytes.subarray(0, 4).toString("latin1") === "RIFF" && bytes.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
   if (bytes.length >= 6 && (bytes.subarray(0, 6).toString("latin1") === "GIF87a" || bytes.subarray(0, 6).toString("latin1") === "GIF89a")) return "image/gif";
-  if (claimed === "text/plain") return "text/plain";
+  if (claimed === "text/plain") {
+    try {
+      new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      throw new Error("That file is not valid text.");
+    }
+    return "text/plain";
+  }
   return claimed;
 }
 
@@ -99,6 +106,24 @@ const postgresStore: FileStore = {
     }));
   },
 };
+
+const SAFE_UPLOAD_ERRORS = new Set([
+  "The file is empty.",
+  "Files are limited to 25 MB.",
+  "Upload a PDF, an image, or a text file.",
+  "That file is not valid text.",
+]);
+
+export function publicUploadError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  return SAFE_UPLOAD_ERRORS.has(message) ? message : "Upload failed.";
+}
+
+export function contentDisposition(filename: string, download: boolean): string {
+  const ascii = filename.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "");
+  const star = encodeURIComponent(filename).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${star}`;
+}
 
 export function fileStore(): FileStore {
   return postgresStore;
