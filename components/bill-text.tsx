@@ -1,19 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { highlightQuery } from "@/components/snippet";
+import { BillReader, type ReaderMark, type ReaderVersion } from "@/components/bill-reader";
 
-export type BillTextVersion = {
-  id: string;
-  label: string;
-  kind: string;
+export type BillTextVersion = ReaderVersion & {
   versionN: number | null;
-  sourceUrl: string;
-  fetchedAt: string;
-  sourceModified: string | null;
   byteSize: number;
-  pageCount: number | null;
-  body: string;
 };
 
 type PdfViewport = { width: number; height: number };
@@ -39,18 +31,22 @@ function pageLabel(count: number | null): string {
 }
 
 export function BillText({
+  billId,
   versions,
+  annotations,
   textPosted,
   query = "",
-  initialView = "pdf",
+  initialView = "text",
 }: {
+  billId: string;
   versions: BillTextVersion[];
+  annotations: ReaderMark[];
   textPosted: boolean;
   query?: string;
   initialView?: "pdf" | "text";
 }) {
   const [versionId, setVersionId] = useState(versions[0]?.id ?? "");
-  const [mode, setMode] = useState<"pdf" | "text">(initialView === "text" ? "text" : "pdf");
+  const [mode, setMode] = useState<"pdf" | "text">(initialView === "pdf" ? "pdf" : "text");
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const host = useRef<HTMLDivElement>(null);
@@ -124,12 +120,14 @@ export function BillText({
           <button type="button" className={mode === "pdf" ? "on" : ""} onClick={() => setMode("pdf")}>PDF</button>
           <button type="button" className={mode === "text" ? "on" : ""} onClick={() => setMode("text")}>Text</button>
         </div>
-        <button type="button" className="btn" aria-expanded={open} aria-controls="bill-text-versions" onClick={() => setOpen((value) => !value)}>
-          {current.label} · {when}
-        </button>
+        {mode === "pdf" ? (
+          <button type="button" className="btn" aria-expanded={open} aria-controls="bill-text-versions" onClick={() => setOpen((value) => !value)}>
+            {current.label} · {when}
+          </button>
+        ) : null}
         <a className="btn" href={current.sourceUrl} target="_blank" rel="noreferrer">Open original</a>
       </div>
-      {open ? (
+      {mode === "pdf" && open ? (
         <ul className="bill-version-list" id="bill-text-versions">
           {versions.map((version) => (
             <li key={version.id}>
@@ -149,7 +147,7 @@ export function BillText({
       ) : null}
       <p className="muted">{pageLabel(current.pageCount)} · {current.kind}</p>
       {mode === "text" ? (
-        current.body ? <pre className="bill-text-body">{highlightQuery(current.body, query)}</pre> : <p className="muted">No text could be extracted from this PDF.</p>
+        <BillReader billId={billId} versions={versions} annotations={annotations} query={query} embedded />
       ) : (
         <>
           {status ? <p className="muted">{status}</p> : null}

@@ -2,6 +2,7 @@ import type pg from "pg";
 import { recordAlert } from "@/lib/alerts";
 import { withTx } from "@/lib/db";
 import { contentHash } from "@/lib/bill-text/hash";
+import type { BillLine } from "@/lib/bill-text/text";
 import type { BillTextKind } from "@/lib/bill-text/parse";
 import { billHref } from "@/lib/format";
 
@@ -19,6 +20,7 @@ export type StoreInput = {
   sourceModified: Date | null;
   text: string;
   pageCount: number | null;
+  lines?: BillLine[];
 };
 
 export async function storeVersion(input: StoreInput): Promise<"stored" | "unchanged"> {
@@ -36,17 +38,18 @@ export async function storeVersion(input: StoreInput): Promise<"stored" | "uncha
              source_modified = coalesce($4, source_modified),
              label = $6,
              kind = $7,
-             version_n = $8
+             version_n = $8,
+             lines = case when jsonb_array_length(lines) = 0 then $9::jsonb else lines end
          where id = $1 and source_url = $5`,
-        [prior.rows[0].id, input.etag, input.lastModified, input.sourceModified, input.sourceUrl, input.label, input.kind, input.versionN],
+        [prior.rows[0].id, input.etag, input.lastModified, input.sourceModified, input.sourceUrl, input.label, input.kind, input.versionN, JSON.stringify(input.lines ?? [])],
       );
       return "unchanged" as const;
     }
     await client.query(
       `insert into bill_texts (
          bill_id, label, kind, version_n, source_url, content_hash, byte_size, page_count,
-         etag, last_modified, source_modified, pdf, body
-       ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+         etag, last_modified, source_modified, pdf, body, lines
+       ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb)`,
       [
         input.bill.id,
         input.label,
@@ -61,6 +64,7 @@ export async function storeVersion(input: StoreInput): Promise<"stored" | "uncha
         input.sourceModified,
         Buffer.from(input.bytes),
         input.text,
+        JSON.stringify(input.lines ?? []),
       ],
     );
     await client.query(

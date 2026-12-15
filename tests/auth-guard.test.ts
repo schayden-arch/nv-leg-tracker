@@ -11,6 +11,7 @@ const pages = [
   "@/app/page",
   "@/app/bills/page",
   "@/app/bills/[slug]/page",
+  "@/app/bills/[slug]/text/page",
   "@/app/calendar/page",
   "@/app/changes/page",
   "@/app/committees/page",

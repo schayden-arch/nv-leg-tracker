@@ -1,7 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { BILL_ORDER_SQL } from "@/lib/constants";
 import { getPool } from "@/lib/db";
-import { billHref, billLabel, changeSentence, committeeSlug } from "@/lib/format";
+import { billHref, billLabel, billTextHref, changeSentence, committeeSlug } from "@/lib/format";
 import { bottomLine } from "@/lib/hearing";
 
 export type ExplorerBill = {
@@ -180,9 +180,17 @@ export async function search(q: string) {
       `select b.bill_number, b.bdr_number, t.label,
               ts_headline('english', t.body, plainto_tsquery('english', $1),
                 'StartSel=<<, StopSel=>>, MaxFragments=1, MaxWords=18, MinWords=6') as snippet,
-              ts_rank(t.search_vector, plainto_tsquery('english', $1)) as rank
+              ts_rank(t.search_vector, plainto_tsquery('english', $1)) as rank,
+              hit.page, hit.line
        from bill_texts t
        join bills b on b.id = t.bill_id
+       left join lateral (
+         select (item->>'page')::int as page, nullif(item->>'line', '')::int as line
+         from jsonb_array_elements(t.lines) item
+         where to_tsvector('english', coalesce(item->>'text', '')) @@ plainto_tsquery('english', $1)
+         order by (item->>'page')::int, nullif(item->>'line', '')::int nulls last
+         limit 1
+       ) hit on true
        where t.search_vector @@ plainto_tsquery('english', $1)
        order by rank desc, t.fetched_at desc
        limit 5`,
@@ -212,7 +220,7 @@ export async function search(q: string) {
     pages: pages.rows.map((row) => ({ href: `/pages/${row.id}`, label: row.title as string, detail: "Page" })),
     news: news.rows.map((row) => ({ href: row.url as string, label: (row.title as string) || row.url, detail: row.source_name as string })),
     texts: texts.rows.map((row) => ({
-      href: `${billHref(row)}?view=text&q=${encodeURIComponent(term)}#bill-text`,
+      href: billTextHref(row, row.page == null ? null : Number(row.page), row.line == null ? null : Number(row.line), term),
       label: billLabel(row),
       detail: `${row.label}: ${String(row.snippet || "").replace(/\s+/g, " ").trim()}`,
       rank: Number(row.rank) || 0,
@@ -732,7 +740,7 @@ export async function getBill(slug: string) {
   const row = bill.rows[0];
   if (!row) return null;
   const id = row.id as string;
-  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment, amendments, versions, texts] = await Promise.all([
+  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment, amendments, versions, texts, annotations] = await Promise.all([
     db.query(
       `select status, changed_at, source from status_history where bill_id = $1 order by changed_at, status`,
       [id],
@@ -821,10 +829,17 @@ export async function getBill(slug: string) {
       [id],
     ),
     db.query(
-      `select id, label, kind, version_n, source_url, fetched_at, source_modified, byte_size, page_count, body
+      `select id, label, kind, version_n, source_url, fetched_at, source_modified, byte_size, page_count, body, lines
        from bill_texts
        where bill_id = $1
        order by coalesce(source_modified, fetched_at) desc, version_n desc nulls last, label`,
+      [id],
+    ),
+    db.query(
+      `select id, version_id, color, page_start, line_start, page_end, line_end, char_start, char_end,
+              quote, section_label, note, status, new_quote
+       from bill_annotations where bill_id = $1
+       order by page_start nulls last, line_start nulls last, created_at`,
       [id],
     ),
   ]);
@@ -854,6 +869,23 @@ export async function getBill(slug: string) {
       byteSize: Number(row.byte_size),
       pageCount: row.page_count == null ? null : Number(row.page_count),
       body: String(row.body || ""),
+      lines: Array.isArray(row.lines) ? row.lines : [],
+    })),
+    annotations: annotations.rows.map((mark) => ({
+      id: mark.id as string,
+      versionId: (mark.version_id as string | null) ?? null,
+      color: (mark.color as string | null) ?? null,
+      pageStart: mark.page_start == null ? null : Number(mark.page_start),
+      lineStart: mark.line_start == null ? null : Number(mark.line_start),
+      pageEnd: mark.page_end == null ? null : Number(mark.page_end),
+      lineEnd: mark.line_end == null ? null : Number(mark.line_end),
+      charStart: mark.char_start == null ? null : Number(mark.char_start),
+      charEnd: mark.char_end == null ? null : Number(mark.char_end),
+      quote: String(mark.quote || ""),
+      sectionLabel: (mark.section_label as string | null) ?? null,
+      note: (mark.note as string | null) ?? null,
+      status: String(mark.status || "anchored"),
+      newQuote: (mark.new_quote as string | null) ?? null,
     })),
   };
 }

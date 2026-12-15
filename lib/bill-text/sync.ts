@@ -5,6 +5,7 @@ import { feedVersionPlan, parseFeedEntry, type FeedEntry } from "@/lib/bill-text
 import { contentHash, sameContent } from "@/lib/bill-text/hash";
 import { fetchNelisPdf, httpDate } from "@/lib/bill-text/nelis";
 import { allowedNelisPdf, parseBillNumber, parseVersion, plannedVersions, type ParsedVersion } from "@/lib/bill-text/parse";
+import { reanchorBill } from "@/lib/bill-text/reanchor";
 import { alignLabel, knownHashes, storeVersion, type BillRow } from "@/lib/bill-text/store";
 
 export type SyncItem = { bill: string; version_label: string; url: string };
@@ -83,12 +84,14 @@ async function pull(bill: BillRow, version: ParsedVersion, url: string, options:
   const hashes = rows.map((row) => row.content_hash);
   let text = "";
   let pageCount: number | null = null;
+  let lines: import("@/lib/bill-text/text").BillLine[] = [];
   let extracted = true;
   if (!sameContent(hashes, hash)) {
     try {
       const parsed = await extractPdf(fetched.bytes);
       text = parsed.text;
       pageCount = parsed.pageCount;
+      lines = parsed.lines;
     } catch {
       extracted = false;
     }
@@ -105,7 +108,15 @@ async function pull(bill: BillRow, version: ParsedVersion, url: string, options:
     sourceModified: httpDate(postedDate || null) || httpDate(fetched.lastModified),
     text,
     pageCount,
+    lines,
   });
+  if (action === "stored" && lines.length) {
+    const stored = await getPool().query<{ id: string }>(
+      "select id from bill_texts where bill_id = $1 and content_hash = $2",
+      [bill.id, contentHash(fetched.bytes)],
+    );
+    if (stored.rows[0]) await reanchorBill(bill.id, bill.bill_number, stored.rows[0].id, lines);
+  }
   return { ok: true, bill: bill.bill_number, version_label: version.label, url: sourceUrl, action, extracted: action === "stored" ? extracted : undefined };
 }
 

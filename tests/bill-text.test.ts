@@ -192,7 +192,8 @@ describe("bill text versions", () => {
     expect(found.texts[0].label).toBe("SB105");
     expect(found.texts[0].detail.toLowerCase()).toContain("telehealth");
     expect(found.texts[0].detail).toContain("<<");
-    expect(found.texts[0].href).toContain("/bills/SB105?view=text");
+    expect(found.texts[0].href).toContain("/bills/SB105/text");
+    expect(found.texts[0].href).toContain("q=telehealth");
     expect(found.texts[0].rank).toBeGreaterThan(0);
     const quiet = await search("xylophone");
     expect(quiet.texts).toEqual([]);

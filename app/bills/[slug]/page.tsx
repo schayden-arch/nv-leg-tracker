@@ -84,7 +84,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
             <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           </section>
-          <BillText versions={data.texts} textPosted={Boolean(bill.text_posted)} query={query.q || ""} initialView={query.view === "text" ? "text" : "pdf"} />
+          <BillText billId={String(bill.id)} versions={data.texts} annotations={data.annotations} textPosted={Boolean(bill.text_posted)} query={query.q || ""} initialView={query.view === "pdf" ? "pdf" : "text"} />
           <section className="card" id="bill-note" tabIndex={-1}>
             <h2>Notes</h2>
             <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>

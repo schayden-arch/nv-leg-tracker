@@ -36,7 +36,7 @@ describe("ingest protection", () => {
     const news = await import("@/app/api/ingest/news/route");
     const created = await bills.POST(call("/api/ingest/bills", { bdrNumber: "99-1", status: "BDR", title: "Guard bill" }));
     expect(created.status).toBe(200);
-    for (const field of ["position", "priority", "notes", "tasks", "files", "projects", "pages", "reminder"]) {
+    for (const field of ["position", "priority", "notes", "tasks", "files", "projects", "pages", "reminder", "highlight", "highlights", "annotation", "annotations"]) {
       const denied = await bills.POST(call("/api/ingest/bills", { bdrNumber: "99-1", [field]: "no" }));
       expect(denied.status, field).toBe(400);
     }

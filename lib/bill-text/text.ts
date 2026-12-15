@@ -1,7 +1,12 @@
 export type PdfTextItem = { str?: string; transform?: number[]; width?: number; hasEOL?: boolean };
 
-export function itemsToText(items: readonly PdfTextItem[]): string {
-  const rows: Array<{ y: number; parts: Array<{ x: number; end: number; str: string }> }> = [];
+export type BillLine = { page: number; line: number | null; text: string };
+
+type Part = { x: number; end: number; str: string };
+type Row = { y: number; parts: Part[] };
+
+function itemRows(items: readonly PdfTextItem[]): Row[] {
+  const rows: Row[] = [];
   for (const item of items) {
     const str = item.str ?? "";
     if (!str) continue;
@@ -14,19 +19,96 @@ export function itemsToText(items: readonly PdfTextItem[]): string {
     if (!last || Number.isNaN(y) || Math.abs(last.y - y) > 2) rows.push({ y: Number.isNaN(y) ? rows.length : y, parts: [part] });
     else last.parts.push(part);
   }
-  const lines = rows.map((row) => {
-    let text = "";
-    let end = Number.NEGATIVE_INFINITY;
-    for (const part of row.parts) {
-      if (text && !text.endsWith(" ") && !text.endsWith("-") && !part.str.startsWith(" ")) {
-        if (part.x - end > 2) text += " ";
-      }
-      text += part.str;
-      end = Math.max(end, part.end);
-    }
-    return text.replace(/[ \t]+$/g, "").replace(/[ \t]{2,}/g, " ");
+  return rows;
+}
+
+function joinParts(parts: Part[]): string {
+  let text = "";
+  let end = Number.NEGATIVE_INFINITY;
+  const ordered = [...parts].sort((a, b) => a.x - b.x || a.end - b.end);
+  for (const part of ordered) {
+    if (text && !text.endsWith(" ") && !text.endsWith("-") && !part.str.startsWith(" ") && part.x - end > 2) text += " ";
+    text += part.str;
+    end = Math.max(end, part.end);
+  }
+  return text.replace(/[ \t]+$/g, "").replace(/[ \t]{2,}/g, " ").trim();
+}
+
+function sequentialDigits(digits: Array<number | null>): boolean[] {
+  const drop = digits.map((digit, index) => {
+    if (digit == null) return false;
+    const previous = [...digits.slice(0, index)].reverse().find((value) => value != null);
+    const next = digits.slice(index + 1).find((value) => value != null);
+    return (previous != null && digit === previous + 1) || (next != null && next === digit + 1);
   });
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (drop.filter(Boolean).length < 5) return digits.map(() => false);
+  return drop;
+}
+
+function gluedLineNumber(text: string): { text: string; digit: number | null } {
+  const match = /^(.*[^\d])(\d{1,3})$/.exec(text);
+  if (!match) return { text, digit: null };
+  return { text: match[1].replace(/[ \t]+$/g, ""), digit: Number(match[2]) };
+}
+
+function rowText(parts: Part[]): { digit: number | null; text: string; full: string } {
+  const ordered = [...parts].sort((a, b) => a.x - b.x || a.end - b.end).filter((part) => part.str.trim() !== "");
+  const full = joinParts(parts);
+  const first = ordered[0];
+  const second = ordered[1];
+  if (first && second && /^\d{1,3}$/.test(first.str.trim()) && second.x - first.x >= 8) {
+    return { digit: Number(first.str.trim()), text: joinParts(ordered.slice(1)), full };
+  }
+  const last = ordered[ordered.length - 1];
+  const prev = ordered[ordered.length - 2];
+  if (last && prev && /^\d{1,3}$/.test(last.str.trim()) && last.x - prev.x >= 8) {
+    return { digit: Number(last.str.trim()), text: joinParts(ordered.slice(0, -1)), full };
+  }
+  const glued = gluedLineNumber(full);
+  return { digit: glued.digit, text: glued.text, full };
+}
+
+export function linesFromItems(items: readonly PdfTextItem[], page: number): BillLine[] {
+  const prepared = itemRows(items).map((row) => {
+    const split = rowText(row.parts);
+    return { digit: split.digit, textWithout: split.text, full: split.full };
+  });
+  const drop = sequentialDigits(prepared.map((row) => row.digit));
+  const footer = prepared.map((row) => /^[-–—]\s*(\d+)\s*[-–—]$/.exec(row.full)?.[1]).find(Boolean);
+  const printed = footer ? Number(footer) : page;
+  const lines: BillLine[] = [];
+  prepared.forEach((row, index) => {
+    if (/^[-–—]\s*\d+\s*[-–—]$/.test(row.full)) return;
+    if (drop[index]) {
+      if (row.textWithout) lines.push({ page: printed, line: row.digit, text: row.textWithout });
+      return;
+    }
+    if (row.full) lines.push({ page: printed, line: null, text: row.full });
+  });
+  return lines;
+}
+
+export function itemsToText(items: readonly PdfTextItem[]): string {
+  return itemRows(items).map((row) => joinParts(row.parts)).filter(Boolean).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+const SECTION_HEADING = /^(?:Section|Sec\.)\s+(\d+)\.(?=\s+\S)/i;
+
+export function sectionHeading(text: string): string | null {
+  const match = SECTION_HEADING.exec(text.trim());
+  return match ? `Sec. ${match[1]}` : null;
+}
+
+export function sectionLabel(lines: readonly BillLine[], index: number): string | null {
+  for (let cursor = index; cursor >= 0; cursor -= 1) {
+    const heading = sectionHeading(lines[cursor]?.text ?? "");
+    if (heading) return heading;
+  }
+  return null;
+}
+
+export function bodyFromLines(lines: readonly BillLine[]): string {
+  return lines.map((line) => line.text).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export function stripLineNumbers(text: string): string {

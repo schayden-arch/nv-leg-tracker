@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { itemsToText, stripLineNumbers, type PdfTextItem } from "@/lib/bill-text/text";
+import { bodyFromLines, linesFromItems, type BillLine, type PdfTextItem } from "@/lib/bill-text/text";
 
 const require = createRequire(import.meta.url);
 
@@ -13,7 +13,7 @@ function standardFonts(): string {
   return license.replace(/LICENSE_LIBERATION$/, "");
 }
 
-export async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount: number }> {
+export async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount: number; lines: BillLine[] }> {
   const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as typeof import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = workerSrc();
   const data = new Uint8Array(bytes.byteLength);
@@ -28,16 +28,13 @@ export async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pag
   });
   const doc = await task.promise;
   try {
-    const pages: string[] = [];
+    const lines: BillLine[] = [];
     for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
       const page = await doc.getPage(pageNumber);
       const content = await page.getTextContent();
-      pages.push(itemsToText(content.items as PdfTextItem[]));
+      lines.push(...linesFromItems(content.items as PdfTextItem[], pageNumber));
     }
-    return {
-      text: stripLineNumbers(pages.filter((page) => page.trim()).join("\n\n")),
-      pageCount: doc.numPages,
-    };
+    return { text: bodyFromLines(lines), pageCount: doc.numPages, lines };
   } finally {
     await doc.destroy?.();
   }

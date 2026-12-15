@@ -1011,3 +1011,39 @@ table.data tr.v-pad td { padding: 0; border: 0; height: var(--span); }
 .cmdk-hit { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .cmdk-hit-label { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-snippet { color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal; }
+.bill-reader { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
+.bill-reader-tools, .bill-mark-tools, .bill-note-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.bill-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.bill-find .input, .bill-mark-tools .input, .bill-note-edit .input { flex: 1 1 12rem; min-width: 0; width: auto; }
+.bill-reader-tools label, .bill-find { min-width: 0; max-width: 100%; }
+.bill-reader-tools .select { width: 100%; max-width: 16rem; }
+.bill-mark-tools .btn.mark-yellow { background: #fde68a; }
+.bill-mark-tools .btn.mark-green { background: #bbf7d0; }
+.bill-mark-tools .btn.mark-blue { background: #bfdbfe; }
+.bill-mark-tools .btn.mark-pink { background: #fbcfe8; }
+.bill-outline { display: flex; flex-wrap: wrap; gap: 8px 12px; max-width: 100%; }
+.bill-outline a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.bill-lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
+.bill-line { display: flex; gap: 8px; align-items: flex-start; min-width: 0; max-width: 100%; }
+.bill-ln { flex: none; width: 2.75rem; min-height: 28px; margin: 0; padding: 2px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; text-align: right; user-select: none; }
+button.bill-ln { cursor: pointer; }
+.bill-lt-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bill-lt { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.55; }
+.bill-line-note { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.bill-lt .mark-yellow, .bill-note-list .mark-yellow { background: #fde68a; }
+.bill-lt .mark-green, .bill-note-list .mark-green { background: #bbf7d0; }
+.bill-lt .mark-blue, .bill-note-list .mark-blue { background: #bfdbfe; }
+.bill-lt .mark-pink, .bill-note-list .mark-pink { background: #fbcfe8; }
+.bill-find-hit { text-decoration: underline; text-underline-offset: 2px; }
+.bill-find-current { box-shadow: inset 0 -2px 0 var(--accent); }
+.bill-diff { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; max-width: 100%; }
+.bill-diff-add { font-weight: 700; font-style: italic; }
+.bill-diff-del { color: var(--muted); }
+.bill-notes { min-width: 0; max-width: 100%; }
+.bill-notes h3 { margin: 0 0 8px; }
+.bill-note-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bill-note-list li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.bill-note-list q { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  button.bill-ln { min-height: 44px; min-width: 44px; }
+}
