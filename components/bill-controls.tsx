@@ -5,6 +5,7 @@ import { createList, setStanceField, setWatch } from "@/lib/actions";
 import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
 import { POSITIONS, PRIORITIES } from "@/lib/constants";
+import { positionLabel } from "@/lib/mobile";
 
 const PRIORITY_CHOICES = PRIORITIES.filter((value) => value !== "None");
 
@@ -59,6 +60,7 @@ export function BillControls({
 
   return (
     <div className="bill-controls">
+      <p className="muted" data-position-state>{positionLabel(pos)}</p>
       <div className="segmented" role="group" aria-label="Position">
         {POSITIONS.map((value) => (
           <button key={value} type="button" className={pos === value ? "on" : ""} onClick={() => choose("position", pos, value)}>{value}</button>

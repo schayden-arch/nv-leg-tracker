@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import pg from "pg";
+import { collectGutters, gutterFaults, startFault } from "./gutters.mjs";
 import { lineCount } from "./single-line.mjs";
 
 const base = process.env.OVERFLOW_BASE || "http://127.0.0.1:3010";
@@ -174,6 +175,36 @@ for (const width of widths) {
       }
       return found;
     }, lineCount.toString());
+    const gutters = await page.evaluate(collectGutters);
+    problems.push(...gutterFaults(gutters.blocks, gutters.contentLeft, gutters.contentRight));
+    if (gutters.starts.length === 2) {
+      const fault = startFault(gutters.starts[0].name, gutters.starts[0].left, gutters.starts[1].name, gutters.starts[1].left);
+      if (fault) problems.push(fault);
+    }
+    if (path === "/bills/AB104") {
+      problems.push(...await page.evaluate(() => {
+        const line = document.querySelector("[data-position-state]");
+        const text = (line?.textContent || "").replace(/\s+/g, " ").trim();
+        if (!line) return ["bill page is missing its position line"];
+        if (/\bNone\b/.test(text) || !text.startsWith("Position:")) return [`bill page position reads ${text}`];
+        return [];
+      }));
+    }
+    if (path === "/") {
+      problems.push(...await page.evaluate(() => {
+        const extra = [];
+        const labels = [...document.querySelectorAll(".track-legend strong")].map((el) => (el.textContent || "").trim());
+        const todayAt = labels.indexOf("Today");
+        const sineAt = labels.findIndex((label) => label.startsWith("Sine die"));
+        if (todayAt < 0) extra.push("road to sine die is missing Today");
+        if (sineAt >= 0 && todayAt > sineAt) extra.push("Today is listed after Sine die");
+        const foot = [...document.querySelectorAll(".track-foot span")].map((el) => (el.textContent || "").replace(/\s+/g, " ").trim());
+        if (!foot.some((line) => line.startsWith("Started tracking "))) extra.push("session footer is missing when tracking started");
+        if (!foot.some((line) => line.includes("until session convenes") || line.includes("until sine die"))) extra.push("session footer is missing the convene countdown");
+        if (!foot.some((line) => line.startsWith("Sine die "))) extra.push("session footer is missing the sine die label");
+        return extra;
+      }));
+    }
     if (width <= 700 && path === "/") {
       problems.push(...await page.evaluate(() => {
         const extra = [];
@@ -263,7 +294,8 @@ for (const width of widths) {
             if (!card.querySelector(".bill-card-title")) extra.push("card missing title");
             if (!card.querySelector(".bill-card-status")) extra.push("card missing status");
             if (!text.includes("Next hearing")) extra.push("card missing next hearing");
-            if (!text.includes("Your position")) extra.push("card missing position");
+            const position = card.querySelector(".bill-card-position");
+            if (position && /\bNone\b/.test(position.textContent || "")) extra.push("empty position still says None");
           }
         }
         if (current === "/bills/AB104") {

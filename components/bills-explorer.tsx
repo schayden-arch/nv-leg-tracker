@@ -9,7 +9,7 @@ import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
 import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilters, filtersToQuery, groupBills, nextHearing, NO_SPONSOR, sortBills, UNSET, type BillFilters, type BoardGroup, type ExplorerView, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
 import { billHref, billLabel, formatDay, pacificToday, STATUS_ORDER } from "@/lib/format";
-import { filterBarSlots, phoneBillCard, PHONE_MAX, usePhone } from "@/lib/mobile";
+import { cardPositionLine, filterBarSlots, phoneBillCard, PHONE_MAX, usePhone } from "@/lib/mobile";
 import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
@@ -235,7 +235,7 @@ export function BillsExplorer({
           </div>
         </div>
       </div>
-      <div className="row wrap">
+      <div className="row wrap view-save">
         {views.map((saved) => (
           <button key={saved.id} type="button" className={saved.id === activeId ? "chip on" : "chip"} onClick={() => loadView(saved)}>{saved.name}</button>
         ))}
@@ -378,13 +378,14 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
             nextHearing: formatDay(nextHearing(bill)),
             position: bill.position,
           });
+          const position = cardPositionLine(card.position);
           return (
             <li key={bill.id} className="card bill-card">
               <a className="bill-card-number" href={href(bill)}>{card.number}</a>
               <p className="bill-card-title">{card.title}</p>
               <p className="bill-card-status"><StatusPill status={card.status} /></p>
               <p className="bill-card-hearing">Next hearing {card.nextHearing}</p>
-              <p className="bill-card-position">Your position {card.position}</p>
+              {position ? <p className="bill-card-position">{position}</p> : null}
             </li>
           );
         })}

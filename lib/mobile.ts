@@ -24,8 +24,16 @@ export function phoneBillCard(bill: { number: string; title: string; status: str
     title: bill.title || "Untitled",
     status: bill.status,
     nextHearing: bill.nextHearing,
-    position: bill.position || "None",
+    position: bill.position || null,
   };
+}
+
+export function cardPositionLine(position: string | null | undefined) {
+  return position ? `Position: ${position}` : null;
+}
+
+export function positionLabel(position: string | null | undefined) {
+  return position ? `Position: ${position}` : "Position: not set";
 }
 
 export function controlsAboveFold(top: number, height: number, fold = FOLD_HEIGHT) {
