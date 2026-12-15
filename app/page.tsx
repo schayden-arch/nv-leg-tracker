@@ -1,141 +1,136 @@
 import Link from "next/link";
+import { CalendarClock, FileText, Gavel, Landmark, Megaphone, ScrollText, Star, Timer } from "lucide-react";
+import { SentimentDonut, SocialVolume } from "@/components/charts";
+import { DashboardFunnel, DashboardIssues, DashboardParty, DashboardSponsors } from "@/components/dashboard-widgets";
+import { Hero } from "@/components/hero";
+import { SessionTrack } from "@/components/session-track";
+import { Card, EmptyState, PriorityPill, StatusPill, Stat } from "@/components/ui";
 import { SESSION, STATUS_ORDER, billHref, countdownLabel, daysUntil, formatDay, formatWhen } from "@/lib/format";
-import { dashboard } from "@/lib/queries";
+import { dashboard, insights } from "@/lib/queries";
 
 export default async function HomePage() {
-  const data = await dashboard();
+  const [data, more] = await Promise.all([dashboard(), insights()]);
   const counts = new Map(data.status.map((row) => [row.status, row.n]));
-  const total = data.status.reduce((sum, row) => sum + row.n, 0) || 1;
-  const marks = [
-    { label: "State of the State", date: SESSION.stateOfTheState, note: "Governor's address" },
-    { label: "Session convenes", date: SESSION.convenes, note: "Day 1 · Article 4" },
-    { label: "Sine die", date: SESSION.sineDie, note: "Day 120 · midnight" },
-  ];
+  const funnel = STATUS_ORDER.map((status) => ({ status, n: counts.get(status) ?? 0 }));
+  const toConvene = daysUntil(SESSION.convenes);
+  const toSos = daysUntil(SESSION.stateOfTheState);
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="kicker">Carson City · 2027</p>
-          <h1>The session, before it starts.</h1>
-          <p className="lede">
-            {data.totals.bills ?? 0} bills and BDRs on the desk, {data.totals.numbered ?? 0} already numbered.
-            Fiscal notes on {data.totals.fiscal_yes ?? 0}. Governor agenda still empty.
-          </p>
-        </div>
-        <dl className="counts">
-          <div><dt>Signals</dt><dd>{data.totals.signals ?? 0}</dd></div>
-          <div><dt>Hearings</dt><dd>{data.totals.hearings ?? 0}</dd></div>
-          <div><dt>Open tasks</dt><dd>{data.openTasks}</dd></div>
-          <div><dt>Gov. agenda</dt><dd>{data.totals.agenda ?? 0}</dd></div>
-        </dl>
-      </section>
+      <Hero
+        image="legislature"
+        eyebrow="Carson City · 84th Session"
+        title="The 2027 session at a glance"
+        lead={<>{(data.totals.bills ?? 0).toLocaleString()} bills and BDRs on the desk, {data.totals.numbered ?? 0} already numbered. State of the State {countdownLabel(toSos).toLowerCase()}, session convenes {toConvene > 0 ? `in ${toConvene} days` : formatDay(SESSION.convenes)}.</>}
+      />
+      <div className="hero-stats">
+        <Stat icon={ScrollText} label="Bills and BDRs" value={(data.totals.bills ?? 0).toLocaleString()} hint={`${data.totals.numbered ?? 0} numbered · ${counts.get("BDR") ?? 0} still BDRs`} />
+        <Stat icon={Timer} label="Session convenes" value={toConvene > 0 ? `${toConvene}d` : "In session"} hint={formatDay(SESSION.convenes)} />
+        <Stat icon={FileText} label="Fiscal note: yes" value={data.totals.fiscal_yes ?? 0} hint="Current fiscal notes marked Yes" />
+        <Stat icon={CalendarClock} label="Hearings on the books" value={data.totals.hearings ?? 0} hint={`${data.openTasks} open tasks · ${data.totals.signals ?? 0} signals`} />
+      </div>
 
-      <section className="clocks">
-        {marks.map((mark) => {
-          const days = daysUntil(mark.date);
-          return (
-            <article key={mark.date}>
-              <p>{mark.label}</p>
-              <strong>{countdownLabel(days)}</strong>
-              <span>{formatDay(mark.date)} · {mark.note}</span>
-            </article>
-          );
-        })}
-      </section>
+      <div className="section">
+        <Card title="Road to sine die" sub="Pacific time" href="/calendar" linkLabel="Calendar" glass>
+          <SessionTrack deadlines={data.deadlines} />
+        </Card>
+      </div>
 
-      <section className="split">
-        <div className="panel">
-          <header className="panel-head">
-            <h2>By status</h2>
-            <Link href="/bills">All bills</Link>
-          </header>
-          <div className="bar" aria-hidden="true">
-            {STATUS_ORDER.map((status) => {
-              const n = counts.get(status) ?? 0;
-              if (!n) return null;
-              return <span key={status} data-status={status} style={{ width: `${(n / total) * 100}%` }} title={`${status} ${n}`} />;
-            })}
-          </div>
-          <ul className="legend">
-            {STATUS_ORDER.map((status) => (
-              <li key={status}>
-                <Link href={`/bills?status=${encodeURIComponent(status)}`}>
-                  <i data-status={status} />
-                  {status}
-                  <b>{counts.get(status) ?? 0}</b>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="panel">
-          <header className="panel-head">
-            <h2>Priority</h2>
-            <span className="quiet">Yours alone</span>
-          </header>
+      <div className="grid grid-3 section">
+        <Card title="Status pipeline" sub="Click a stage to filter" href="/bills" linkLabel="All bills" className="span-2">
+          <DashboardFunnel data={funnel} />
+        </Card>
+        <Card title="Sponsor party" sub="Primary sponsor">
+          <DashboardParty data={more.party} />
+        </Card>
+      </div>
+
+      <div className="grid grid-2 section">
+        <Card title="Issue mix" sub="Tagged bills">
+          <DashboardIssues data={more.issues} />
+        </Card>
+        <Card title="Most requests" sub="Primary sponsor" href="/legislators" linkLabel="Members">
+          <DashboardSponsors data={more.topSponsors.map((row) => ({ ...row, detail: row.house ? `${row.house === "Assembly" ? "AD" : "SD"} ${row.district ?? ""}` : undefined }))} />
+        </Card>
+      </div>
+
+      <div className="grid grid-3 section">
+        <Card title="Your priorities" sub="High and medium" flush>
           {data.priority.length === 0 ? (
-            <p className="quiet">Nothing is marked High or Medium yet. Open a bill and set a priority. The scan cannot.</p>
+            <EmptyState icon={Star} title="Nothing marked yet">Set a priority on any bill page. Only you can; the scan never does.</EmptyState>
           ) : (
-            <ul className="stack-list">
+            <ul className="list">
               {data.priority.map((bill) => (
                 <li key={bill.id}>
-                  <Link href={billHref(bill)}>
+                  <Link className="list-row" href={billHref(bill)}>
                     <span className="id">{bill.bill_number || bill.bdr_number}</span>
-                    <span>{bill.title}</span>
-                    <em>{bill.priority}</em>
+                    <span className="main-text"><strong className="truncate">{bill.title}</strong></span>
+                    <span className="end"><PriorityPill value={bill.priority} /></span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-      </section>
-
-      <section className="split">
-        <div className="panel">
-          <header className="panel-head">
-            <h2>Upcoming hearings</h2>
-            <Link href="/calendar">Calendar</Link>
-          </header>
+        </Card>
+        <Card title="Upcoming hearings" href="/calendar" linkLabel="Calendar" flush>
           {data.hearings.length === 0 ? (
-            <p className="quiet">No hearings on the books. They arrive through the ingest API, keyed by committee and time.</p>
+            <EmptyState icon={Gavel} title="No hearings posted">Hearings arrive through the ingest API, keyed by committee and time.</EmptyState>
           ) : (
-            <ul className="stack-list">
+            <ul className="list">
               {data.hearings.map((hearing) => (
                 <li key={hearing.id}>
-                  <Link href="/calendar">
-                    <span className="id">{formatWhen(hearing.starts_at)}</span>
-                    <span>{hearing.committee}</span>
-                    <em>{hearing.type || "Hearing"}</em>
+                  <Link className="list-row" href="/calendar">
+                    <span className="main-text"><strong className="truncate">{hearing.committee}</strong><small>{formatWhen(hearing.starts_at)}</small></span>
+                    <span className="end"><span className="flag">{hearing.type || "Hearing"}</span></span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-        <div className="panel">
-          <header className="panel-head">
-            <h2>Deadlines</h2>
-          </header>
-          <ul className="stack-list">
+        </Card>
+        <Card title="Deadlines" flush>
+          <ul className="list">
             {data.deadlines.map((deadline) => {
               const days = daysUntil(deadline.deadline_date);
               return (
-                <li key={deadline.name}>
-                  <div className="deadline">
-                    <span className="id">{formatDay(deadline.deadline_date)}</span>
-                    <span>
-                      <strong>{deadline.name}</strong>
-                      <small>{deadline.description}</small>
-                    </span>
-                    <em className={days < 0 ? "past" : ""}>{countdownLabel(days)}</em>
-                  </div>
+                <li key={deadline.name} className="list-row">
+                  <span className="main-text"><strong className="truncate">{deadline.name}</strong><small>{formatDay(deadline.deadline_date)}</small></span>
+                  <span className="end"><span className={`flag ${days < 0 ? "" : days < 14 ? "warn" : "accent"}`}>{countdownLabel(days)}</span></span>
                 </li>
               );
             })}
           </ul>
-        </div>
-      </section>
+        </Card>
+      </div>
+
+      <div className="grid grid-3 section">
+        <Card title="Social volume" sub="Last 45 days, by sentiment" className="span-2">
+          <SocialVolume data={more.volume} />
+        </Card>
+        <Card title="Sentiment" sub="All posts">
+          <SentimentDonut data={more.sentiment} />
+        </Card>
+      </div>
+
+      <div className="section">
+        <Card title="Latest changes" href="/changes" linkLabel="What changed" flush>
+          {more.recent.length === 0 ? (
+            <EmptyState icon={Megaphone} title="Quiet so far">Only the seed import has run. Scan updates and your own edits will show here.</EmptyState>
+          ) : (
+            <ul className="list">
+              {more.recent.map((row) => (
+                <li key={row.id} className="list-row">
+                  <span className={`source ${row.source}`}>{row.source}</span>
+                  <span className="main-text"><strong className="truncate">{row.entity_label || row.entity_type}</strong><small className="truncate">{row.summary || `${row.action}${row.field ? ` · ${row.field}` : ""}`}</small></span>
+                  <span className="end">{formatWhen(row.happened_at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+      <p className="faint" style={{ marginTop: 18, fontSize: 11.5, textAlign: "center" }}>
+        <Landmark size={12} style={{ display: "inline", verticalAlign: "-2px" }} /> Seed from the Airtable export plus pending BDRs. Photo credits in CREDITS.md.
+      </p>
     </>
   );
 }

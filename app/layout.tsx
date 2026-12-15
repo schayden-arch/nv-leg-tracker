@@ -1,41 +1,54 @@
-import type { Metadata } from "next";
-import { Fraunces, Public_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
+import { Lock } from "lucide-react";
 import { IdentityError } from "@/cursor/identity";
+import { AppShell } from "@/components/app-shell";
 import { requirePerson, viewerLabel } from "@/lib/auth";
-import { Shell } from "@/components/shell";
+import { SESSION, daysUntil } from "@/lib/format";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
-const sans = Public_Sans({ subsets: ["latin"], variable: "--font-sans" });
-
 export const metadata: Metadata = {
-  title: "Nevada 84th — bill desk",
+  title: { default: "Bill Desk · Nevada 84th", template: "%s · Bill Desk" },
   description: "Private tracker for the 2027 Nevada Legislature.",
 };
 
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
 export const dynamic = "force-dynamic";
 
+function sessionLabel(): string {
+  const toConvene = daysUntil(SESSION.convenes);
+  if (toConvene > 0) return `Session in ${toConvene} days`;
+  const toSineDie = daysUntil(SESSION.sineDie);
+  if (toSineDie >= 0) return `Day ${1 - toConvene} of 120`;
+  return "Session adjourned";
+}
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const fonts = `${GeistSans.variable} ${GeistMono.variable}`;
   try {
     const identity = await requirePerson();
     return (
-      <html lang="en" className={`${display.variable} ${sans.variable}`}>
+      <html lang="en" className={fonts}>
         <body>
-          <Shell name={viewerLabel(identity)} simulated={identity.simulated}>
+          <AppShell viewer={viewerLabel(identity)} simulated={identity.simulated} session={sessionLabel()}>
             {children}
-          </Shell>
+          </AppShell>
         </body>
       </html>
     );
   } catch (error) {
     if (error instanceof IdentityError) {
       return (
-        <html lang="en" className={`${display.variable} ${sans.variable}`}>
+        <html lang="en" className={fonts}>
           <body>
             <main className="gate">
-              <p className="kicker">Private</p>
-              <h1>This desk is closed.</h1>
-              <p>Grok Build sign-in is required. API keys can reach the ingest routes, not the pages.</p>
+              <div className="card">
+                <span className="empty-icon" style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "var(--accent-50)", color: "var(--accent)" }}><Lock size={18} /></span>
+                <h1>This desk is private.</h1>
+                <p className="muted">Sign in with Grok Build to open it. API keys reach the ingest routes, not these pages.</p>
+              </div>
             </main>
           </body>
         </html>
