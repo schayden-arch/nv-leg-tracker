@@ -6,8 +6,8 @@ export async function exportDesk() {
     db.query("select bill_id, position, priority, notes, human_edited, updated_at from bill_stances order by bill_id"),
     db.query(
       `select id,
-              case when bill_id is not null then 'bill' when project_id is not null then 'project' else 'page' end as owner_type,
-              coalesce(bill_id, project_id, page_id) as owner_id,
+              case when bill_id is not null then 'bill' when project_id is not null then 'project' when hearing_id is not null then 'hearing' else 'page' end as owner_type,
+              coalesce(bill_id, project_id, page_id, hearing_id) as owner_id,
               blocks, plain_text, updated_at
        from documents order by updated_at`,
     ),

@@ -49,5 +49,6 @@ export function titleFor(pathname: string): { parent?: string; title: string } {
   if (first === "committees") return { parent: base, title: detail.replace(/-/g, " ") };
   if (first === "projects") return { parent: base, title: "Project" };
   if (first === "pages") return { parent: base, title: "Page" };
+  if (first === "hearings") return { parent: "Calendar", title: "Hearing" };
   return { parent: base, title: "Member" };
 }

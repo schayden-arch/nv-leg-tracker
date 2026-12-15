@@ -1,6 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref, billLabel, changeSentence, committeeSlug } from "@/lib/format";
+import { bottomLine } from "@/lib/hearing";
 
 export type BillRow = {
   id: string;
@@ -1008,6 +1009,87 @@ export async function getCommittee(slug: string) {
     ),
   ]);
   return { committee, members: members.rows, bills: bills.rows, hearings: hearings.rows };
+}
+
+export async function getHearing(id: string) {
+  await requirePerson();
+  const db = getPool();
+  const found = await db.query(
+    `select h.id, h.starts_at, h.type, h.outcome, c.id as committee_id, c.name as committee, c.room, c.agenda_link
+     from hearings h join committees c on c.id = h.committee_id
+     where h.id = $1`,
+    [id],
+  );
+  const hearing = found.rows[0];
+  if (!hearing) return null;
+  const [agenda, roster, votes, expected, tasks] = await Promise.all([
+    db.query(
+      `select b.id, b.bill_number, b.bdr_number, b.title, s.position, s.priority, d.plain_text, a.sort_order, a.note
+       from agenda_items a
+       join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       left join documents d on d.bill_id = b.id
+       where a.hearing_id = $1
+       order by a.sort_order, b.bill_number`,
+      [id],
+    ),
+    db.query(
+      `select l.id, l.name, l.party, l.relationship, m.role
+       from committee_memberships m
+       join legislators l on l.id = m.legislator_id
+       where m.committee_id = $1
+       order by case m.role when 'chair' then 0 when 'vice_chair' then 1 else 2 end, l.name`,
+      [hearing.committee_id],
+    ),
+    db.query(
+      `select v.bill_id, mv.legislator_id, mv.vote
+       from votes v
+       join member_votes mv on mv.vote_id = v.id
+       where v.hearing_id = $1`,
+      [id],
+    ),
+    db.query(
+      `select c.bill_id, c.legislator_id, c.expected_vote
+       from bill_legislator_counts c
+       join agenda_items a on a.bill_id = c.bill_id
+       where a.hearing_id = $1`,
+      [id],
+    ),
+    db.query(
+      `select id, bill_id, title, checklist from tasks where hearing_id = $1 and type = 'Testimony'`,
+      [id],
+    ),
+  ]);
+  return {
+    hearing: {
+      id: hearing.id as string,
+      startsAt: new Date(hearing.starts_at).toISOString(),
+      type: hearing.type as string | null,
+      outcome: hearing.outcome as string | null,
+      committee: hearing.committee as string,
+      room: hearing.room as string | null,
+      agendaLink: hearing.agenda_link as string | null,
+    },
+    agenda: agenda.rows.map((row) => ({
+      id: row.id as string,
+      label: billLabel(row),
+      href: billHref(row),
+      title: row.title as string | null,
+      position: row.position as string | null,
+      priority: row.priority as string | null,
+      bottomLine: bottomLine(row.plain_text as string | null),
+      note: row.note as string | null,
+    })),
+    roster: roster.rows as Array<{ id: string; name: string; party: string | null; relationship: string | null; role: string }>,
+    votes: votes.rows as Array<{ bill_id: string; legislator_id: string; vote: string }>,
+    expected: expected.rows as Array<{ bill_id: string; legislator_id: string; expected_vote: string }>,
+    tasks: tasks.rows.map((row) => ({
+      id: row.id as string,
+      billId: row.bill_id as string,
+      title: row.title as string,
+      checklist: Array.isArray(row.checklist) ? row.checklist as Array<{ text: string; done: boolean }> : [],
+    })),
+  };
 }
 
 export async function calendar(month: string) {

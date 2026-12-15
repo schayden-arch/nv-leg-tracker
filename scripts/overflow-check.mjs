@@ -13,10 +13,12 @@ async function extraPaths() {
     const committee = await client.query("select name from committees order by name limit 1");
     const project = await client.query("select id from projects limit 1");
     const page = await client.query("select id from pages limit 1");
+    const hearing = await client.query("select id from hearings order by starts_at limit 1");
     if (legislator.rows[0]) paths.push(`/legislators/${legislator.rows[0].id}`);
     if (committee.rows[0]) paths.push(`/committees/${committee.rows[0].name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
     if (project.rows[0]) paths.push(`/projects/${project.rows[0].id}`);
     if (page.rows[0]) paths.push(`/pages/${page.rows[0].id}`);
+    if (hearing.rows[0]) paths.push(`/hearings/${hearing.rows[0].id}`);
   } catch (error) {
     console.error(`overflow: could not look up detail pages (${error.message})`);
   } finally {

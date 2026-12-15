@@ -22,6 +22,7 @@ const pages = [
   "@/app/projects/page",
   "@/app/projects/[id]/page",
   "@/app/tasks/page",
+  "@/app/hearings/[id]/page",
 ];
 
 const previous = {
@@ -105,6 +106,7 @@ describe("production access", () => {
       async () => (await import("@/app/api/push/subscribe/route")).POST(request),
       async () => (await import("@/app/api/reminders/route")).GET(),
       async () => (await import("@/app/api/search/route")).GET(request),
+      async () => (await import("@/app/api/next-hearing/route")).GET(request),
       async () => (await import("@/app/api/ingest/bills/route")).POST(request),
       async () => (await import("@/app/api/ingest/hearings/route")).POST(request),
       async () => (await import("@/app/api/ingest/news/route")).POST(request),

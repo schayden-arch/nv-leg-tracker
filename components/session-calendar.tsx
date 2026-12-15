@@ -77,7 +77,7 @@ function DayList({ hearings, deadlines, tasks }: { hearings: CalHearing[]; deadl
     <div className="stack">
       {hearings.map((hearing) => (
         <article key={hearing.id} className="cal-block hearing">
-          <strong>{hearing.committee}</strong>
+          <strong><Link href={`/hearings/${hearing.id}`}>{hearing.committee}</Link></strong>
           <p className="muted">{formatWhen(hearing.starts_at)} · {hearing.type || hearing.event || "Hearing"}</p>
           <ul className="list">
             {hearing.agenda.map((bill) => (

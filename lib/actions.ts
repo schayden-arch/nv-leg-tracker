@@ -5,6 +5,7 @@ import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref } from "@/lib/format";
+import { testimonyChecklist } from "@/lib/hearing";
 
 const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
 const PRIORITIES = new Set(["High", "Medium", "Low", "None", ""]);
@@ -116,6 +117,41 @@ export async function setStanceField(billId: string, field: "position" | "priori
   await logHuman(billId, row.bill_number || row.bdr_number, field, row[field], next);
   revalidatePath(billHref(row));
   revalidatePath("/bills");
+}
+
+const EXPECTED = new Set(["yea", "nay", "undecided", ""]);
+
+export async function setExpectedVote(hearingId: string, billId: string, legislatorId: string, value: string) {
+  await requirePerson();
+  if (!EXPECTED.has(value)) return;
+  const db = getPool();
+  if (!value) {
+    await db.query("delete from bill_legislator_counts where bill_id = $1 and legislator_id = $2", [billId, legislatorId]);
+  } else {
+    await db.query(
+      `insert into bill_legislator_counts (bill_id, legislator_id, expected_vote)
+       values ($1, $2, $3)
+       on conflict (bill_id, legislator_id) do update set expected_vote = excluded.expected_vote`,
+      [billId, legislatorId, value],
+    );
+  }
+  revalidatePath(`/hearings/${hearingId}`);
+}
+
+export async function ensureTestimony(hearingId: string) {
+  await requirePerson();
+  const checklist = JSON.stringify(testimonyChecklist());
+  await getPool().query(
+    `insert into tasks (title, type, status, bill_id, hearing_id, checklist)
+     select 'Testimony · ' || coalesce(b.bill_number, 'BDR ' || b.bdr_number), 'Testimony', 'To Do', b.id, a.hearing_id, $2::jsonb
+     from agenda_items a
+     join bills b on b.id = a.bill_id
+     where a.hearing_id = $1
+       and not exists (
+         select 1 from tasks t where t.hearing_id = a.hearing_id and t.bill_id = b.id and t.type = 'Testimony'
+       )`,
+    [hearingId, checklist],
+  );
 }
 
 export async function addBillSlugToList(slug: string, name: string) {

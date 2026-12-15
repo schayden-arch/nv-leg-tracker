@@ -12,7 +12,7 @@ const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided",
 const TASK_STATUS = new Set(["To Do", "In Progress", "Blocked", "Done"]);
 const PRIORITIES = new Set(["High", "Medium", "Low", "None", ""]);
 const VIEWS = new Set(["table", "kanban", "calendar", "timeline"]);
-const OWNERS = new Set(["bill", "project", "page"]);
+const OWNERS = new Set(["bill", "project", "page", "hearing"]);
 
 function text(value: FormDataEntryValue | null): string | null {
   const out = String(value ?? "").trim();
