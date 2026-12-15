@@ -1,0 +1,28 @@
+const SHELL = ["/", "/offline.html", "/icons/icon-192.png"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open("bill-desk-shell").then((cache) => cache.addAll(SHELL)));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET" || event.request.mode !== "navigate") return;
+  event.respondWith(fetch(event.request).catch(() => caches.match("/offline.html")));
+});
+
+self.addEventListener("push", (event) => {
+  const data = event.data ? event.data.json() : { title: "Bill Desk", body: "A reminder is due." };
+  event.waitUntil(self.registration.showNotification(data.title || "Bill Desk", {
+    body: data.body || "",
+    icon: "/icons/icon-192.png",
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow("/tasks"));
+});

@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "notes": "News fetcher feeds. Add, remove or disable entries here; no code change is needed (redeploy to apply). Required: name, url, type, weight (0 to 10), enabled. A url with {query} is a per-bill search: it runs once with the bill number (AB104) and once with the BDR number (BDR 52-596). Optional: domain (publisher, derived from the url or a Google News site: query when left out), itemType (news, press_release, op_ed), minIntervalMinutes, noAi (headline and excerpt only, never sent to a summarizer), note.",
+  "settings": {
+    "pollMinutes": 30,
+    "billMatchSince": "2026-11-01",
+    "perBillBatch": 12,
+    "numberedRefreshHours": 6,
+    "bdrRefreshHours": 72,
+    "timeBudgetSeconds": 50,
+    "hostDelayMs": 1500,
+    "concurrency": 4,
+    "maxItemsPerFeed": 100,
+    "requestTimeoutMs": 12000,
+    "excerptChars": 320,
+    "unknownPublisherWeight": 5,
+    "ingestDefaultWeight": 5,
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+    "ranking": {
+      "recencyHalfLifeHours": 48,
+      "weights": { "recency": 0.35, "source": 0.3, "match": 0.25, "engagement": 0.1 },
+      "match": { "billNumber": 1, "bdrNumber": 0.8, "keyword": 0.4 }
+    }
+  },
+  "sources": [
+    { "name": "The Nevada Independent (main feed)", "url": "https://thenevadaindependent.com/feed/", "type": "news", "weight": 10, "enabled": true },
+    { "name": "The Nevada Independent: Legislature category", "url": "https://thenevadaindependent.com/articles/government/legislature/feed/", "type": "news", "weight": 10, "enabled": true },
+    { "name": "The Nevada Independent: Government category", "url": "https://thenevadaindependent.com/articles/government/feed/", "type": "news", "weight": 10, "enabled": true },
+    { "name": "The Nevada Independent: State Government category", "url": "https://thenevadaindependent.com/articles/government/state-government/feed/", "type": "news", "weight": 9, "enabled": true },
+    { "name": "The Nevada Independent: Elections category", "url": "https://thenevadaindependent.com/articles/elections/feed/", "type": "news", "weight": 8, "enabled": true },
+    { "name": "The Nevada Independent: Opinion category", "url": "https://thenevadaindependent.com/articles/opinion/feed/", "type": "news", "weight": 8, "enabled": true, "itemType": "op_ed" },
+    { "name": "The Nevada Independent: En Espanol category", "url": "https://thenevadaindependent.com/articles/enespanol/feed/", "type": "news", "weight": 6, "enabled": true },
+    { "name": "The Nevada Independent: search feed", "url": "https://thenevadaindependent.com/feed/?s={query}", "type": "search", "weight": 10, "enabled": true, "note": "Sorted by relevance and matches loosely. Results link to a bill only on an exact bill or BDR number (or title keywords) and a date on or after billMatchSince." },
+    { "name": "Google News: site:thenevadaindependent.com per bill", "url": "https://news.google.com/rss/search?q=site:thenevadaindependent.com+%22{query}%22&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 10, "enabled": true, "domain": "thenevadaindependent.com" },
+    { "name": "Google News: site:thenevadaindependent.com legislature", "url": "https://news.google.com/rss/search?q=site:thenevadaindependent.com+legislature&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 10, "enabled": true },
+    { "name": "Google News: site:thenevadaindependent.com", "url": "https://news.google.com/rss/search?q=site:thenevadaindependent.com&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 9, "enabled": true },
+
+    { "name": "Nevada Current (main feed)", "url": "https://nevadacurrent.com/feed/", "type": "news", "weight": 8, "enabled": true },
+    { "name": "Nevada Current (homepage localFeed)", "url": "https://nevadacurrent.com/feed/localFeed/", "type": "news", "weight": 8, "enabled": true },
+    { "name": "Nevada Current: Politics and Government", "url": "https://nevadacurrent.com/politics/feed/", "type": "news", "weight": 8, "enabled": true },
+    { "name": "Nevada Current: search feed", "url": "https://nevadacurrent.com/?s={query}&feed=rss2", "type": "search", "weight": 6, "enabled": true },
+
+    { "name": "Las Vegas Sun: Nevada Politics", "url": "https://lasvegassun.com/feeds/headlines/politics/", "type": "news", "weight": 8, "enabled": true },
+    { "name": "Las Vegas Sun: all headlines", "url": "https://lasvegassun.com/feeds/headlines/all/", "type": "news", "weight": 7, "enabled": true },
+    { "name": "Las Vegas Review Journal: Nevada Politics and Government", "url": "https://www.reviewjournal.com/news/politics-and-government/nevada/feed/", "type": "news", "weight": 8, "enabled": true },
+    { "name": "Las Vegas Review Journal: Politics and Government", "url": "https://www.reviewjournal.com/news/politics-and-government/feed/", "type": "news", "weight": 7, "enabled": true },
+    { "name": "Las Vegas Review Journal: main feed", "url": "https://www.reviewjournal.com/feed/", "type": "news", "weight": 7, "enabled": true },
+    { "name": "This Is Reno", "url": "https://thisisreno.com/feed/", "type": "news", "weight": 7, "enabled": true },
+
+    { "name": "KNPR Nevada Public Radio: Politics", "url": "https://knpr.org/politics.rss", "type": "public_radio", "weight": 7, "enabled": true },
+    { "name": "KNPR Nevada Public Radio: Local News", "url": "https://knpr.org/local.rss", "type": "public_radio", "weight": 7, "enabled": true },
+    { "name": "KNPR Nevada Public Radio: Daily Rundown", "url": "https://knpr.org/daily-rundown.rss", "type": "public_radio", "weight": 6, "enabled": true },
+    { "name": "KUNR Public Radio: Local News", "url": "https://www.kunr.org/news.rss", "type": "public_radio", "weight": 7, "enabled": true },
+
+    { "name": "KTNV 13: Local News", "url": "https://www.ktnv.com/news/local-news.rss", "type": "tv", "weight": 5, "enabled": true },
+    { "name": "KTNV 13: homepage feed", "url": "https://www.ktnv.com/index.rss", "type": "tv", "weight": 5, "enabled": true },
+    { "name": "KLAS 8 News Now: Politics", "url": "https://www.8newsnow.com/news/politics/feed/", "type": "tv", "weight": 6, "enabled": true },
+    { "name": "KLAS 8 News Now: main feed", "url": "https://www.8newsnow.com/feed/", "type": "tv", "weight": 5, "enabled": true },
+    { "name": "KSNV News 3: Local", "url": "https://news3lv.com/news/local.rss", "type": "tv", "weight": 5, "enabled": true },
+    { "name": "Fox5 Vegas", "url": "https://www.fox5vegas.com/arc/outboundfeeds/rss/?outputType=xml", "type": "tv", "weight": 5, "enabled": true },
+    { "name": "KOLO 8", "url": "https://www.kolotv.com/arc/outboundfeeds/rss/?outputType=xml", "type": "tv", "weight": 5, "enabled": true },
+
+    { "name": "Nevada Appeal: Statewide", "url": "https://www.nevadaappeal.com/rss/headlines/state/", "type": "news", "weight": 7, "enabled": true, "noAi": true, "note": "robots.txt says ai-train=no. Headline and excerpt only; never send its text to a summarizer." },
+    { "name": "Nevada Appeal: all headlines", "url": "https://www.nevadaappeal.com/rss/headlines/", "type": "news", "weight": 6, "enabled": true, "noAi": true, "note": "robots.txt says ai-train=no. Headline and excerpt only." },
+    { "name": "Elko Daily Free Press: all articles", "url": "https://elkodaily.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc", "type": "news", "weight": 6, "enabled": true, "minIntervalMinutes": 60, "note": "Returns 429 when polled hard. At most hourly, with backoff after a 429." },
+
+    { "name": "The Nevada Globe", "url": "https://thenevadaglobe.com/feed/", "type": "news", "weight": 6, "enabled": true },
+    { "name": "The Nevada Globe: search feed", "url": "https://thenevadaglobe.com/?s={query}&feed=rss2", "type": "search", "weight": 6, "enabled": true },
+    { "name": "Nevada News and Views", "url": "https://nevadanewsandviews.com/feed/", "type": "news", "weight": 6, "enabled": true },
+    { "name": "Nevada News and Views: search feed", "url": "https://nevadanewsandviews.com/?s={query}&feed=rss2", "type": "search", "weight": 6, "enabled": true },
+
+    { "name": "Google News: bill number and Nevada", "url": "https://news.google.com/rss/search?q=%22{query}%22+Nevada&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 7, "enabled": true, "note": "Template from the verified AB104 sample. Items keep their publisher's weight when the publisher is listed here." },
+    { "name": "Google News: Nevada legislature", "url": "https://news.google.com/rss/search?q=Nevada+legislature&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 8, "enabled": true },
+    { "name": "Google News: Nevada bill draft or legislature, last 14 days", "url": "https://news.google.com/rss/search?q=Nevada+%22bill+draft%22+OR+%22legislature%22+when:14d&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 8, "enabled": true },
+    { "name": "Google News: site:rgj.com recent", "url": "https://news.google.com/rss/search?q=site:rgj.com+when:7d&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 7, "enabled": true },
+    { "name": "Google News: site:rgj.com Nevada legislature", "url": "https://news.google.com/rss/search?q=site:rgj.com+Nevada+legislature&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 7, "enabled": true },
+    { "name": "Google News: site:nevadaappeal.com last 30 days", "url": "https://news.google.com/rss/search?q=site:nevadaappeal.com+when:30d&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 7, "enabled": true, "noAi": true, "note": "Nevada Appeal: headline and excerpt only." },
+    { "name": "Google News: site:news3lv.com legislature", "url": "https://news.google.com/rss/search?q=site:news3lv.com+legislature&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 5, "enabled": true },
+    { "name": "Google News: site:ktnv.com legislature", "url": "https://news.google.com/rss/search?q=site:ktnv.com+legislature&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 5, "enabled": true },
+    { "name": "Google News: site:gov.nv.gov", "url": "https://news.google.com/rss/search?q=site:gov.nv.gov&hl=en-US&gl=US&ceid=US:en", "type": "search", "weight": 6, "enabled": true, "itemType": "press_release", "note": "Covers the Governor's office, which has no feed." },
+
+    { "name": "Nevada Policy (formerly NPRI)", "url": "https://nevadapolicy.org/feed/", "type": "advocacy", "weight": 4, "enabled": true },
+    { "name": "Nevada Policy: Good Governance", "url": "https://nevadapolicy.org/category/good-governance/feed/", "type": "advocacy", "weight": 4, "enabled": true },
+    { "name": "Culinary Union Local 226: blog", "url": "https://www.culinaryunion226.org/blog/rss", "type": "advocacy", "weight": 4, "enabled": true },
+
+    { "name": "The Nevada Independent: site search path", "url": "https://thenevadaindependent.com/search/{query}/feed/rss2/", "type": "search", "weight": 10, "enabled": false, "note": "Alternate form of the same site search; returned filtered results on 2026-12-15. Enable if /feed/?s= stops working." },
+    { "name": "Reno Gazette Journal (direct)", "url": "https://www.rgj.com/rss/", "type": "news", "weight": 7, "enabled": false, "note": "Blocked with HTTP 402. Use the Google News site:rgj.com entries instead." },
+    { "name": "Nevada Legislature / LCB", "url": "https://www.leg.state.nv.us/", "type": "news", "weight": 8, "enabled": false, "itemType": "press_release", "note": "No feed. NELIS has no RSS endpoint (84th2027/RSS returns 404)." },
+    { "name": "Nevada Senate Democrats", "url": "https://nvsenatedems.com/feed/", "type": "advocacy", "weight": 5, "enabled": false, "itemType": "press_release", "note": "Caucus feed is stale; /feed/ returned 404 on 2026-12-15." },
+    { "name": "Nevada Assembly Democrats", "url": "https://www.nvasmdems.com/feed/", "type": "advocacy", "weight": 5, "enabled": false, "itemType": "press_release", "note": "Caucus feed is stale or unreachable." },
+    { "name": "Nevada Senate Republicans", "url": "https://nvsenaterepublicans.com/feed/", "type": "advocacy", "weight": 5, "enabled": false, "itemType": "press_release", "note": "Caucus feed is stale or unreachable." },
+    { "name": "Nevada Assembly Republicans", "url": "https://www.nvasmgop.com/feed/", "type": "advocacy", "weight": 5, "enabled": false, "itemType": "press_release", "note": "Caucus feed is stale or unreachable." },
+    { "name": "Office of the Governor", "url": "https://gov.nv.gov/", "type": "news", "weight": 6, "enabled": false, "itemType": "press_release", "note": "No feed. Google News site:gov.nv.gov covers it." },
+    { "name": "Office of the Attorney General", "url": "https://ag.nv.gov/", "type": "news", "weight": 6, "enabled": false, "itemType": "press_release", "note": "No feed (/rss returns 404)." },
+    { "name": "ACLU of Nevada", "url": "https://www.aclunv.org/en/feed", "type": "advocacy", "weight": 4, "enabled": false, "itemType": "press_release", "note": "Feed is stale." },
+    { "name": "Battle Born Progress", "url": "https://battlebornprogress.org/feed/", "type": "advocacy", "weight": 4, "enabled": false, "note": "Feed is stale. URL kept as a starting point; verify before enabling." }
+  ]
+}

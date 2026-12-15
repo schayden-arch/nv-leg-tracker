@@ -1,0 +1,510 @@
+{
+ "source": "Official member pages of the Nevada Legislature (www.leg.state.nv.us/App/Legislator/A/...), 84th Session (2027). Photo URL read from each page's legislatorPhotoDIV image.",
+ "retrieved": "2026-12-15",
+ "legislators": [
+  {
+   "airtable_id": "recwhdI6dR7CCeLXG",
+   "name": "Alexis E. Esparza",
+   "house": "Assembly",
+   "district": 1,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/1",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "rec76ZYIeRkWwrogV",
+   "name": "Kamilah A. Bywaters",
+   "house": "Assembly",
+   "district": 2,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/2",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Bywaters.Kamilah.429.jpg"
+  },
+  {
+   "airtable_id": "recRXBLNdSvGFbHE3",
+   "name": "Vacant Assembly District 3",
+   "house": "Assembly",
+   "district": 3,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/3",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "recZLFE3rBoMBW1k6",
+   "name": "Eileen Eady",
+   "house": "Assembly",
+   "district": 4,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/4",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "recnuXSzr1La9cUJj",
+   "name": "Brittney M. Miller",
+   "house": "Assembly",
+   "district": 5,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/5",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Miller.Brittney.304.jpg"
+  },
+  {
+   "airtable_id": "recZluhlPKF0z6FG4",
+   "name": "Jovan A. Jackson",
+   "house": "Assembly",
+   "district": 6,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/6",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Jackson.Jovan.422.jpg"
+  },
+  {
+   "airtable_id": "recv4UJmlaN1sHPfY",
+   "name": "C.H. Miller",
+   "house": "Assembly",
+   "district": 7,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/7",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Miller.CH.431.jpg"
+  },
+  {
+   "airtable_id": "rectGON4Bb3TUjZ4z",
+   "name": "Duy Nguyen",
+   "house": "Assembly",
+   "district": 8,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/8",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Nguyen.Duy.392.jpg"
+  },
+  {
+   "airtable_id": "recyPfzsXJ6TxgM1c",
+   "name": "Ryan Hampton",
+   "house": "Assembly",
+   "district": 9,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/9",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Hampton.Ryan.432.jpg"
+  },
+  {
+   "airtable_id": "recLUDUpzwnRqMDI4",
+   "name": "Venise Karris",
+   "house": "Assembly",
+   "district": 10,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/10",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Karris.Venise.421.jpg"
+  },
+  {
+   "airtable_id": "recM6tr0zN3ABYtsN",
+   "name": "Cinthia Zermeño Moore",
+   "house": "Assembly",
+   "district": 11,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/11",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Moore.CinthiaZermeo.412.jpg"
+  },
+  {
+   "airtable_id": "recmombZ5PYldeEyh",
+   "name": "Max E. Carter II",
+   "house": "Assembly",
+   "district": 12,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/12",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Carter.Max.393.jpg"
+  },
+  {
+   "airtable_id": "recw4IYRPCMamuhak",
+   "name": "Daniel J. Andrews",
+   "house": "Assembly",
+   "district": 13,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/13",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Andrews.Daniel.433.jpg"
+  },
+  {
+   "airtable_id": "recFNHw4bX6mF3msb",
+   "name": "Erica V. Mosca",
+   "house": "Assembly",
+   "district": 14,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/14",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Mosca.Erica.395.jpg"
+  },
+  {
+   "airtable_id": "recTC5NszD2mj8VgP",
+   "name": "Miguel Dávila",
+   "house": "Assembly",
+   "district": 15,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/15",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "recJo1lN4dPqXYeeP",
+   "name": "Cecelia González",
+   "house": "Assembly",
+   "district": 16,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/16",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Gonzlez.Cecelia.378.jpg"
+  },
+  {
+   "airtable_id": "recy29wkYvEjxm16y",
+   "name": "Linda F. Hunt",
+   "house": "Assembly",
+   "district": 17,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/17",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Hunt.Linda.420.jpg"
+  },
+  {
+   "airtable_id": "rec3rEKm61Cide4HP",
+   "name": "Venicia Considine",
+   "house": "Assembly",
+   "district": 18,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/18",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Considine.Venicia.380.jpg"
+  },
+  {
+   "airtable_id": "rectybiCKW0zWul19",
+   "name": "Jason B. Patchett",
+   "house": "Assembly",
+   "district": 19,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/19",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Patchett.Jason.426.jpg"
+  },
+  {
+   "airtable_id": "recFpVq8H8Yj5G1pR",
+   "name": "David Orentlicher",
+   "house": "Assembly",
+   "district": 20,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/20",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Orentlicher.David.377.jpg"
+  },
+  {
+   "airtable_id": "recIljWf22B79V6Xh",
+   "name": "Elaine H. Marzola",
+   "house": "Assembly",
+   "district": 21,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/21",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Marzola.Elaine.376.jpg"
+  },
+  {
+   "airtable_id": "rec4DWuDffSfCqsqe",
+   "name": "Shenea Booth",
+   "house": "Assembly",
+   "district": 22,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/22",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Booth.Shenea.441.jpg"
+  },
+  {
+   "airtable_id": "recchdGousG0IxKZL",
+   "name": "Denise Daniels Fanning",
+   "house": "Assembly",
+   "district": 23,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/23",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "recEMr6Ecx4YZNP2p",
+   "name": "Erica P. Roth",
+   "house": "Assembly",
+   "district": 24,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/24",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Roth.Erica.413.jpg"
+  },
+  {
+   "airtable_id": "recqjLr7QpuseYhxx",
+   "name": "Selena La Rue Hatch",
+   "house": "Assembly",
+   "district": 25,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/25",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/LaRueHatch.Selena.398.jpg"
+  },
+  {
+   "airtable_id": "recSjZrx7g3aK5rpC",
+   "name": "Rich DeLong",
+   "house": "Assembly",
+   "district": 26,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/26",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/DeLong.Richard.399.jpg"
+  },
+  {
+   "airtable_id": "reczeKUWkswFMf8wc",
+   "name": "Heather Goulding",
+   "house": "Assembly",
+   "district": 27,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/27",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Goulding.Heather.416.jpg"
+  },
+  {
+   "airtable_id": "recVJt6eIqu4Zenzi",
+   "name": "Reuben D'Silva",
+   "house": "Assembly",
+   "district": 28,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/28",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/DSilva.Reuben.401.jpg"
+  },
+  {
+   "airtable_id": "recr3NkLyzkkhC1g8",
+   "name": "Alex J. Pereszlenyi",
+   "house": "Assembly",
+   "district": 29,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/29",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Pereszlenyi.Alex.436.jpg"
+  },
+  {
+   "airtable_id": "recwteLVIhiWe8DZV",
+   "name": "Natha C. Anderson",
+   "house": "Assembly",
+   "district": 30,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/30",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Anderson.Natha.375.jpg"
+  },
+  {
+   "airtable_id": "recsQahtOXHEp6ugd",
+   "name": "Jill Dickman",
+   "house": "Assembly",
+   "district": 31,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/31",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Dickman.Jill.277.jpg"
+  },
+  {
+   "airtable_id": "recZswcXiueEifG1U",
+   "name": "Alexis M. Hansen",
+   "house": "Assembly",
+   "district": 32,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/32",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Hansen.Alexis.366.jpg"
+  },
+  {
+   "airtable_id": "reckmybpZ63RzZMLZ",
+   "name": "Bert K. Gurr",
+   "house": "Assembly",
+   "district": 33,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/33",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Gurr.Bert.402.jpg"
+  },
+  {
+   "airtable_id": "recti2rNxYoV5iSyM",
+   "name": "Hanadi Nadeem",
+   "house": "Assembly",
+   "district": 34,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/34",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Nadeem.Hanadi.415.jpg"
+  },
+  {
+   "airtable_id": "rec88WnQ1tdcjr3Vk",
+   "name": "Joe Spica",
+   "house": "Assembly",
+   "district": 35,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/35",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "recgs0GJBKrmTpsZf",
+   "name": "Gregory T. Hafen II",
+   "house": "Assembly",
+   "district": 36,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/36",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Hafen.Gregory.371.jpg"
+  },
+  {
+   "airtable_id": "recwQmNCtqgXsMuZq",
+   "name": "Shea M. Backus",
+   "house": "Assembly",
+   "district": 37,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/37",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Backus.Shea.368.jpg"
+  },
+  {
+   "airtable_id": "rec1LzDQ6SjN9trRy",
+   "name": "Gregory S. Koenig",
+   "house": "Assembly",
+   "district": 38,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/38",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Koenig.Gregory.403.jpg"
+  },
+  {
+   "airtable_id": "recnfhDKy7IlUcrcA",
+   "name": "Blayne Osborn",
+   "house": "Assembly",
+   "district": 39,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/39",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Osborn.Blayne.427.jpg"
+  },
+  {
+   "airtable_id": "recTuzcpjPrNb3Q6D",
+   "name": "Julie Butler",
+   "house": "Assembly",
+   "district": 40,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/40",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Butler.Julie.438.jpg"
+  },
+  {
+   "airtable_id": "recNyzST0HtCSouBO",
+   "name": "Vinny Spotleson",
+   "house": "Assembly",
+   "district": 41,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/41",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/Spotleson.Vinny.439.jpg"
+  },
+  {
+   "airtable_id": "recllTusAkH2w2S7U",
+   "name": "Tracy Brown-May",
+   "house": "Assembly",
+   "district": 42,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/42",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Assembly/Images/BrownMay.Tracy.353.jpg"
+  },
+  {
+   "airtable_id": "rec3xSx5KInWaHWGZ",
+   "name": "Michelee \"Shelly\" Cruz-Crawford",
+   "house": "Senate",
+   "district": 1,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/1",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/CruzCrawford.MicheleeShelly.419.jpg"
+  },
+  {
+   "airtable_id": "recE8YG0rLah8tRVS",
+   "name": "Edgar Flores",
+   "house": "Senate",
+   "district": 2,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/2",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Flores.Edgar.273.jpg"
+  },
+  {
+   "airtable_id": "recoYxrtLmYFJOwfW",
+   "name": "Rochelle T. Nguyen",
+   "house": "Senate",
+   "district": 3,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/3",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Nguyen.Rochelle.372.jpg"
+  },
+  {
+   "airtable_id": "recs6p4zyNnu29OYY",
+   "name": "Dina Neal",
+   "house": "Senate",
+   "district": 4,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/4",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Neal.Dina.129.jpg"
+  },
+  {
+   "airtable_id": "reczt9oaRo11BPv5v",
+   "name": "Carrie Ann Buck",
+   "house": "Senate",
+   "district": 5,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/5",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Buck.Carrie.387.jpg"
+  },
+  {
+   "airtable_id": "recJhNn3Me8AZo38n",
+   "name": "Vacant Senate District 6",
+   "house": "Senate",
+   "district": 6,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/6",
+   "photo_source_url": null
+  },
+  {
+   "airtable_id": "rectCpey1Bub9xCl0",
+   "name": "Roberta Lange",
+   "house": "Senate",
+   "district": 7,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/7",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Lange.Roberta.383.jpg"
+  },
+  {
+   "airtable_id": "recnoPcQMx4wo2SdV",
+   "name": "Marilyn Dondero Loop",
+   "house": "Senate",
+   "district": 8,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/8",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/DonderoLoop.Marilyn.92.jpg"
+  },
+  {
+   "airtable_id": "recjtKA9tsvgYMKPt",
+   "name": "Melanie Scheible",
+   "house": "Senate",
+   "district": 9,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/9",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Scheible.Melanie.358.jpg"
+  },
+  {
+   "airtable_id": "recnwPgD4i3nv187Z",
+   "name": "Fabian Doñate",
+   "house": "Senate",
+   "district": 10,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/10",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Doate.Fabian.350.jpg"
+  },
+  {
+   "airtable_id": "rec0lchZeAhsjAhDT",
+   "name": "Lori Rogich",
+   "house": "Senate",
+   "district": 11,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/11",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Rogich.Lori.425.jpg"
+  },
+  {
+   "airtable_id": "recqLE15tmVXzOwZv",
+   "name": "Julie Pazina",
+   "house": "Senate",
+   "district": 12,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/12",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Pazina.Julie.391.jpg"
+  },
+  {
+   "airtable_id": "recvYDQ4mgIR227XE",
+   "name": "Skip Daly",
+   "house": "Senate",
+   "district": 13,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/13",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Daly.Skip.155.jpg"
+  },
+  {
+   "airtable_id": "recAq6zqNmqZxZUd2",
+   "name": "Ira Hansen",
+   "house": "Senate",
+   "district": 14,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/14",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Hansen.Ira.157.jpg"
+  },
+  {
+   "airtable_id": "recid5ddJE3Bpf18a",
+   "name": "Angela D. Taylor",
+   "house": "Senate",
+   "district": 15,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/15",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Taylor.Angela.424.jpg"
+  },
+  {
+   "airtable_id": "recWcA0miR8uuXjDq",
+   "name": "Lisa Krasner",
+   "house": "Senate",
+   "district": 16,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/16",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Krasner.Lisa.327.jpg"
+  },
+  {
+   "airtable_id": "recm27k3kv8JPqEDo",
+   "name": "Robin L. Titus",
+   "house": "Senate",
+   "district": 17,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/17",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Titus.Robin.281.jpg"
+  },
+  {
+   "airtable_id": "rec7FTRg5yGUvluBE",
+   "name": "John C. Steinbeck",
+   "house": "Senate",
+   "district": 18,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/18",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Steinbeck.John.418.jpg"
+  },
+  {
+   "airtable_id": "rechfc21EA5EG7huY",
+   "name": "John Ellison",
+   "house": "Senate",
+   "district": 19,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/19",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Ellison.John.417.jpg"
+  },
+  {
+   "airtable_id": "recthrNN94XSBi16m",
+   "name": "Danielle Gallant",
+   "house": "Senate",
+   "district": 20,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/20",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Gallant.Danielle.440.jpg"
+  },
+  {
+   "airtable_id": "recpsDM7fQyAE5rxT",
+   "name": "James Ohrenschall",
+   "house": "Senate",
+   "district": 21,
+   "profile_url": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/21",
+   "photo_source_url": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Ohrenschall.James.67.jpg"
+  }
+ ]
+}

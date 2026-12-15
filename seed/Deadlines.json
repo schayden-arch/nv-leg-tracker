@@ -1,0 +1,67 @@
+{
+  "table": "Deadlines",
+  "tableId": "tblhmICpV98ROQdRq",
+  "recordCount": 4,
+  "records": [
+    {
+      "id": "rec8qr9MphPwGJ9H0",
+      "createdTime": "2026-12-08T17:58:23.000Z",
+      "fields": {
+        "Deadline": "Legislator BDR deadline during session",
+        "Date": "2027-02-08",
+        "Description": "Last day, by 5 p.m., for legislators to request a limited number of new measures after the session convenes: the eighth day of the session (NRS 218D.150)."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fldGqdz8uDS1gld4Q": "Last day, by 5 p.m., for legislators to request a limited number of new measures after the session convenes: the eighth day of the session (NRS 218D.150).",
+        "fldMvajcvIaFYXRje": "2027-02-08",
+        "fldoCwziIVbOF1kQk": "Legislator BDR deadline during session"
+      }
+    },
+    {
+      "id": "recZJp9X7RCRF7BnX",
+      "createdTime": "2026-12-08T17:58:23.000Z",
+      "fields": {
+        "Deadline": "Session convenes",
+        "Date": "2027-02-01",
+        "Description": "84th Session begins (day 1), Nevada Constitution Article 4, Section 2."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fldGqdz8uDS1gld4Q": "84th Session begins (day 1), Nevada Constitution Article 4, Section 2.",
+        "fldMvajcvIaFYXRje": "2027-02-01",
+        "fldoCwziIVbOF1kQk": "Session convenes"
+      }
+    },
+    {
+      "id": "recaAYqe3HS1tLY8h",
+      "createdTime": "2026-12-08T17:58:23.000Z",
+      "fields": {
+        "Deadline": "Sine die (day 120)",
+        "Date": "2027-05-31",
+        "Description": "Constitutional deadline: adjourn by midnight Pacific time at the end of the 120th consecutive calendar day (Article 4, Section 2). Counting February 1 as day 1, that is May 31, 2027, not June 4. The official 120 day deadline calendar is not posted on NELIS yet; add committee passage and house of origin deadlines when it is."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fldGqdz8uDS1gld4Q": "Constitutional deadline: adjourn by midnight Pacific time at the end of the 120th consecutive calendar day (Article 4, Section 2). Counting February 1 as day 1, that is May 31, 2027, not June 4. The official 120 day deadline calendar is not posted on NELIS yet; add committee passage and house of origin deadlines when it is.",
+        "fldMvajcvIaFYXRje": "2027-05-31",
+        "fldoCwziIVbOF1kQk": "Sine die (day 120)"
+      }
+    },
+    {
+      "id": "recaoSFP8GqrI2NzZ",
+      "createdTime": "2026-12-08T17:58:23.000Z",
+      "fields": {
+        "Deadline": "Legislator BDR deadline before session",
+        "Date": "2026-12-10",
+        "Description": "Last day for legislators to submit bill draft requests before the session (NRS 218D.150)."
+      },
+      "linkedRecordIds": {},
+      "fieldsById": {
+        "fldGqdz8uDS1gld4Q": "Last day for legislators to submit bill draft requests before the session (NRS 218D.150).",
+        "fldMvajcvIaFYXRje": "2026-12-10",
+        "fldoCwziIVbOF1kQk": "Legislator BDR deadline before session"
+      }
+    }
+  ]
+}
