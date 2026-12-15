@@ -1,5 +1,7 @@
 import { getPool } from "@/lib/db";
-import { matchBills, type BillRef } from "@/lib/news/match";
+import { jobDelayMinutes, oldestCursor, pickBillBatch, type BillSearchMeta } from "@/lib/news/coverage";
+import { compileMatcher, type BillRef } from "@/lib/news/match";
+import { mapLimited } from "@/lib/news/pool";
 import { isLegislativeCoverage } from "@/lib/news/relevance";
 import { parseFeed } from "@/lib/news/rss";
 import { CONFIG, enabledSources, expandUrl, hostOf, itemWeight, noAiDomain, queryTerms, type NewsSource } from "@/lib/news/sources";
@@ -51,12 +53,18 @@ async function due(source: NewsSource, query: string): Promise<boolean> {
 }
 
 const lastHit = new Map<string, number>();
+const hostChain = new Map<string, Promise<void>>();
 
-async function polite(url: string, delayMs: number) {
+function polite(url: string, delayMs: number): Promise<void> {
   const host = hostOf(url) || url;
-  const wait = delayMs - (Date.now() - (lastHit.get(host) || 0));
-  if (wait > 0) await sleep(wait);
-  lastHit.set(host, Date.now());
+  const prev = hostChain.get(host) ?? Promise.resolve();
+  const run = prev.then(async () => {
+    const wait = delayMs - (Date.now() - (lastHit.get(host) || 0));
+    if (wait > 0) await sleep(wait);
+    lastHit.set(host, Date.now());
+  });
+  hostChain.set(host, run.then(() => undefined, () => undefined));
+  return run;
 }
 
 async function pull(url: string, source: NewsSource, query: string, fetchImpl: typeof fetch, timeoutMs: number) {
@@ -111,17 +119,38 @@ async function storeItem(source: NewsSource, item: ReturnType<typeof parseFeed>[
   return links.length;
 }
 
-export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typeof fetch; includePerBill?: boolean; perBillBatch?: number } = {}): Promise<FetchReport> {
+async function searchMeta(catalog: BillRef[]): Promise<Map<string, BillSearchMeta>> {
+  const [watched, cursors] = await Promise.all([
+    getPool().query<{ id: string }>(
+      `select b.id from bills b
+       where exists (select 1 from bill_stances s where s.bill_id = b.id and s.priority is not null)
+          or exists (select 1 from watchlist_bills w where w.bill_id = b.id)`,
+    ),
+    getPool().query<{ query: string; fetched_at: string | null }>(
+      `select query, to_char(min(fetched_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as fetched_at
+       from feed_cursors group by query`,
+    ),
+  ]);
+  const watchedIds = new Set(watched.rows.map((row) => row.id));
+  const byQuery = new Map(cursors.rows.map((row) => [row.query, row.fetched_at]));
+  const meta = new Map<string, BillSearchMeta>();
+  for (const bill of catalog) meta.set(bill.id, { watched: watchedIds.has(bill.id), fetchedAt: oldestCursor(bill, byQuery) });
+  return meta;
+}
+
+export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typeof fetch; includePerBill?: boolean; perBillBatch?: number; concurrency?: number } = {}): Promise<FetchReport> {
   const started = Date.now();
   const budget = options.budgetMs ?? CONFIG.settings.timeBudgetSeconds * 1000;
   const fetchImpl = options.fetchImpl ?? fetch;
   const [catalog, names] = await Promise.all([bills(), legislatorNames()]);
+  const matcher = compileMatcher(catalog, CONFIG.settings.billMatchSince);
   const jobs: Array<{ source: NewsSource; query: string; url: string; focus: string | null }> = [];
   for (const source of enabledSources("global")) jobs.push({ source, query: "", url: source.url, focus: null });
   if (options.includePerBill !== false) {
-    const numbered = catalog.filter((bill) => bill.bill_number).slice(0, options.perBillBatch ?? CONFIG.settings.perBillBatch);
+    const batch = options.perBillBatch ?? CONFIG.settings.perBillBatch;
+    const chosen = pickBillBatch(catalog, await searchMeta(catalog), batch, new Date(), CONFIG.settings.numberedRefreshHours, CONFIG.settings.bdrRefreshHours);
     for (const source of enabledSources("per_bill")) {
-      for (const bill of numbered) {
+      for (const bill of chosen) {
         for (const term of queryTerms(bill)) {
           jobs.push({ source, query: term, url: expandUrl(source.url, term), focus: bill.id });
         }
@@ -129,39 +158,42 @@ export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typ
     }
   }
   const report: FetchReport = { feeds: [], stoppedEarly: false };
-  for (const job of jobs) {
-    if (Date.now() - started > budget) {
+  let stopped = false;
+  await mapLimited(jobs, options.concurrency ?? CONFIG.settings.concurrency, async (job) => {
+    if (stopped || Date.now() - started > budget) {
+      stopped = true;
       report.stoppedEarly = true;
-      break;
+      return;
     }
-    if (!(await due(job.source, job.query))) continue;
+    const delayMinutes = jobDelayMinutes(job.query, job.focus != null, job.source.minIntervalMinutes, CONFIG.settings);
+    if (!(await due(job.source, job.query))) return;
     const entry = { id: job.source.id, name: job.source.name, query: job.query, http: null as number | null, items: 0, linked: 0, error: null as string | null };
     try {
       const { response } = await pull(job.url, job.source, job.query, fetchImpl, CONFIG.settings.requestTimeoutMs);
       entry.http = response.status;
       if (response.status === 304) {
-        await saveCursor(job.source.id, job.query, { http: 304, items: 0, error: null, delayMinutes: job.source.minIntervalMinutes, etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") });
+        await saveCursor(job.source.id, job.query, { http: 304, items: 0, error: null, delayMinutes, etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") });
         report.feeds.push(entry);
-        continue;
+        return;
       }
       if (response.status === 429) {
         entry.error = "429, backing off";
-        await saveCursor(job.source.id, job.query, { http: 429, items: 0, error: entry.error, delayMinutes: Math.max(60, job.source.minIntervalMinutes * 2) });
+        await saveCursor(job.source.id, job.query, { http: 429, items: 0, error: entry.error, delayMinutes: Math.max(60, job.source.minIntervalMinutes * 2, delayMinutes) });
         report.feeds.push(entry);
-        continue;
+        return;
       }
       if (!response.ok) {
         entry.error = `HTTP ${response.status}`;
-        await saveCursor(job.source.id, job.query, { http: response.status, items: 0, error: entry.error, delayMinutes: job.source.minIntervalMinutes });
+        await saveCursor(job.source.id, job.query, { http: response.status, items: 0, error: entry.error, delayMinutes });
         report.feeds.push(entry);
-        continue;
+        return;
       }
       const xml = await response.text();
       const items = parseFeed(xml, CONFIG.settings.excerptChars).slice(0, CONFIG.settings.maxItemsPerFeed);
       entry.items = items.length;
       for (const item of items) {
         const haystack = `${item.title || ""} ${item.excerpt || ""}`;
-        let links = matchBills(haystack, catalog, item.publishedAt, CONFIG.settings.billMatchSince);
+        let links = matcher(haystack, item.publishedAt);
         if (job.focus) links = links.filter((link) => link.id === job.focus);
         if (job.source.scope === "per_bill" && links.length === 0) continue;
         const anchored = links.some((link) => link.match === "bill_number" || link.match === "bdr_number");
@@ -172,15 +204,15 @@ export async function runNewsFetch(options: { budgetMs?: number; fetchImpl?: typ
         http: response.status,
         items: items.length,
         error: null,
-        delayMinutes: job.source.minIntervalMinutes,
+        delayMinutes,
         etag: response.headers.get("etag"),
         lastModified: response.headers.get("last-modified"),
       });
     } catch (error) {
       entry.error = error instanceof Error ? error.message : "fetch failed";
-      await saveCursor(job.source.id, job.query, { http: entry.http, items: 0, error: entry.error, delayMinutes: job.source.minIntervalMinutes });
+      await saveCursor(job.source.id, job.query, { http: entry.http, items: 0, error: entry.error, delayMinutes });
     }
     report.feeds.push(entry);
-  }
+  });
   return report;
 }

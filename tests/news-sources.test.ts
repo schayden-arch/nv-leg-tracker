@@ -50,6 +50,15 @@ describe("sources.json", () => {
     expect(off.every((source) => source.note)).toBe(true);
   });
 
+  it("names the app and a contact address in the user agent", () => {
+    expect(CONFIG.settings.userAgent).toMatch(/Bill Desk/i);
+    expect(CONFIG.settings.userAgent).toMatch(/contact:\s+https:\/\/www\.leg\.state\.nv\.us\//);
+    expect(CONFIG.settings.userAgent).not.toMatch(/Mozilla|Safari|AppleWebKit/i);
+    expect(CONFIG.settings.concurrency).toBe(4);
+    expect(CONFIG.settings.numberedRefreshHours).toBe(6);
+    expect(CONFIG.settings.bdrRefreshHours).toBe(72);
+  });
+
   it("marks Nevada Appeal as headline and excerpt only", () => {
     expect(noAiDomain("nevadaappeal.com")).toBe(true);
     expect(noAiDomain("www.nevadaappeal.com")).toBe(true);

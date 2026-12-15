@@ -44,32 +44,60 @@ function documentFrequency(bills: BillRef[]): Map<string, number> {
   return counts;
 }
 
+type ReadyBill = {
+  id: string;
+  number: RegExp | null;
+  bdr: RegExp | null;
+  tokens: RegExp[];
+};
+
+export type Matcher = (text: string, published: string | null) => MatchHit[];
+
+function escapeToken(token: string): string {
+  return token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Compiles bill patterns and the frequency map once so a fetch run can reuse them. */
+export function compileMatcher(bills: BillRef[], since: string, maxDocumentFrequency = 4): Matcher {
+  const frequency = documentFrequency(bills);
+  const ready: ReadyBill[] = bills.map((bill) => ({
+    id: bill.id,
+    number: bill.bill_number ? billNumberPattern(bill.bill_number) : null,
+    bdr: bdrPattern(bill.bdr_number),
+    tokens: significantTokens(bill.title)
+      .filter((token) => token.length >= 7 && (frequency.get(token) || 0) <= maxDocumentFrequency)
+      .map((token) => new RegExp(`\\b${escapeToken(token)}\\b`, "i")),
+  }));
+  return (text, published) => {
+    if (!published || published.slice(0, 10) < since) return [];
+    const hits: MatchHit[] = [];
+    const seen = new Set<string>();
+    for (const bill of ready) {
+      if (bill.number?.test(text)) {
+        hits.push({ id: bill.id, match: "bill_number" });
+        seen.add(bill.id);
+        continue;
+      }
+      if (bill.bdr?.test(text)) {
+        hits.push({ id: bill.id, match: "bdr_number" });
+        seen.add(bill.id);
+      }
+    }
+    for (const bill of ready) {
+      if (seen.has(bill.id) || bill.tokens.length < 2) continue;
+      let found = 0;
+      for (const pattern of bill.tokens) {
+        if (pattern.test(text)) found += 1;
+        if (found >= 2) break;
+      }
+      if (found >= 2) hits.push({ id: bill.id, match: "keyword" });
+    }
+    return hits;
+  };
+}
+
 // A keyword link needs two rare words from the bill title. Words that show up on
 // many requests ("health", "public", "water") are not enough on their own.
 export function matchBills(text: string, bills: BillRef[], published: string | null, since: string, maxDocumentFrequency = 4): MatchHit[] {
-  if (!published || published.slice(0, 10) < since) return [];
-  const frequency = documentFrequency(bills);
-  const hits: MatchHit[] = [];
-  const seen = new Set<string>();
-  for (const bill of bills) {
-    const number = bill.bill_number ? billNumberPattern(bill.bill_number) : null;
-    if (number?.test(text)) {
-      hits.push({ id: bill.id, match: "bill_number" });
-      seen.add(bill.id);
-      continue;
-    }
-    const bdr = bdrPattern(bill.bdr_number);
-    if (bdr?.test(text)) {
-      hits.push({ id: bill.id, match: "bdr_number" });
-      seen.add(bill.id);
-    }
-  }
-  for (const bill of bills) {
-    if (seen.has(bill.id)) continue;
-    const tokens = significantTokens(bill.title).filter((token) => token.length >= 7 && (frequency.get(token) || 0) <= maxDocumentFrequency);
-    if (tokens.length < 2) continue;
-    const found = tokens.filter((token) => new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text));
-    if (found.length >= 2) hits.push({ id: bill.id, match: "keyword" });
-  }
-  return hits;
+  return compileMatcher(bills, since, maxDocumentFrequency)(text, published);
 }
