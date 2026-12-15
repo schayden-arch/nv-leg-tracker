@@ -11,6 +11,22 @@ function client() {
   return webpush;
 }
 
+export async function notify(title: string, body: string, href = "/inbox") {
+  const push = client();
+  if (!push) return;
+  const subs = await getPool().query("select endpoint, p256dh, auth from push_subscriptions");
+  for (const sub of subs.rows) {
+    await push.sendNotification(
+      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+      JSON.stringify({ title, body, href }),
+    ).catch(async (error: { statusCode?: number }) => {
+      if (error.statusCode === 404 || error.statusCode === 410) {
+        await getPool().query("delete from push_subscriptions where endpoint = $1", [sub.endpoint]);
+      }
+    });
+  }
+}
+
 export async function dueReminders() {
   const result = await getPool().query(
     `update tasks set reminder_sent = true

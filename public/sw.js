@@ -11,7 +11,17 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.mode !== "navigate") return;
-  event.respondWith(fetch(event.request).catch(() => caches.match("/offline.html")));
+  event.respondWith((async () => {
+    try {
+      return await fetch(event.request);
+    } catch (error) {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      const packet = await caches.match("/offline");
+      if (packet) return packet;
+      return caches.match("/offline.html");
+    }
+  })());
 });
 
 self.addEventListener("push", (event) => {
@@ -19,10 +29,12 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(data.title || "Bill Desk", {
     body: data.body || "",
     icon: "/icons/icon-192.png",
+    data: { href: data.href || "/inbox" },
   }));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow("/tasks"));
+  const href = event.notification.data && event.notification.data.href ? event.notification.data.href : "/inbox";
+  event.waitUntil(self.clients.openWindow(href));
 });

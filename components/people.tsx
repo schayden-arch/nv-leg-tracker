@@ -15,12 +15,14 @@ export type PersonCard = {
   leadership_role: string | null;
   sponsored: number;
   chairs: string | null;
+  relationship: string | null;
 };
 
 export function PeopleGrid({ people }: { people: PersonCard[] }) {
   const [q, setQ] = useState("");
   const [party, setParty] = useState("");
   const [house, setHouse] = useState("");
+  const [filters, setFilters] = useState(false);
   const shown = useMemo(
     () => people.filter((person) => (!q || person.name.toLowerCase().includes(q.toLowerCase())) && (!party || person.party === party) && (!house || person.house === house)),
     [people, q, party, house],
@@ -29,11 +31,15 @@ export function PeopleGrid({ people }: { people: PersonCard[] }) {
     <div>
       <div className="filterbar">
         <input className="input" placeholder="Find a member" value={q} onChange={(event) => setQ(event.target.value)} />
-        <div className="segmented">
-          {["", "Senate", "Assembly"].map((item) => <button key={item || "all"} type="button" className={house === item ? "on" : ""} onClick={() => setHouse(item)}>{item || "Both"}</button>)}
-        </div>
-        <div className="segmented">
-          {["", "Democratic", "Republican", "Nonpartisan", "Vacant"].map((item) => <button key={item || "any"} type="button" className={party === item ? "on" : ""} onClick={() => setParty(item)}>{item || "Any party"}</button>)}
+        <button type="button" className="btn people-filter-btn" onClick={() => setFilters(true)}>Filters</button>
+        <div className={`people-filters ${filters ? "open" : ""}`}>
+          <div className="segmented">
+            {["", "Senate", "Assembly"].map((item) => <button key={item || "all"} type="button" className={house === item ? "on" : ""} onClick={() => setHouse(item)}>{item || "Both"}</button>)}
+          </div>
+          <div className="segmented">
+            {["", "Democratic", "Republican", "Nonpartisan", "Vacant"].map((item) => <button key={item || "any"} type="button" className={party === item ? "on" : ""} onClick={() => setParty(item)}>{item || "Any party"}</button>)}
+          </div>
+          <button type="button" className="btn people-filter-close" onClick={() => setFilters(false)}>Done</button>
         </div>
         <span className="faint">{shown.length} shown</span>
       </div>
@@ -44,6 +50,7 @@ export function PeopleGrid({ people }: { people: PersonCard[] }) {
             <div className="person-body">
               <div className="person-name">
                 <PartyBadge party={person.party} />
+                {person.relationship ? <span className="pill">{person.relationship}</span> : null}
                 <strong title={person.name}>{person.name}</strong>
               </div>
               <span className="meta" title={`${person.house || "Member"} · District ${person.district ?? "—"}`}>{person.house || "Member"} · District {person.district ?? "—"}</span>

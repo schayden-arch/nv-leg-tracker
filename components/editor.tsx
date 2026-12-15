@@ -110,7 +110,7 @@ export function NoteEditor({
   updatedAt,
   versions,
 }: {
-  ownerType: "bill" | "project" | "page";
+  ownerType: "bill" | "project" | "page" | "hearing";
   ownerId: string;
   initial: unknown;
   plainText?: string;

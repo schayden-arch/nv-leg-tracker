@@ -5,6 +5,8 @@ import { IdentityError } from "@/cursor/identity";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref } from "@/lib/format";
+import { ALERT_KINDS } from "@/lib/alerts";
+import { testimonyChecklist } from "@/lib/hearing";
 
 const POSITIONS = new Set(["Support", "Oppose", "Watch", "Neutral", "Undecided", ""]);
 const PRIORITIES = new Set(["High", "Medium", "Low", "None", ""]);
@@ -116,6 +118,97 @@ export async function setStanceField(billId: string, field: "position" | "priori
   await logHuman(billId, row.bill_number || row.bdr_number, field, row[field], next);
   revalidatePath(billHref(row));
   revalidatePath("/bills");
+}
+
+const EXPECTED = new Set(["yea", "nay", "undecided", ""]);
+const RELATIONSHIPS = new Set(["Ally", "Persuadable", "Opposed", "Unknown", ""]);
+const INTERACTION_KINDS = new Set(["Call", "Meeting", "Email", "Note"]);
+
+export async function setExpectedVote(hearingId: string, billId: string, legislatorId: string, value: string) {
+  await requirePerson();
+  if (!EXPECTED.has(value)) return;
+  const db = getPool();
+  if (!value) {
+    await db.query("delete from bill_legislator_counts where bill_id = $1 and legislator_id = $2", [billId, legislatorId]);
+  } else {
+    await db.query(
+      `insert into bill_legislator_counts (bill_id, legislator_id, expected_vote)
+       values ($1, $2, $3)
+       on conflict (bill_id, legislator_id) do update set expected_vote = excluded.expected_vote`,
+      [billId, legislatorId, value],
+    );
+  }
+  revalidatePath(`/hearings/${hearingId}`);
+}
+
+export async function markAlertRead(id: string) {
+  await requirePerson();
+  await getPool().query("update alerts set read_at = now() where id = $1 and read_at is null", [id]);
+  revalidatePath("/inbox");
+}
+
+export async function setAlertPref(kind: string, enabled: boolean) {
+  await requirePerson();
+  if (!(ALERT_KINDS as readonly string[]).includes(kind)) return;
+  await getPool().query(
+    `insert into alert_prefs (kind, enabled) values ($1, $2)
+     on conflict (kind) do update set enabled = excluded.enabled`,
+    [kind, enabled],
+  );
+  revalidatePath("/inbox");
+}
+
+export async function saveLegislator(id: string, relationship: string, staffContact: string, notes: string) {
+  await requirePerson();
+  if (!RELATIONSHIPS.has(relationship)) return;
+  await getPool().query(
+    `update legislators
+     set relationship = $2, staff_contact = $3, notes = $4, human_edited = true, updated_at = now()
+     where id = $1`,
+    [id, relationship || null, staffContact.trim() || null, notes.trim() || null],
+  );
+  revalidatePath(`/legislators/${id}`);
+  revalidatePath("/legislators");
+}
+
+export async function addInteraction(legislatorId: string, happenedOn: string, kind: string, summary: string, billId: string) {
+  await requirePerson();
+  const text = summary.trim();
+  if (!text || !INTERACTION_KINDS.has(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(happenedOn)) return;
+  await getPool().query(
+    `insert into legislator_interactions (legislator_id, bill_id, happened_at, kind, summary)
+     values ($1, $2, ($3::date + time '12:00') at time zone 'America/Los_Angeles', $4, $5)`,
+    [legislatorId, billId || null, happenedOn, kind, text],
+  );
+  revalidatePath(`/legislators/${legislatorId}`);
+}
+
+export async function ensureTestimony(hearingId: string) {
+  await requirePerson();
+  const checklist = JSON.stringify(testimonyChecklist());
+  await getPool().query(
+    `insert into tasks (title, type, status, bill_id, hearing_id, checklist)
+     select 'Testimony · ' || coalesce(b.bill_number, 'BDR ' || b.bdr_number), 'Testimony', 'To Do', b.id, a.hearing_id, $2::jsonb
+     from agenda_items a
+     join bills b on b.id = a.bill_id
+     where a.hearing_id = $1
+       and not exists (
+         select 1 from tasks t where t.hearing_id = a.hearing_id and t.bill_id = b.id and t.type = 'Testimony'
+       )`,
+    [hearingId, checklist],
+  );
+}
+
+export async function addBillSlugToList(slug: string, name: string) {
+  await requirePerson();
+  const key = slug.startsWith("bdr-") ? slug.slice(4).replace(/~/g, " ") : slug;
+  const bill = await getPool().query(
+    `select id from bills where lower(bill_number) = lower($1) or lower(bdr_number) = lower($1) limit 1`,
+    [key],
+  );
+  const id = bill.rows[0]?.id as string | undefined;
+  if (!id) return null;
+  return createList(name, id);
 }
 
 export async function createList(name: string, billId: string) {

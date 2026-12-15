@@ -1,6 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref, billLabel, changeSentence, committeeSlug } from "@/lib/format";
+import { bottomLine } from "@/lib/hearing";
 
 export type BillRow = {
   id: string;
@@ -172,16 +173,16 @@ export async function search(q: string) {
   const db = getPool();
   const term = q.trim();
   const like = `%${term.replace(/[%_]/g, "")}%`;
-  const compact = term.replace(/\s+/g, "").toUpperCase();
-  const [bills, people, committees] = await Promise.all([
+  const compact = term.replace(/[^a-z0-9]/gi, "").toUpperCase();
+  const [bills, people, committees, notes, tasks, projects, pages, news] = await Promise.all([
     db.query(
       `select b.bill_number, b.bdr_number, b.title, b.status
        from bills b
-       where upper(replace(coalesce(b.bill_number, ''), ' ', '')) like $2 || '%'
-          or upper(replace(b.bdr_number, ' ', '')) like '%' || $2 || '%'
+       where upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) like $2 || '%'
+          or upper(regexp_replace(b.bdr_number, '[^A-Za-z0-9]', '', 'g')) like '%' || $2 || '%'
           or b.title ilike $1 or b.requester ilike $1
-       order by case when upper(coalesce(b.bill_number, '')) = $2 then 0
-                     when upper(replace(coalesce(b.bill_number, ''), ' ', '')) like $2 || '%' then 1 else 2 end,
+       order by case when upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) = $2 then 0
+                     when upper(regexp_replace(coalesce(b.bill_number, ''), '[^A-Za-z0-9]', '', 'g')) like $2 || '%' then 1 else 2 end,
                 ${BILL_ORDER}
        limit 8`,
       [like, compact],
@@ -192,10 +193,33 @@ export async function search(q: string) {
       [like],
     ),
     db.query(`select name, house from committees where name ilike $1 order by name limit 4`, [like]),
+    db.query(
+      `select d.plain_text, b.bill_number, b.bdr_number, p.name as project_name, pg.title as page_title,
+              d.bill_id, d.project_id, d.page_id
+       from documents d
+       left join bills b on b.id = d.bill_id
+       left join projects p on p.id = d.project_id
+       left join pages pg on pg.id = d.page_id
+       where d.plain_text ilike $1 or d.search_vector @@ plainto_tsquery('english', $2)
+       limit 5`,
+      [like, term],
+    ),
+    db.query(
+      `select id, title from tasks where title ilike $1 or coalesce(notes, '') ilike $1 order by due_date nulls last limit 5`,
+      [like],
+    ),
+    db.query(`select id, name, summary from projects where name ilike $1 or coalesce(summary, '') ilike $1 order by name limit 5`, [like]),
+    db.query(`select id, title from pages where title ilike $1 order by title limit 5`, [like]),
+    db.query(
+      `select title, url, source_name from news_items
+       where title ilike $1 or coalesce(excerpt, '') ilike $1
+       order by published_at desc nulls last limit 5`,
+      [like],
+    ),
   ]);
   return {
     bills: bills.rows.map((row) => ({
-      href: `/bills/${row.bill_number || `bdr-${String(row.bdr_number).replace(/ /g, "~")}`}`,
+      href: billHref(row),
       number: billLabel(row),
       title: row.title,
       status: row.status,
@@ -206,7 +230,40 @@ export async function search(q: string) {
       detail: [row.house, row.district ? `District ${row.district}` : null, row.party].filter(Boolean).join(" · "),
     })),
     committees: committees.rows.map((row) => ({ href: `/committees/${committeeSlug(row.name)}`, name: row.name, detail: row.house })),
+    notes: notes.rows.map((row) => ({
+      href: row.bill_id ? billHref(row) : row.project_id ? `/projects/${row.project_id}` : `/pages/${row.page_id}`,
+      label: row.bill_id ? billLabel(row) : row.project_name || row.page_title || "Note",
+      detail: String(row.plain_text || "").replace(/\s+/g, " ").trim().slice(0, 90),
+    })),
+    tasks: tasks.rows.map((row) => ({ href: `/tasks?task=${row.id}`, label: row.title as string, detail: "Task" })),
+    projects: projects.rows.map((row) => ({ href: `/projects/${row.id}`, label: row.name as string, detail: row.summary || "Project" })),
+    pages: pages.rows.map((row) => ({ href: `/pages/${row.id}`, label: row.title as string, detail: "Page" })),
+    news: news.rows.map((row) => ({ href: row.url as string, label: (row.title as string) || row.url, detail: row.source_name as string })),
   };
+}
+
+export async function nextHearing(slug: string | null) {
+  await requirePerson();
+  const db = getPool();
+  const bill = slug
+    ? (await db.query(
+        `select id from bills where lower(bill_number) = lower($1) or lower(bdr_number) = lower($2) limit 1`,
+        [slug, slug.startsWith("bdr-") ? slug.slice(4).replace(/~/g, " ") : slug],
+      )).rows[0]
+    : null;
+  const result = await db.query(
+    `select h.id
+     from hearings h
+     join agenda_items a on a.hearing_id = h.id
+     join bills b on b.id = a.bill_id
+     left join bill_stances s on s.bill_id = b.id
+     where h.starts_at >= now() - interval '3 hours'
+       and ($1::uuid is null or b.id = $1::uuid)
+     order by case when $1::uuid is not null then 0 when ${YOURS} then 0 else 1 end, h.starts_at
+     limit 1`,
+    [bill?.id ?? null],
+  );
+  return result.rows[0] ? `/hearings/${result.rows[0].id}` : null;
 }
 
 export async function calendarAll() {
@@ -543,6 +600,66 @@ export async function listTrackedChanges(since: string | null, all: boolean): Pr
   }));
 }
 
+const YOURS = `(s.priority is not null or s.position is not null or exists (select 1 from watchlist_bills w where w.bill_id = b.id))`;
+
+export async function todayDesk() {
+  await requirePerson();
+  const db = getPool();
+  const [hearings, tasks, deadlines] = await Promise.all([
+    db.query(
+      `select h.id, h.starts_at,
+              to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              c.name as committee,
+              b.id as bill_id, b.bill_number, b.bdr_number, b.title
+       from hearings h
+       join committees c on c.id = h.committee_id
+       join agenda_items a on a.hearing_id = h.id
+       join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       where to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') in (
+               to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD'),
+               to_char(((now() at time zone 'America/Los_Angeles')::date + 1), 'YYYY-MM-DD')
+             )
+         and ${YOURS}
+       order by h.starts_at, b.bill_number nulls last`,
+    ),
+    db.query(
+      `select id, title, due_date::text as due, status
+       from tasks
+       where due_date is not null
+         and due_date <= (now() at time zone 'America/Los_Angeles')::date
+         and status is distinct from 'Done'
+       order by due_date, title
+       limit 12`,
+    ),
+    db.query(
+      `select name, deadline_date::text as deadline_date, description
+       from deadlines
+       where deadline_date between (now() at time zone 'America/Los_Angeles')::date
+             and (now() at time zone 'America/Los_Angeles')::date + 7
+       order by deadline_date`,
+    ),
+  ]);
+  const grouped = new Map<string, { id: string; startsAt: string; day: string; committee: string; href: string; bills: Array<{ label: string; title: string | null }> }>();
+  for (const row of hearings.rows) {
+    const current = grouped.get(row.id) || {
+      id: row.id as string,
+      startsAt: new Date(row.starts_at).toISOString(),
+      day: String(row.day),
+      committee: row.committee as string,
+      href: `/hearings/${row.id}`,
+      bills: [],
+    };
+    current.bills.push({ label: billLabel(row), title: row.title });
+    grouped.set(row.id, current);
+  }
+  return {
+    hearings: [...grouped.values()],
+    tasks: tasks.rows as Array<{ id: string; title: string; due: string; status: string | null }>,
+    deadlines: deadlines.rows as Array<{ name: string; deadline_date: string; description: string | null }>,
+  };
+}
+
 export async function dashboard() {
   await requirePerson();
   const db = getPool();
@@ -697,7 +814,7 @@ export async function getBill(slug: string) {
   const row = bill.rows[0];
   if (!row) return null;
   const id = row.id as string;
-  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment] = await Promise.all([
+  const [history, sponsors, committees, tags, hearings, votes, posts, signals, watchlists, volume, sentiment, amendments, versions] = await Promise.all([
     db.query(
       `select status, changed_at, source from status_history where bill_id = $1 order by changed_at, status`,
       [id],
@@ -773,6 +890,18 @@ export async function getBill(slug: string) {
        group by 1 order by 2 desc`,
       [id],
     ),
+    db.query(
+      `select id, number, house, proposed_by, adopted, adopted_at, url
+       from amendments where bill_id = $1
+       order by adopted_at desc nulls last, number desc`,
+      [id],
+    ),
+    db.query(
+      `select id, label, posted_at, url
+       from bill_versions where bill_id = $1
+       order by posted_at desc nulls last, label desc`,
+      [id],
+    ),
   ]);
   return {
     bill: row,
@@ -787,6 +916,8 @@ export async function getBill(slug: string) {
     watchlists: watchlists.rows,
     volume: volume.rows,
     sentiment: sentiment.rows,
+    amendments: amendments.rows,
+    versions: versions.rows,
   };
 }
 
@@ -811,12 +942,14 @@ export async function getLegislator(id: string) {
   const db = getPool();
   const person = await db.query("select * from legislators where id = $1", [id]);
   if (!person.rows[0]) return null;
-  const [bills, seats] = await Promise.all([
+  const [bills, seats, votes, interactions] = await Promise.all([
     db.query(
-      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, sp.role
+      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, sp.role,
+              exists (select 1 from watchlist_bills w where w.bill_id = b.id) as on_list
        from sponsorships sp join bills b on b.id = sp.bill_id
        where sp.legislator_id = $1
-       order by case when b.bill_number is null then 1 else 0 end,
+       order by exists (select 1 from watchlist_bills w where w.bill_id = b.id) desc,
+              case when b.bill_number is null then 1 else 0 end,
               substring(b.bill_number from '^[A-Za-z]+'),
               coalesce(nullif(substring(b.bill_number from '[0-9]+$'), '')::int, 0),
               b.bdr_number`,
@@ -829,11 +962,35 @@ export async function getLegislator(id: string) {
        order by case m.role when 'chair' then 0 when 'vice_chair' then 1 else 2 end, c.name`,
       [id],
     ),
+    db.query(
+      `select v.id, v.taken_at, mv.vote, b.bill_number, b.bdr_number, b.title, s.position
+       from member_votes mv
+       join votes v on v.id = mv.vote_id
+       join bills b on b.id = v.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       where mv.legislator_id = $1
+         and (
+           s.priority is not null or s.position is not null
+           or exists (select 1 from watchlist_bills w where w.bill_id = b.id)
+         )
+       order by v.taken_at desc nulls last`,
+      [id],
+    ),
+    db.query(
+      `select i.id, i.happened_at, i.kind, i.summary, b.bill_number, b.bdr_number
+       from legislator_interactions i
+       left join bills b on b.id = i.bill_id
+       where i.legislator_id = $1
+       order by i.happened_at desc`,
+      [id],
+    ),
   ]);
   return {
     person: person.rows[0],
     bills: bills.rows,
     seats: seats.rows.map((row) => ({ ...row, slug: committeeSlug(row.name as string) })),
+    votes: votes.rows,
+    interactions: interactions.rows,
   };
 }
 
@@ -892,6 +1049,115 @@ export async function getCommittee(slug: string) {
     ),
   ]);
   return { committee, members: members.rows, bills: bills.rows, hearings: hearings.rows };
+}
+
+export async function getHearing(id: string) {
+  await requirePerson();
+  const db = getPool();
+  const found = await db.query(
+    `select h.id, h.starts_at, h.type, h.outcome, c.id as committee_id, c.name as committee, c.room, c.agenda_link
+     from hearings h join committees c on c.id = h.committee_id
+     where h.id = $1`,
+    [id],
+  );
+  const hearing = found.rows[0];
+  if (!hearing) return null;
+  const [agenda, roster, votes, expected, tasks] = await Promise.all([
+    db.query(
+      `select b.id, b.bill_number, b.bdr_number, b.title, s.position, s.priority, d.plain_text, a.sort_order, a.note
+       from agenda_items a
+       join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       left join documents d on d.bill_id = b.id
+       where a.hearing_id = $1
+       order by a.sort_order, b.bill_number`,
+      [id],
+    ),
+    db.query(
+      `select l.id, l.name, l.party, l.relationship, m.role
+       from committee_memberships m
+       join legislators l on l.id = m.legislator_id
+       where m.committee_id = $1
+       order by case m.role when 'chair' then 0 when 'vice_chair' then 1 else 2 end, l.name`,
+      [hearing.committee_id],
+    ),
+    db.query(
+      `select v.bill_id, mv.legislator_id, mv.vote
+       from votes v
+       join member_votes mv on mv.vote_id = v.id
+       where v.hearing_id = $1`,
+      [id],
+    ),
+    db.query(
+      `select c.bill_id, c.legislator_id, c.expected_vote
+       from bill_legislator_counts c
+       join agenda_items a on a.bill_id = c.bill_id
+       where a.hearing_id = $1`,
+      [id],
+    ),
+    db.query(
+      `select id, bill_id, title, checklist from tasks where hearing_id = $1 and type = 'Testimony'`,
+      [id],
+    ),
+  ]);
+  return {
+    hearing: {
+      id: hearing.id as string,
+      startsAt: new Date(hearing.starts_at).toISOString(),
+      type: hearing.type as string | null,
+      outcome: hearing.outcome as string | null,
+      committee: hearing.committee as string,
+      room: hearing.room as string | null,
+      agendaLink: hearing.agenda_link as string | null,
+    },
+    agenda: agenda.rows.map((row) => ({
+      id: row.id as string,
+      label: billLabel(row),
+      href: billHref(row),
+      title: row.title as string | null,
+      position: row.position as string | null,
+      priority: row.priority as string | null,
+      bottomLine: bottomLine(row.plain_text as string | null),
+      note: row.note as string | null,
+    })),
+    roster: roster.rows as Array<{ id: string; name: string; party: string | null; relationship: string | null; role: string }>,
+    votes: votes.rows as Array<{ bill_id: string; legislator_id: string; vote: string }>,
+    expected: expected.rows as Array<{ bill_id: string; legislator_id: string; expected_vote: string }>,
+    tasks: tasks.rows.map((row) => ({
+      id: row.id as string,
+      billId: row.bill_id as string,
+      title: row.title as string,
+      checklist: Array.isArray(row.checklist) ? row.checklist as Array<{ text: string; done: boolean }> : [],
+    })),
+  };
+}
+
+export async function calendarExport() {
+  await requirePerson();
+  const db = getPool();
+  const [hearings, deadlines, tasks] = await Promise.all([
+    db.query(
+      `select distinct h.id, h.starts_at, c.name as committee
+       from hearings h
+       join committees c on c.id = h.committee_id
+       join agenda_items a on a.hearing_id = h.id
+       join bills b on b.id = a.bill_id
+       left join bill_stances s on s.bill_id = b.id
+       where ${YOURS}
+       order by h.starts_at`,
+    ),
+    db.query("select name, deadline_date::text as day, description from deadlines order by deadline_date"),
+    db.query("select id, title, due_date::text as day from tasks where due_date is not null order by due_date"),
+  ]);
+  return {
+    hearings: hearings.rows.map((row) => ({
+      id: row.id as string,
+      startsAt: new Date(row.starts_at).toISOString(),
+      summary: row.committee as string,
+    })),
+    deadlines: deadlines.rows as Array<{ name: string; day: string; description: string | null }>,
+    tasks: tasks.rows as Array<{ id: string; title: string; day: string }>,
+  };
 }
 
 export async function calendar(month: string) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { IssueBars, PartyDonut, SponsorBarList, StatusFunnel } from "@/components/charts";
 
@@ -26,4 +27,17 @@ export function DashboardIssues({ data }: { data: Array<{ tag: string; n: number
 export function DashboardSponsors({ data }: { data: Array<{ id: string; name: string; party: string | null; photo: boolean; n: number; detail?: string }> }) {
   const go = useGo();
   return <SponsorBarList data={data} onSelect={(id) => go("sponsor", id)} />;
+}
+
+export function DeskTabs({ today, insights }: { today: React.ReactNode; insights: React.ReactNode }) {
+  const [tab, setTab] = useState<"today" | "insights">("today");
+  return (
+    <div className="stack">
+      <div className="segmented" role="tablist" aria-label="Dashboard">
+        <button type="button" role="tab" aria-selected={tab === "today"} className={tab === "today" ? "on" : ""} onClick={() => setTab("today")}>Today</button>
+        <button type="button" role="tab" aria-selected={tab === "insights"} className={tab === "insights" ? "on" : ""} onClick={() => setTab("insights")}>Insights</button>
+      </div>
+      {tab === "today" ? today : insights}
+    </div>
+  );
 }

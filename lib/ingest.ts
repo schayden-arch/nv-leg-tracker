@@ -3,6 +3,8 @@ import type pg from "pg";
 import { withTx } from "@/lib/db";
 import { humanFieldsIn } from "@/lib/human";
 import { matchLegislator } from "@/lib/names";
+import { recordAlert } from "@/lib/alerts";
+import { billHref } from "@/lib/format";
 import { isLegislativeCoverage } from "@/lib/news/relevance";
 import { CONFIG, hostOf, noAiDomain, weightForDomain } from "@/lib/news/sources";
 const STATUSES = new Set([
@@ -187,11 +189,18 @@ async function applyPatch(
     `update bills set ${sets.join(", ")}, updated_at = now() where id = $1`,
     [id, ...changed.map((key) => patch[key])],
   );
-  if (changed.includes("status")) {
+    if (changed.includes("status")) {
     await client.query(
       `insert into status_history (bill_id, status, changed_at, source) values ($1, $2, now(), 'ingest')`,
       [id, patch.status],
     );
+    await recordAlert(client, {
+      kind: "status",
+      billId: id,
+      title: "Status changed",
+      body: `${label} is now ${patch.status}`,
+      href: billHref({ bill_number: (patch.bill_number as string) || (current.bill_number as string) || null, bdr_number: (current.bdr_number as string) || label }),
+    });
   }
   return changed;
 }
@@ -331,7 +340,16 @@ async function ingestOneBill(row: Row) {
     const changed = await applyPatch(client, id, (patch.bill_number as string) || label, existing, patch);
     const warnings: string[] = [];
     if (has(row, "fiscalNote") || has(row, "fiscalNoteDetail")) {
-      if (await setFiscal(client, id, row)) changed.push("fiscalNote");
+      if (await setFiscal(client, id, row)) {
+        changed.push("fiscalNote");
+        await recordAlert(client, {
+          kind: "fiscal",
+          billId: id,
+          title: "Fiscal note changed",
+          body: `${label} has a new fiscal note`,
+          href: billHref({ bill_number: (existing.bill_number as string) || null, bdr_number: existing.bdr_number as string }),
+        });
+      }
     }
     if (has(row, "issueTags")) {
       await setTags(client, id, row.issueTags);
@@ -600,6 +618,7 @@ async function ingestOneHearing(row: Row) {
       if (!Array.isArray(row.agenda)) throw new Error("agenda must be an array");
       await client.query("delete from agenda_items where hearing_id = $1", [id]);
       let order = 0;
+      const agendaBills: Array<{ id: string; bill_number: string | null; bdr_number: string }> = [];
       for (const item of row.agenda) {
         const agenda = record(item);
         const bill = await findBill(
@@ -613,6 +632,18 @@ async function ingestOneHearing(row: Row) {
           `insert into agenda_items (hearing_id, bill_id, sort_order, note) values ($1,$2,$3,$4)`,
           [id, bill.id, has(agenda, "sortOrder") ? integer(agenda.sortOrder, "sortOrder") : order, text(agenda, "note")],
         );
+        agendaBills.push(bill);
+      }
+      if (!existing) {
+        for (const bill of agendaBills) {
+          await recordAlert(client, {
+            kind: "hearing",
+            billId: bill.id,
+            title: "Hearing scheduled",
+            body: `${label} includes ${bill.bill_number || bill.bdr_number}`,
+            href: `/hearings/${id}`,
+          });
+        }
       }
       changed.push("agenda");
       if (action === "unchanged") action = "updated";
@@ -664,6 +695,13 @@ async function ingestOneHearing(row: Row) {
           ],
         );
         const voteId = saved.rows[0].id as string;
+        await recordAlert(client, {
+          kind: "vote",
+          billId: bill.id,
+          title: "Vote recorded",
+          body: `${bill.bill_number || bill.bdr_number}: ${votePatch.outcome || "vote recorded"}`,
+          href: billHref(bill),
+        });
         if (has(vote, "members")) {
           if (!Array.isArray(vote.members)) throw new Error("members must be an array");
           await client.query("delete from member_votes where vote_id = $1", [voteId]);
@@ -814,6 +852,73 @@ async function ingestOneNews(row: Row) {
   });
 }
 
+async function ingestOneAmendment(row: Row) {
+  rejectHuman(row);
+  const bdr = has(row, "bdrNumber") ? text(row, "bdrNumber") : null;
+  const billNumber = has(row, "billNumber") ? text(row, "billNumber") : null;
+  if (!bdr && !billNumber) throw new Error("bdrNumber or billNumber is required");
+  const amendments = has(row, "amendments") ? row.amendments : [];
+  const versions = has(row, "versions") ? row.versions : [];
+  if (!Array.isArray(amendments) || !Array.isArray(versions)) throw new Error("amendments and versions must be arrays");
+  for (const item of amendments) rejectHuman(record(item));
+  for (const item of versions) rejectHuman(record(item));
+  return withTx(async (client) => {
+    const bill = await findBill(client, bdr, billNumber);
+    if (!bill) throw new Error("bill not found");
+    const href = billHref(bill);
+    const label = (bill.bill_number as string) || (bill.bdr_number as string);
+    for (const item of amendments) {
+      const amendment = record(item);
+      const number = text(amendment, "number");
+      if (!number) throw new Error("amendment number is required");
+      const adopted = has(amendment, "adopted") ? bool(amendment, "adopted") : false;
+      const adoptedAt = has(amendment, "adoptedAt") && amendment.adoptedAt != null ? when(amendment, "adoptedAt") : null;
+      await client.query(
+        `insert into amendments (bill_id, number, house, proposed_by, adopted, adopted_at, url)
+         values ($1,$2,$3,$4,$5,$6,$7)
+         on conflict (bill_id, number) do update set
+           house = excluded.house,
+           proposed_by = excluded.proposed_by,
+           adopted = excluded.adopted,
+           adopted_at = excluded.adopted_at,
+           url = excluded.url`,
+        [bill.id, number, text(amendment, "house"), text(amendment, "proposedBy"), adopted, adoptedAt, text(amendment, "url")],
+      );
+      await recordAlert(client, {
+        kind: "amendment",
+        billId: bill.id,
+        title: adopted ? "Amendment adopted" : "Amendment posted",
+        body: `${label} amendment ${number}`,
+        href,
+      });
+    }
+    for (const item of versions) {
+      const version = record(item);
+      const versionLabel = text(version, "label");
+      if (!versionLabel) throw new Error("version label is required");
+      const postedAt = has(version, "postedAt") && version.postedAt != null ? when(version, "postedAt") : null;
+      const url = text(version, "url");
+      const existing = await client.query("select id from bill_versions where bill_id = $1 and label = $2", [bill.id, versionLabel]);
+      if (existing.rows[0]) {
+        await client.query("update bill_versions set posted_at = $2, url = $3 where id = $1", [existing.rows[0].id, postedAt, url]);
+      } else {
+        await client.query(
+          "insert into bill_versions (bill_id, label, posted_at, url) values ($1,$2,$3,$4)",
+          [bill.id, versionLabel, postedAt, url],
+        );
+      }
+      await recordAlert(client, {
+        kind: "version",
+        billId: bill.id,
+        title: "Version posted",
+        body: `${label} ${versionLabel}`,
+        href,
+      });
+    }
+    return { ok: true, id: bill.id, amendments: amendments.length, versions: versions.length };
+  });
+}
+
 function cleanError(error: unknown): string {
   const message = error instanceof Error ? error.message : "failed";
   if (/duplicate key|violates|syntax error|relation "|column "/i.test(message)) return "could not store that item";
@@ -840,3 +945,4 @@ export const ingestSignals = (body: unknown) => runBatch(body, ingestOneSignal);
 export const ingestPosts = (body: unknown) => runBatch(body, ingestOnePost);
 export const ingestHearings = (body: unknown) => runBatch(body, ingestOneHearing);
 export const ingestNews = (body: unknown) => runBatch(body, ingestOneNews);
+export const ingestAmendments = (body: unknown) => runBatch(body, ingestOneAmendment);

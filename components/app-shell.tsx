@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell, CalendarDays, CheckSquare, ChevronRight, FolderKanban, History, Landmark, LayoutDashboard, Menu,
@@ -11,6 +11,7 @@ import {
 import { NAV, titleFor, type NavGroup } from "@/lib/nav";
 import { CommandPalette } from "@/components/command-palette";
 import { initials } from "@/lib/palette";
+import { shortcutFor } from "@/lib/shortcuts";
 
 const ICONS: Record<string, LucideIcon> = {
   layout: LayoutDashboard,
@@ -89,9 +90,33 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || "/";
+  const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [help, setHelp] = useState(false);
+  const buffer = useRef("");
+  const armTimer = useRef<number | null>(null);
   const crumbs = titleFor(pathname);
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/offline/packet");
+        if (!response.ok || cancel) return;
+        const packet = await response.json();
+        const cache = await caches.open("bill-desk-packet");
+        const origin = location.origin;
+        await cache.put(new Request(`${origin}/api/offline/packet`), new Response(JSON.stringify(packet), { headers: { "content-type": "application/json" } }));
+        for (const page of packet.pages || []) {
+          await cache.put(new Request(`${origin}${page.path}`), new Response(page.html, { headers: { "content-type": "text/html; charset=utf-8" } }));
+        }
+      } catch {
+        // Saving the hearing day is best effort. The desk still works online.
+      }
+    })();
+    return () => { cancel = true; };
+  }, []);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -100,14 +125,31 @@ export function AppShell({
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPalette((open) => !open);
-      } else if (event.key === "/" && !typing) {
+        return;
+      }
+      if (palette || help || typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "/") {
         event.preventDefault();
         setPalette(true);
+        return;
       }
+      const result = shortcutFor(buffer.current, event.key, pathname);
+      buffer.current = result.next;
+      if (armTimer.current) window.clearTimeout(armTimer.current);
+      if (result.next === "g") armTimer.current = window.setTimeout(() => { buffer.current = ""; }, 1000);
+      if (!result.action || result.action.kind === "arm") return;
+      event.preventDefault();
+      if (result.action.kind === "go") router.push(result.action.href);
+      if (result.action.kind === "task") router.push("/tasks?new=1");
+      if (result.action.kind === "note") {
+        const node = document.querySelector("#bill-note .ProseMirror") as HTMLElement | null;
+        (node || document.getElementById("bill-note"))?.focus();
+      }
+      if (result.action.kind === "help") setHelp(true);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [help, palette, pathname, router]);
 
   useEffect(() => setDrawer(false), [pathname]);
 
@@ -168,7 +210,26 @@ export function AppShell({
         <main className="content">{children}</main>
       </div>
 
-      <CommandPalette open={palette} onOpenChange={setPalette} groups={groups} />
+      {help ? (
+        <div className="sheet-backdrop" onClick={() => setHelp(false)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(event) => event.stopPropagation()}>
+            <header><h2>Shortcuts</h2></header>
+            <ul className="list">
+              <li className="list-row"><span>g then b</span><span>Bills</span></li>
+              <li className="list-row"><span>g then t</span><span>Tasks</span></li>
+              <li className="list-row"><span>g then c</span><span>Calendar</span></li>
+              <li className="list-row"><span>g then d</span><span>Dashboard</span></li>
+              <li className="list-row"><span>n</span><span>New task</span></li>
+              <li className="list-row"><span>e</span><span>Focus the bill note</span></li>
+              <li className="list-row"><span>?</span><span>This list</span></li>
+              <li className="list-row"><span>/</span><span>Search</span></li>
+            </ul>
+            <button type="button" className="btn" onClick={() => setHelp(false)}>Close</button>
+          </div>
+        </div>
+      ) : null}
+
+      <CommandPalette open={palette} onOpenChange={setPalette} groups={groups} pathname={pathname} />
     </div>
   );
 }

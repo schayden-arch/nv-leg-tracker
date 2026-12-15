@@ -40,7 +40,7 @@ export default async function CommitteePage({ params }: { params: Promise<{ slug
             <ul className="list">{data.bills.map((bill) => <li key={bill.id} className="list-row"><Link href={billHref(bill)}>{billLabel(bill)} · {bill.title || "Untitled"}</Link><StatusPill status={bill.status} /></li>)}</ul>
           )}
           <h2 style={{ marginTop: 18 }}>Hearings</h2>
-          {data.hearings.length === 0 ? <p className="muted">No hearings on the calendar.</p> : data.hearings.map((hearing) => <p key={hearing.id}>{formatWhen(hearing.starts_at)} · {hearing.type || "Hearing"}</p>)}
+          {data.hearings.length === 0 ? <p className="muted">No hearings on the calendar.</p> : data.hearings.map((hearing) => <p key={hearing.id}><Link href={`/hearings/${hearing.id}`}>{formatWhen(hearing.starts_at)} · {hearing.type || "Hearing"}</Link></p>)}
         </section>
       </div>
     </>

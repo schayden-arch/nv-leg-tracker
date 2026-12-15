@@ -82,7 +82,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
             <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           </section>
-          <section className="card">
+          <section className="card" id="bill-note" tabIndex={-1}>
             <h2>Notes</h2>
             <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>
             <NoteEditor ownerType="bill" ownerId={bill.id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />
@@ -101,7 +101,7 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
               <ul className="list">
                 {data.hearings.map((hearing) => (
                   <li key={hearing.id} className="list-row">
-                    <Link href={`/hearings/${hearing.id}`}>
+                    <Link className="hearing-meta" href={`/hearings/${hearing.id}`}>
                       <strong>{formatWhen(hearing.starts_at)}</strong>
                       <span>{hearing.committee}{hearing.type ? ` · ${hearing.type}` : ""} · Agenda {Number(hearing.sort_order) + 1}</span>
                       {hearing.outcome ? <small>{hearing.outcome}{hearing.vote_count ? ` · ${hearing.vote_count}` : ""}</small> : null}
@@ -124,6 +124,36 @@ export default async function BillPage({ params }: { params: Promise<{ slug: str
                 ) : null}
               </article>
             ))}
+          </section>
+          <section className="card">
+            <h2>Amendments</h2>
+            {data.amendments.length === 0 ? <p className="muted">No amendments yet.</p> : (
+              <ul className="list">
+                {data.amendments.map((item) => (
+                  <li key={item.id} className="list-row">
+                    <span className="main-text">
+                      <strong>Amendment {item.number}</strong>
+                      <small>{item.adopted ? "Adopted" : "Proposed"}{item.house ? ` · ${item.house}` : ""}{item.proposed_by ? ` · ${item.proposed_by}` : ""}{item.adopted_at ? ` · ${formatWhen(item.adopted_at)}` : ""}</small>
+                    </span>
+                    {item.url ? <a href={item.url} target="_blank" rel="noreferrer">Text</a> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <h2>Versions</h2>
+            {data.versions.length === 0 ? <p className="muted">No versions yet.</p> : (
+              <ul className="list">
+                {data.versions.map((item) => (
+                  <li key={item.id} className="list-row">
+                    <span className="main-text">
+                      <strong>{item.label}</strong>
+                      <small>{item.posted_at ? formatWhen(item.posted_at) : "Date not posted"}</small>
+                    </span>
+                    {item.url ? <a href={item.url} target="_blank" rel="noreferrer">Read</a> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
           <section className="card">
             <h2>History</h2>
