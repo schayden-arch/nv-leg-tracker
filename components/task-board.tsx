@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
+import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
 import { billLabel } from "@/lib/format";
 import { dropTask, patchTask, taskLane } from "@/lib/task-model";
@@ -15,6 +16,7 @@ type BillChoice = { id: string; label: string; title: string | null };
 
 export function TaskBoard({ tasks, projects, projectId, bills = [], compose = false, focusId = null }: { tasks: TaskRow[]; projects: Array<{ id: string; name: string }>; projectId?: string; bills?: BillChoice[]; compose?: boolean; focusId?: string | null }) {
   const router = useRouter();
+  const save = useSave();
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const titleRef = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"mine" | "board">("mine");
@@ -53,7 +55,7 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
         const reminderLocal = String(form.get("reminder") || "") || null;
         const nextProject = projectId || String(form.get("projectId") || "") || null;
         setItems((current) => [{ id: `new-${Date.now()}`, title, type: null, due, status: "To Do", priority, reminderAt: null, reminderLocal, notes: null, checklist: [], billId: null, billNumber: null, bdr: null, projectId: nextProject, projectName: null }, ...current]);
-        await saveTask(form);
+        await save("Task", () => saveTask(form));
         event.currentTarget.reset();
         router.refresh();
       }}>
@@ -87,7 +89,7 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
                 const id = event.dataTransfer.getData("text/plain");
                 if (!id) return;
                 patch(id, { status });
-                await setTaskStatus(id, status);
+                await save("Task", () => setTaskStatus(id, status));
               }}>
                 <header><strong>{status}</strong><span className="count">{column.length}</span></header>
                 {column.length === 0 ? <p className="lane-empty">Drop a task here</p> : column.map((task) => <TaskCard key={task.id} task={task} onOpen={setOpenId} />)}
@@ -106,7 +108,7 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
           onDelete={async () => {
             setItems((current) => dropTask(current, open.id));
             setOpenId(null);
-            await deleteTask(open.id);
+            await save("Task", () => deleteTask(open.id));
             router.refresh();
           }}
         />
@@ -136,6 +138,7 @@ function TaskCard({ task, onOpen }: { task: TaskRow; onOpen: (id: string) => voi
 }
 
 function TaskSheet({ task, projects, bills, onClose, onPatch, onDelete }: { task: TaskRow; projects: Array<{ id: string; name: string }>; bills: BillChoice[]; onClose: () => void; onPatch: (next: Partial<TaskRow>) => void; onDelete: () => Promise<void> }) {
+  const report = useSave();
   const [billQuery, setBillQuery] = useState("");
   const [step, setStep] = useState("");
   const matches = bills.filter((bill) => `${bill.label} ${bill.title || ""}`.toLowerCase().includes(billQuery.trim().toLowerCase())).slice(0, 8);
@@ -154,7 +157,7 @@ function TaskSheet({ task, projects, bills, onClose, onPatch, onDelete }: { task
     form.set("notes", merged.notes || "");
     form.set("billId", merged.billId || "");
     form.set("projectId", merged.projectId || "");
-    await saveTask(form);
+    await report("Task", () => saveTask(form));
   }
 
   return (
@@ -203,13 +206,13 @@ function TaskSheet({ task, projects, bills, onClose, onPatch, onDelete }: { task
                 <input type="checkbox" checked={check.done} onChange={() => {
                   const checklist = task.checklist.map((item, itemIndex) => itemIndex === index ? { ...item, done: !item.done } : item);
                   onPatch({ checklist });
-                  void toggleCheck(task.id, index);
+                  void report("Checklist", () => toggleCheck(task.id, index));
                 }} />
                 <span>{check.text}</span>
               </label>
               <button type="button" className="btn btn-sm" onClick={() => {
                 onPatch({ checklist: task.checklist.filter((_, itemIndex) => itemIndex !== index) });
-                void removeCheckItem(task.id, index);
+                void report("Checklist", () => removeCheckItem(task.id, index));
               }}>Remove</button>
             </li>
           ))}
@@ -221,7 +224,7 @@ function TaskSheet({ task, projects, bills, onClose, onPatch, onDelete }: { task
             if (!text) return;
             onPatch({ checklist: [...task.checklist, { text, done: false }] });
             setStep("");
-            void addCheckItem(task.id, text);
+            void report("Checklist", () => addCheckItem(task.id, text));
           }}>Add</button>
         </div>
         <button type="button" className="btn" onClick={() => { if (window.confirm("Delete this task?")) void onDelete(); }}>Delete task</button>

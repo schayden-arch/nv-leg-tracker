@@ -42,8 +42,10 @@ describe("document versions", () => {
     const later = [{ type: "paragraph", content: [{ type: "text", text: "Called the sponsor" }] }];
 
     const opened = await saveDocument("bill", ownerId, first, "Call the sponsor");
+    if (!opened.ok) throw new Error(opened.error);
     expect(opened.version).not.toBeNull();
     const toggled = await saveDocument("bill", ownerId, formatted, "Call the sponsor");
+    if (!toggled.ok) throw new Error(toggled.error);
     expect(toggled.version).toBeNull();
 
     const db = getPool();
@@ -53,9 +55,11 @@ describe("document versions", () => {
 
     await db.query("update document_versions set saved_at = now() - interval '11 minutes' where id = $1", [opened.version?.id]);
     const next = await saveDocument("bill", ownerId, later, "Called the sponsor");
+    if (!next.ok) throw new Error(next.error);
     expect(next.version).not.toBeNull();
 
     const restored = await restoreDocument("bill", ownerId, opened.version?.id || "");
+    if (!restored.ok) throw new Error(restored.error);
     expect(restored.plainText).toBe("Call the sponsor");
     const versions = await db.query(
       `select count(*)::int as n from document_versions v

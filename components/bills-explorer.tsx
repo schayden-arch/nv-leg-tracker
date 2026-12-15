@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
@@ -9,6 +9,9 @@ import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
 import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilters, filtersToQuery, groupBills, nextHearing, NO_SPONSOR, sortBills, UNSET, type BillFilters, type BoardGroup, type ExplorerView, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
 import { billHref, billLabel, formatDay, pacificToday, STATUS_ORDER } from "@/lib/format";
+import { filterBarSlots, phoneBillCard, PHONE_MAX, usePhone } from "@/lib/mobile";
+import { Popover } from "@/components/popover";
+import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
@@ -59,6 +62,8 @@ export function BillsExplorer({
   const [name, setName] = useState("");
   const [activeId, setActiveId] = useState("");
   const [menu, setMenu] = useState<string | null>(null);
+  const phone = usePhone();
+  const save = useSave();
   const [charts, setCharts] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [patches, setPatches] = useState<Record<string, Partial<ExplorerBill>>>({});
@@ -126,7 +131,7 @@ export function BillsExplorer({
         return next;
       });
     }
-    await bulkBills(selected, kind, value);
+    await save(kind === "task" ? "Task" : kind === "list" ? "List" : kind === "priority" ? "Priority" : "Position", () => bulkBills(selected, kind, value));
     setSelected([]);
     setTaskTitle("");
     router.refresh();
@@ -134,16 +139,33 @@ export function BillsExplorer({
 
   return (
     <div>
-      <div className="filterbar">
+      <div className="filterbar" data-slots={filterBarSlots(phone ? PHONE_MAX : 1440).join(" ")}>
         <label className="search-trigger">
           <Search size={15} />
           <input className="input" placeholder="Filter this list" value={filters.q} onChange={(event) => update({ ...filters, q: event.target.value })} aria-label="Filter this list" />
         </label>
-        <FilterMenu name="status" label="Status" count={filters.status.length} open={menu} setOpen={setMenu}>
-          {STATUS_ORDER.map((item) => <Check key={item} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
-        </FilterMenu>
-        <button type="button" className="btn btn-sm charts-toggle" onClick={() => setCharts((value) => !value)}>{charts ? "Hide charts" : "Charts"}</button>
+        <div className="bar-extra">
+          <FilterMenu name="status" label="Status" count={filters.status.length} open={menu} setOpen={setMenu}>
+            {STATUS_ORDER.map((item) => <Check key={item} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
+          </FilterMenu>
+          <button type="button" className="btn btn-sm charts-toggle" onClick={() => setCharts((value) => !value)}>{charts ? "Hide charts" : "Charts"}</button>
+        </div>
         <FilterMenu name="filters" label="Filters" end count={filters.party.length + filters.sponsor.length + filters.committee.length + filters.tag.length + filters.house.length + filters.fiscal.length + filters.rtype.length + filters.position.length + filters.priority.length + (filters.list ? 1 : 0) + (filters.gov ? 1 : 0)} open={menu} setOpen={setMenu}>
+          <div className="sheet-tools">
+            <p className="faint">Status</p>
+            {STATUS_ORDER.map((item) => <Check key={`sheet-${item}`} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
+            <p className="faint">Group</p>
+            <select className="select" aria-label="Group" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
+              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
+            </select>
+            <div className="segmented">
+              <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
+              <button type="button" className={view === "kanban" ? "on" : ""} onClick={() => chooseView("kanban")}><LayoutGrid size={14} />Board</button>
+              <button type="button" className={view === "calendar" ? "on" : ""} onClick={() => chooseView("calendar")}><CalendarDays size={14} />Calendar</button>
+              <button type="button" className={view === "timeline" ? "on" : ""} onClick={() => chooseView("timeline")}><GanttChart size={14} />Timeline</button>
+            </div>
+            <button type="button" className="btn" onClick={() => setCharts((value) => !value)}>{charts ? "Hide charts" : "Charts"}</button>
+          </div>
           <p className="faint">Party</p>
           {["Democratic", "Republican", "Nonpartisan", NO_SPONSOR].map((item) => <Check key={item} label={item} checked={filters.party.includes(item)} onChange={() => toggle("party", item)} />)}
           <p className="faint">Position</p>
@@ -171,17 +193,19 @@ export function BillsExplorer({
           </label>
           <Check label="Governor bills" checked={filters.gov === "yes"} onChange={() => update({ ...filters, gov: filters.gov === "yes" ? "" : "yes" })} />
         </FilterMenu>
-        <label className="field">
-          <span className="sr">Group</span>
-          <select className="select" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-            {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
-          </select>
-        </label>
-        <div className="segmented spacer-left">
-          <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
-          <button type="button" className={view === "kanban" ? "on" : ""} onClick={() => chooseView("kanban")}><LayoutGrid size={14} />Board</button>
-          <button type="button" className={view === "calendar" ? "on" : ""} onClick={() => chooseView("calendar")}><CalendarDays size={14} />Calendar</button>
-          <button type="button" className={view === "timeline" ? "on" : ""} onClick={() => chooseView("timeline")}><GanttChart size={14} />Timeline</button>
+        <div className="bar-extra">
+          <label className="field">
+            <span className="sr">Group</span>
+            <select className="select" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
+              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
+            </select>
+          </label>
+          <div className="segmented spacer-left">
+            <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
+            <button type="button" className={view === "kanban" ? "on" : ""} onClick={() => chooseView("kanban")}><LayoutGrid size={14} />Board</button>
+            <button type="button" className={view === "calendar" ? "on" : ""} onClick={() => chooseView("calendar")}><CalendarDays size={14} />Calendar</button>
+            <button type="button" className={view === "timeline" ? "on" : ""} onClick={() => chooseView("timeline")}><GanttChart size={14} />Timeline</button>
+          </div>
         </div>
       </div>
       <div className="row wrap">
@@ -190,11 +214,11 @@ export function BillsExplorer({
         ))}
         {active ? (
           <>
-            <button type="button" className="btn btn-sm" onClick={async () => { await saveView("bills", active.name, view, { filters, view, sort, dir, group }); router.refresh(); }}>Update</button>
-            <button type="button" className="btn btn-sm" onClick={async () => { if (!window.confirm(`Delete the saved view ${active.name}?`)) return; await deleteView(active.id, "bills"); setActiveId(""); router.refresh(); }}>Delete</button>
+            <button type="button" className="btn btn-sm" onClick={async () => { await save("View", () => saveView("bills", active.name, view, { filters, view, sort, dir, group })); router.refresh(); }}>Update</button>
+            <button type="button" className="btn btn-sm" onClick={async () => { if (!window.confirm(`Delete the saved view ${active.name}?`)) return; await save("View", () => deleteView(active.id, "bills")); setActiveId(""); router.refresh(); }}>Delete</button>
           </>
         ) : null}
-        <form className="row" action={async (form) => { const value = String(form.get("name") || "").trim(); if (!value) return; await saveView("bills", value, view, { filters, view, sort, dir, group }); setName(""); router.refresh(); }}>
+        <form className="row" action={async (form) => { const value = String(form.get("name") || "").trim(); if (!value) return; await save("View", () => saveView("bills", value, view, { filters, view, sort, dir, group })); setName(""); router.refresh(); }}>
           <input className="input" name="name" placeholder="Save this view" value={name} onChange={(event) => setName(event.target.value)} aria-label="View name" />
           <button className="btn btn-sm" type="submit">Save</button>
         </form>
@@ -249,7 +273,7 @@ export function BillsExplorer({
           onShow={(column) => setOpenCols((current) => ({ ...current, [column]: true }))}
           onMove={async (id, field, value) => {
             setPatches((current) => ({ ...current, [id]: { ...current[id], [field]: value || null } }));
-            await setBillBoard(id, field, value);
+            await save(field === "position" ? "Position" : field === "priority" ? "Priority" : "Stage", () => setBillBoard(id, field, value));
           }}
         />
       ) : null}
@@ -265,10 +289,11 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 
 function FilterMenu({ name, label, count, open, setOpen, end = false, children }: { name: string; label: string; count: number; open: string | null; setOpen: (name: string | null) => void; end?: boolean; children: ReactNode }) {
   const on = open === name;
+  const box = useRef<HTMLDivElement>(null);
   return (
-    <div className={end ? "select-pop menu-end" : "select-pop"}>
+    <div ref={box} className={end ? "select-pop menu-end" : "select-pop"}>
       <button type="button" className="btn btn-sm" aria-expanded={on} onClick={() => setOpen(on ? null : name)}>{label}{count ? ` · ${count}` : ""}</button>
-      {on ? <div className="popover glass-strong">{children}</div> : null}
+      <Popover open={on} onClose={() => setOpen(null)} label={label} boundary={box}>{children}</Popover>
     </div>
   );
 }
@@ -279,17 +304,30 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
   return (
     <>
       <ul className="bill-cards">
-        {rows.map((bill) => (
-          <li key={bill.id} className="card">
-            <a href={href(bill)}>{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>
-            <p>{bill.title || "Untitled"}</p>
-            <p className="muted">{bill.status}{bill.sponsor ? ` · ${bill.sponsor}` : ""}{bill.committee ? ` · ${bill.committee}` : ""}</p>
-            <p className="muted">Next hearing {formatDay(nextHearing(bill))} · Last changed {formatDay(bill.changed)}</p>
-          </li>
-        ))}
+        {rows.map((bill) => {
+          const card = phoneBillCard({
+            number: billLabel({ bill_number: bill.num, bdr_number: bill.bdr }),
+            title: bill.title || "",
+            status: bill.status,
+            nextHearing: formatDay(nextHearing(bill)),
+            position: bill.position,
+          });
+          return (
+            <li key={bill.id} className="card bill-card">
+              <a className="bill-card-number" href={href(bill)}>{card.number}</a>
+              <p className="bill-card-title">{card.title}</p>
+              <p className="bill-card-status"><StatusPill status={card.status} /></p>
+              <p className="bill-card-hearing">Next hearing {card.nextHearing}</p>
+              <p className="bill-card-position">Your position {card.position}</p>
+            </li>
+          );
+        })}
       </ul>
       <div className="card flush data-scroll table-pin">
-        <table className="data">
+        <table className="data explorer">
+          <colgroup>
+            <col className="col-check" /><col className="col-num" /><col className="col-title" /><col className="col-status" /><col className="col-sponsor" /><col className="col-committee" /><col className="col-hearing" /><col className="col-changed" /><col className="col-priority" /><col className="col-position" />
+          </colgroup>
           <thead>
             <tr>
               <th className="check-cell"><input type="checkbox" aria-label="Select all" checked={selected.length === rows.length && rows.length > 0} onChange={onToggleAll} /></th>

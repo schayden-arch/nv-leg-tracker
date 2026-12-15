@@ -1,11 +1,10 @@
 import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText } from "lucide-react";
 import { NoteEditor } from "@/components/editor";
 import { TaskBoard } from "@/components/task-board";
-import { EmptyState } from "@/components/ui";
-import { savePage, saveProject } from "@/lib/workspace-actions";
+import { RecordCrumb } from "@/components/record-crumb";
+import { ProjectBills, ProjectHeader, ProjectPages } from "@/components/project-desk";
 import { getDocument, getProject, listBillChoices, listProjects, listTasks } from "@/lib/workspace";
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
@@ -18,21 +17,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = found.project;
   return (
     <>
-      <p className="kicker" style={{ marginBottom: 8 }}><Link href="/projects">Projects</Link></p>
-      <form action={saveProject} className="project-hero glass-strong">
-        <input type="hidden" name="id" value={id} />
-        <input className="hero-name" name="name" defaultValue={project.name} aria-label="Project name" required />
-        <input className="hero-summary" name="summary" defaultValue={project.summary || ""} placeholder="What this project is for" aria-label="Summary" />
-        <div className="row wrap">
-          <select name="status" defaultValue={project.status} aria-label="Status">
-            <option>Active</option>
-            <option>Paused</option>
-            <option>Done</option>
-          </select>
-          <button className="btn btn-primary" type="submit">Save</button>
-        </div>
-      </form>
-      <div className="grid-2" style={{ marginTop: 16 }}>
+      <RecordCrumb title={project.name} />
+      <p className="kicker"><Link href="/projects">Projects</Link></p>
+      <ProjectHeader id={id} name={project.name} summary={project.summary || ""} status={project.status} archived={Boolean(project.archived_at)} />
+      <ProjectBills projectId={id} bills={found.bills} choices={bills} />
+      <div className="grid-2">
         <section className="card glass">
           <div className="card-head"><h2>Project note</h2></div>
           <div className="card-body">
@@ -42,16 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <section className="card glass">
           <div className="card-head"><h2>Pages</h2></div>
           <div className="card-body">
-            {found.pages.length === 0 ? <EmptyState icon={FileText} title="No pages yet">A page is a longer note that lives with this project.</EmptyState> : (
-              <ul className="page-links">
-                {found.pages.map((page) => <li key={page.id}><Link href={`/pages/${page.id}`}>{page.title}</Link></li>)}
-              </ul>
-            )}
-            <form action={savePage} className="quick-add" style={{ marginTop: 12 }}>
-              <input type="hidden" name="projectId" value={id} />
-              <input name="title" placeholder="New page" required aria-label="Page title" />
-              <button className="btn" type="submit">Add</button>
-            </form>
+            <ProjectPages projectId={id} pages={found.pages.map((page) => ({ id: page.id, title: page.title, archived: Boolean(page.archived_at) }))} />
           </div>
         </section>
       </div>

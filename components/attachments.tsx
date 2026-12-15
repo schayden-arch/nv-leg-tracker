@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Download, FileText, Trash2, Upload, X } from "lucide-react";
+import { useToast } from "@/components/toaster";
 import { deleteAttachment } from "@/lib/workspace-actions";
 
 export type AttachmentItem = { id: string; filename: string; contentType: string; byteSize: number; createdAt: string };
@@ -15,6 +16,7 @@ function size(bytes: number) {
 
 export function Attachments({ ownerType, ownerId, files }: { ownerType: string; ownerId: string; files: AttachmentItem[] }) {
   const router = useRouter();
+  const show = useToast();
   const [items, setItems] = useState(files);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,19 +53,21 @@ export function Attachments({ ownerType, ownerId, files }: { ownerType: string; 
     setItems((current) => current.filter((item) => item.id !== file.id));
     if (open?.id === file.id) setOpen(null);
     setToast(file);
+    show({ tone: "pending", text: `Removing ${file.filename}`, undo: () => undoFile(file) });
     pending.current = window.setTimeout(async () => {
-      await deleteAttachment(file.id);
+      const result = await deleteAttachment(file.id);
       setToast(null);
       pending.current = null;
+      show(result.ok ? { tone: "success", text: `Removed ${file.filename}` } : { tone: "failure", text: result.error });
       router.refresh();
     }, 5000);
   }
 
-  function undo() {
-    if (!toast) return;
+  function undoFile(file: AttachmentItem = toast!) {
+    if (!file) return;
     if (pending.current) window.clearTimeout(pending.current);
     pending.current = null;
-    setItems((current) => [toast, ...current.filter((item) => item.id !== toast.id)]);
+    setItems((current) => [file, ...current.filter((item) => item.id !== file.id)]);
     setToast(null);
   }
 
@@ -106,12 +110,6 @@ export function Attachments({ ownerType, ownerId, files }: { ownerType: string; 
             </header>
             {open.contentType.startsWith("image/") ? <img src={`/api/files/${open.id}`} alt={open.filename} className="file-view" /> : <iframe title={open.filename} src={`/api/files/${open.id}`} className="file-view" />}
           </div>
-        </div>
-      ) : null}
-      {toast ? (
-        <div className="toast glass-strong" role="status">
-          <span>Removed {toast.filename}</span>
-          <button type="button" className="btn btn-sm" onClick={undo}>Undo</button>
         </div>
       ) : null}
     </div>

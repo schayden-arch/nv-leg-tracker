@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSave } from "@/components/toaster";
 import { addInteraction, saveLegislator } from "@/lib/actions";
 import { billHref, billLabel, formatDay, formatWhen } from "@/lib/format";
 import { RELATIONSHIPS, voteAgainst } from "@/lib/member";
@@ -15,6 +16,7 @@ type Interaction = { id: string; happened_at: string; kind: string; summary: str
 
 export function MemberDesk({ person, bills, votes, interactions }: { person: Person; bills: Bill[]; votes: Vote[]; interactions: Interaction[] }) {
   const router = useRouter();
+  const report = useSave();
   const [tab, setTab] = useState<"bills" | "votes" | "contact">("bills");
   const [relationship, setRelationship] = useState(person.relationship || "");
   const [staff, setStaff] = useState(person.staff_contact || "");
@@ -25,7 +27,7 @@ export function MemberDesk({ person, bills, votes, interactions }: { person: Per
   const [billId, setBillId] = useState("");
 
   function save(next = { relationship, staff, notes }) {
-    void saveLegislator(person.id, next.relationship, next.staff, next.notes);
+    void report("Member", () => saveLegislator(person.id, next.relationship, next.staff, next.notes));
   }
 
   return (
@@ -85,7 +87,7 @@ export function MemberDesk({ person, bills, votes, interactions }: { person: Per
         <section className="card">
           <form className="stack" onSubmit={async (event) => {
             event.preventDefault();
-            await addInteraction(person.id, when, kind, summary, billId);
+            await report("Contact", () => addInteraction(person.id, when, kind, summary, billId));
             setSummary("");
             router.refresh();
           }}>

@@ -1,5 +1,7 @@
 "use server";
 
+import { run } from "@/lib/action-result";
+
 import { revalidatePath } from "next/cache";
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
@@ -17,21 +19,26 @@ function refresh() {
 }
 
 export async function dismissNewsLink(newsId: string, billId: string) {
+  return run(async () => {
   await requirePerson();
   await getPool().query("delete from news_item_bills where news_item_id = $1 and bill_id = $2", [recordId(newsId), recordId(billId)]);
   refresh();
+  });
 }
 
 export async function pinNewsLink(newsId: string, billId: string) {
+  return run(async () => {
   await requirePerson();
   await getPool().query(
     "update news_item_bills set match = 'pinned' where news_item_id = $1 and bill_id = $2",
     [recordId(newsId), recordId(billId)],
   );
   refresh();
+  });
 }
 
 export async function attachNewsToBill(newsId: string, billNumber: string) {
+  return run(async () => {
   await requirePerson();
   const compact = billNumber.replace(/\s+/g, "").toUpperCase();
   if (!/^[A-Z]{1,4}\d{1,4}$/.test(compact)) throw new Error("Enter a bill number such as AB104");
@@ -48,4 +55,5 @@ export async function attachNewsToBill(newsId: string, billNumber: string) {
     [recordId(newsId), bill.rows[0].id],
   );
   refresh();
+  });
 }

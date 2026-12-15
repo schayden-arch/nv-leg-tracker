@@ -1,4 +1,7 @@
+"use client";
+
 import { SESSION, daysUntil, pacificToday } from "@/lib/format";
+import { sessionTrackMode, usePhone } from "@/lib/mobile";
 
 type Mark = { date: string; label: string; color?: string };
 
@@ -13,6 +16,7 @@ export function SessionTrack({ deadlines }: { deadlines: Array<{ name: string; d
   const span = Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`);
   const at = (day: string) => Math.min(100, Math.max(0, ((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / span) * 100));
   const today = pacificToday();
+  const mode = sessionTrackMode(usePhone() ? 390 : 1440);
   const marks: Mark[] = [
     { date: SESSION.stateOfTheState, label: "State of the State", color: "#059669" },
     ...deadlines
@@ -24,8 +28,8 @@ export function SessionTrack({ deadlines }: { deadlines: Array<{ name: string; d
       })),
   ].sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <div>
-      <div className="session-track" aria-hidden="true">
+    <div data-track={mode}>
+      <div className="session-track" aria-hidden="true" hidden={mode === "list"}>
         <span className="rail-line" />
         <span className="rail-fill" style={{ width: `${at(today)}%` }} />
         {marks.map((mark) => (

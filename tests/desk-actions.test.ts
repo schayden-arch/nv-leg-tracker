@@ -35,7 +35,7 @@ describe("desk actions", () => {
     expect(stance.rows[0]).toEqual({ stage: "Working", position: "Support" });
     const status = await db.query("select status from bills where id = $1", [id]);
     expect(status.rows[0].status).toBe("Introduced");
-    await (setBillBoard as (billId: string, field: string, value: string) => Promise<void>)(id, "status", "Signed");
+    await (setBillBoard as unknown as (billId: string, field: string, value: string) => Promise<unknown>)(id, "status", "Signed");
     const still = await db.query("select status from bills where id = $1", [id]);
     expect(still.rows[0].status).toBe("Introduced");
 

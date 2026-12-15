@@ -1,6 +1,6 @@
 import { requirePage } from "@/lib/auth";
 import Link from "next/link";
-import { markAlertRead, setAlertPref } from "@/lib/actions";
+import { AlertToggle, MarkRead } from "@/components/inbox-actions";
 import { listAlertPrefs, listAlerts } from "@/lib/alerts";
 import { PageHead } from "@/components/ui";
 import { formatWhen } from "@/lib/format";
@@ -15,9 +15,7 @@ export default async function InboxPage() {
         <h2>Alert types</h2>
         <div className="row wrap">
           {prefs.map((pref) => (
-            <form key={pref.kind} action={async () => { "use server"; await setAlertPref(pref.kind, !pref.enabled); }}>
-              <button type="submit" className={`btn btn-sm ${pref.enabled ? "" : "btn-ghost"}`}>{pref.kind} {pref.enabled ? "On" : "Off"}</button>
-            </form>
+            <AlertToggle key={pref.kind} kind={pref.kind} enabled={pref.enabled} />
           ))}
         </div>
       </section>
@@ -31,9 +29,7 @@ export default async function InboxPage() {
                   <small>{alert.body} · {formatWhen(alert.created_at)}{alert.read_at ? " · Read" : ""}</small>
                 </span>
                 {alert.read_at ? null : (
-                  <form action={async () => { "use server"; await markAlertRead(alert.id); }}>
-                    <button type="submit" className="btn btn-sm">Mark read</button>
-                  </form>
+                  <MarkRead id={alert.id} />
                 )}
               </li>
             ))}

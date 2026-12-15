@@ -8,8 +8,10 @@ import {
   Bell, CalendarDays, CheckSquare, ChevronRight, FolderKanban, History, Landmark, LayoutDashboard, Menu,
   Newspaper, NotebookPen, ScrollText, Search, Users, X, type LucideIcon,
 } from "lucide-react";
-import { NAV, titleFor, type NavGroup } from "@/lib/nav";
+import { crumbsFor, NAV, type NavGroup } from "@/lib/nav";
 import { CommandPalette } from "@/components/command-palette";
+import { CrumbProvider, useCrumbRecord } from "@/components/record-crumb";
+import { Toaster } from "@/components/toaster";
 import { initials } from "@/lib/palette";
 import { shortcutFor } from "@/lib/shortcuts";
 
@@ -76,7 +78,23 @@ function Brand() {
   );
 }
 
-export function AppShell({
+export function AppShell(props: {
+  viewer: string;
+  simulated: boolean;
+  session: string;
+  groups?: NavGroup[];
+  children: React.ReactNode;
+}) {
+  return (
+    <CrumbProvider>
+      <Toaster>
+        <ShellBody {...props} />
+      </Toaster>
+    </CrumbProvider>
+  );
+}
+
+function ShellBody({
   viewer,
   simulated,
   session,
@@ -90,13 +108,17 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || "/";
+  const record = useCrumbRecord();
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
   const buffer = useRef("");
   const armTimer = useRef<number | null>(null);
-  const crumbs = titleFor(pathname);
+  const crumbs = crumbsFor(pathname, record ? {
+    title: record.title,
+    parent: record.parentLabel ? { label: record.parentLabel, href: record.parentHref } : undefined,
+  } : undefined);
 
   useEffect(() => {
     let cancel = false;
@@ -191,15 +213,17 @@ export function AppShell({
       <div className="main">
         <header className="topbar glass">
           <button className="btn btn-ghost icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu /></button>
-          <div className="crumbs">
-            {crumbs.parent ? (
-              <>
-                <span className="crumb-parent">{crumbs.parent}</span>
-                <ChevronRight className="crumb-parent" />
-              </>
-            ) : null}
-            <strong className="truncate">{crumbs.title}</strong>
-          </div>
+          <nav className="crumbs" aria-label="Breadcrumb">
+            {crumbs.map((crumb, index) => {
+              const last = index === crumbs.length - 1;
+              return (
+                <span key={`${crumb.label}-${index}`} className="crumb">
+                  {index > 0 ? <ChevronRight /> : null}
+                  {last || !crumb.href ? <strong className="truncate">{crumb.label}</strong> : <Link href={crumb.href}>{crumb.label}</Link>}
+                </span>
+              );
+            })}
+          </nav>
           <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search bills, people and pages">
             <Search />
             <span>Search bills, people, pages</span>
