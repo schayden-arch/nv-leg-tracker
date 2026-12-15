@@ -22,7 +22,7 @@ export default async function LegislatorPage({ params }: { params: Promise<{ id:
           <p>{person.house} · District {person.district ?? "—"} · {person.party}</p>
           <p className="muted">{person.leadership_role || "Member"}{person.counties ? ` · ${person.counties}` : ""}</p>
           {person.nelis_profile ? <a className="btn btn-sm" href={person.nelis_profile} target="_blank" rel="noreferrer">Official profile</a> : null}
-          <p className="credit">Photo: Nevada Legislature</p>
+          <p className="muted">Photo: Nevada Legislature</p>
         </div>
       </header>
       <div className="grid-2">
