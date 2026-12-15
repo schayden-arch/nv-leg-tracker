@@ -1,14 +1,14 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { renderPacket } from "@/lib/packet";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_packet";
+const url = databaseUrl("nvleg_packet");
 
-beforeAll(() => {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_packet", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_packet", { stdio: "pipe" });
+beforeAll(async () => {
+  await recreateDatabase("nvleg_packet");
   process.env.DATABASE_URL = url;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 }, 60000);
@@ -16,7 +16,7 @@ beforeAll(() => {
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_packet", { stdio: "pipe" });
+  await dropDatabase("nvleg_packet");
 });
 
 describe("hearing day packet", () => {

@@ -1,27 +1,24 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { addDays, deadlineSoon, onDeskDay, seriesHasCounts, taskDueOrOverdue } from "@/lib/desk";
 import { pacificToday } from "@/lib/format";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_today";
+const url = databaseUrl("nvleg_today");
 
-function recreate() {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_today", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_today", { stdio: "pipe" });
-}
 
-beforeAll(() => {
-  recreate();
-  process.env.DATABASE_URL = url;
+beforeAll(async () => {
+  await recreateDatabase("nvleg_today");
+    process.env.DATABASE_URL = url;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 }, 60000);
 
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_today", { stdio: "pipe" });
+  await dropDatabase("nvleg_today");
 });
 
 describe("today desk window", () => {

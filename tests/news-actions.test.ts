@@ -1,14 +1,14 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_newsact";
+const url = databaseUrl("nvleg_newsact");
 
-beforeAll(() => {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_newsact", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_newsact", { stdio: "pipe" });
+beforeAll(async () => {
+  await recreateDatabase("nvleg_newsact");
   process.env.DATABASE_URL = url;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 }, 60000);
@@ -16,7 +16,7 @@ beforeAll(() => {
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_newsact", { stdio: "pipe" });
+  await dropDatabase("nvleg_newsact");
 });
 
 describe("news bill links", () => {

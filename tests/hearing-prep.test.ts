@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { bottomLine, expectedYes, votesNeeded } from "@/lib/hearing";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_hearing";
+const url = databaseUrl("nvleg_hearing");
 
-beforeAll(() => {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_hearing", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_hearing", { stdio: "pipe" });
+beforeAll(async () => {
+  await recreateDatabase("nvleg_hearing");
   process.env.DATABASE_URL = url;
   execSync("node scripts/migrate.mjs", { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: url }, stdio: "pipe" });
 }, 60000);
@@ -18,7 +18,7 @@ beforeAll(() => {
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_hearing", { stdio: "pipe" });
+  await dropDatabase("nvleg_hearing");
 });
 
 describe("hearing prep", () => {

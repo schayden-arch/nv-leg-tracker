@@ -1,21 +1,18 @@
 import { execSync } from "node:child_process";
+import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { pacificTimestamp } from "../lib/format";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
-const url = "postgres://nvleg:nvleg@localhost:5432/nvleg_remind";
+const url = databaseUrl("nvleg_remind");
 const token = "vitest-only-ingest-token";
 
-function recreate() {
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_remind", { stdio: "pipe" });
-  execSync("sudo -n -u postgres createdb -O nvleg nvleg_remind", { stdio: "pipe" });
-}
 
-beforeAll(() => {
-  recreate();
-  process.env.DATABASE_URL = url;
+beforeAll(async () => {
+  await recreateDatabase("nvleg_remind");
+    process.env.DATABASE_URL = url;
   process.env.INGEST_TOKEN = token;
   delete process.env.VAPID_PUBLIC_KEY;
   delete process.env.VAPID_PRIVATE_KEY;
@@ -26,7 +23,7 @@ beforeAll(() => {
 afterAll(async () => {
   const { getPool } = await import("@/lib/db");
   await getPool().end();
-  execSync("sudo -n -u postgres dropdb --if-exists --force nvleg_remind", { stdio: "pipe" });
+  await dropDatabase("nvleg_remind");
 });
 
 function form(fields: Record<string, string>) {
