@@ -2,9 +2,10 @@ import { execSync } from "node:child_process";
 import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { contentHash, sameContent } from "@/lib/bill-text/hash";
-import { NELIS_USER_AGENT, fetchNelisPdf } from "@/lib/bill-text/nelis";
+import { NELIS_USER_AGENT, fetchNelisPdf, httpDate } from "@/lib/bill-text/nelis";
 import { allowedNelisPdf, billPdfUrl, parseVersion, plannedVersions } from "@/lib/bill-text/parse";
 import { itemsToText, stripLineNumbers } from "@/lib/bill-text/text";
+import { formatVersionWhen, versionPostedLabel } from "@/lib/format";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -252,6 +253,7 @@ describe("bill text job", () => {
     const seed = JSON.parse(readFileSync("data/bill-pdf-backfill-2026-12-15.json", "utf8")) as Array<Record<string, unknown>>;
     expect(seed).toHaveLength(214);
     expect(seed.every((entry) => typeof entry.bill_raw === "string" && typeof entry.pdf_url === "string" && typeof entry.version === "string")).toBe(true);
+    expect(seed.every((entry) => Array.isArray(entry.versions) && entry.versions.every((version) => typeof version === "object" && version != null && /^\d{4}-\d{2}-\d{2}$/.test(String((version as { posted_date?: string }).posted_date))))).toBe(true);
     expect(JSON.stringify(seed)).not.toMatch(/password|secret|api[_-]?key|postgres:\/\//i);
 
     const response = await POST(new Request("http://localhost/api/jobs/bill-text", {
@@ -280,5 +282,68 @@ describe("bill text job", () => {
     expect(payload.results[0].error).toMatch(/leg\.state\.nv\.us/);
     const saved = await getPool().query("select bill_number, status, house from bills where bdr_number = '17 40'");
     expect(saved.rows[0]).toEqual({ bill_number: "SB96", status: "Introduced", house: "Senate" });
+  });
+
+  it("stores a feed posted_date and shows it on the version picker", async () => {
+    expect(formatVersionWhen(httpDate("2026-10-26"))).toBe("Oct 26, 2026");
+    expect(versionPostedLabel("As Introduced", httpDate("2026-10-26")?.toISOString(), "2026-12-15T22:44:00.000Z")).toBe("As Introduced · Oct 26, 2026");
+
+    const { syncBillTexts } = await import("@/lib/bill-text/sync");
+    const { getPool } = await import("@/lib/db");
+    const bytes = pdf("Section 1. This measure was posted on October 26.");
+    const url = "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB830.pdf";
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      if (headers.get("if-none-match") === '"posted"') return new Response(null, { status: 304 });
+      return new Response(new Uint8Array(bytes), {
+        status: 200,
+        headers: { "content-type": "application/pdf", etag: '"posted"', "last-modified": "Wed, 28 Oct 2026 15:36:00 GMT" },
+      });
+    });
+    const feed = (posted: string) => [{
+      bill: "AB 830",
+      bill_raw: "AB830",
+      bdr: "99 830",
+      bill_key: "19999",
+      nelis_url: "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/19999/Overview",
+      pdf_url: url,
+      version: "As Introduced",
+      versions: [{ version: "As Introduced", pdf_url: url, posted_date: posted, http_status: 200, pdf_ok: true }],
+      text_posted: true,
+      checked_at: "2026-12-15T14:54:19-08:00",
+      airtable_record_id: "rec-posted-date",
+      on_prefiled_list: true,
+      notes: [],
+    }];
+    const first = await syncBillTexts({
+      scan: false,
+      feed: feed("2026-10-26"),
+      pauseMs: 0,
+      sleep: async () => {},
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    expect(first.failed).toEqual([]);
+    expect(first.results[0].action).toBe("stored");
+    const db = getPool();
+    const stored = await db.query<{ label: string; source_modified: Date }>(
+      "select t.label, t.source_modified from bill_texts t join bills b on b.id = t.bill_id where b.bill_number = 'AB830'",
+    );
+    expect(stored.rows[0].label).toBe("As Introduced");
+    expect(formatVersionWhen(stored.rows[0].source_modified)).toBe("Oct 26, 2026");
+    expect(versionPostedLabel("As Introduced", stored.rows[0].source_modified.toISOString(), "2026-12-15T22:44:00.000Z")).toBe("As Introduced · Oct 26, 2026");
+
+    const second = await syncBillTexts({
+      scan: false,
+      feed: feed("2026-12-14"),
+      pauseMs: 0,
+      sleep: async () => {},
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    expect(second.results[0].action).toBe("unchanged");
+    const updated = await db.query<{ source_modified: Date }>(
+      "select t.source_modified from bill_texts t join bills b on b.id = t.bill_id where b.bill_number = 'AB830'",
+    );
+    expect(formatVersionWhen(updated.rows[0].source_modified)).toBe("Dec 14, 2026");
+    expect(versionPostedLabel(stored.rows[0].label, updated.rows[0].source_modified.toISOString())).toBe("As Introduced · Dec 14, 2026");
   });
 });

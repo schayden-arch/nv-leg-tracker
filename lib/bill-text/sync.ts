@@ -74,7 +74,7 @@ async function pull(bill: BillRow, version: ParsedVersion, url: string, options:
     return { ok: true, bill: bill.bill_number, version_label: version.label, url: sourceUrl, action: "missing" };
   }
   if (fetched.status === "not-modified") {
-    await alignLabel(getPool(), bill.id, sourceUrl, version.label, version.kind, version.versionN);
+    await alignLabel(getPool(), bill.id, sourceUrl, version.label, version.kind, version.versionN, httpDate(postedDate || null));
     return { ok: true, bill: bill.bill_number, version_label: version.label, url: sourceUrl, action: "unchanged" };
   }
   if (fetched.status === "error") {

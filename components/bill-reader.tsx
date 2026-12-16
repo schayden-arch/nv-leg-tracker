@@ -6,6 +6,7 @@ import { removeAnnotation, saveAnnotationNote, saveHighlight } from "@/lib/annot
 import { referenceLabel } from "@/lib/bill-text/anchor";
 import { wordDiff } from "@/lib/bill-text/diff";
 import { sectionHeading } from "@/lib/bill-text/text";
+import { versionPostedLabel } from "@/lib/format";
 
 export type ReaderLine = { page: number; line: number | null; text: string };
 
@@ -58,12 +59,6 @@ function place(lines: readonly ReaderLine[]): Placed[] {
 
 function lineId(line: Placed, index: number): string {
   return line.line == null ? `p${line.page}-x${index}` : `p${line.page}-l${line.line}`;
-}
-
-function versionDate(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" }).format(date);
 }
 
 export function BillReader({
@@ -182,7 +177,7 @@ export function BillReader({
           Version
           <select className="select" value={version.id} aria-label="Bill version" onChange={(event) => setVersionId(event.target.value)}>
             {versions.map((item) => (
-              <option key={item.id} value={item.id}>{item.label} · {versionDate(item.sourceModified || item.fetchedAt)}</option>
+              <option key={item.id} value={item.id}>{versionPostedLabel(item.label, item.sourceModified, item.fetchedAt)}</option>
             ))}
           </select>
         </label>
