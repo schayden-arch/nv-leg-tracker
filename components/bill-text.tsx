@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BillReader, type ReaderMark, type ReaderVersion } from "@/components/bill-reader";
+import { versionPostedLabel } from "@/lib/format";
 
 export type BillTextVersion = ReaderVersion & {
   versionN: number | null;
@@ -12,18 +13,6 @@ type PdfViewport = { width: number; height: number };
 type PdfPage = { getViewport: (params: { scale: number }) => PdfViewport; render: (params: { canvasContext: CanvasRenderingContext2D; viewport: PdfViewport }) => { promise: Promise<void> } };
 type PdfDocument = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy?: () => Promise<void> };
 type PdfTask = { promise: Promise<PdfDocument>; destroy: () => Promise<void> };
-
-function versionDate(iso: string | null): string {
-  if (!iso) return "Date not posted";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Date not posted";
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Los_Angeles",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
 
 function pageLabel(count: number | null): string {
   if (!count) return "PDF";
@@ -111,7 +100,6 @@ export function BillText({
     );
   }
 
-  const when = versionDate(current.sourceModified || current.fetchedAt);
   return (
     <section className="card" id="bill-text">
       <h2>Bill text</h2>
@@ -122,7 +110,7 @@ export function BillText({
         </div>
         {mode === "pdf" ? (
           <button type="button" className="btn" aria-expanded={open} aria-controls="bill-text-versions" onClick={() => setOpen((value) => !value)}>
-            {current.label} · {when}
+            {versionPostedLabel(current.label, current.sourceModified, current.fetchedAt)}
           </button>
         ) : null}
         <a className="btn" href={current.sourceUrl} target="_blank" rel="noreferrer">Open original</a>
@@ -139,7 +127,7 @@ export function BillText({
                   setOpen(false);
                 }}
               >
-                {version.label} · {versionDate(version.sourceModified || version.fetchedAt)}
+                {versionPostedLabel(version.label, version.sourceModified, version.fetchedAt)}
               </button>
             </li>
           ))}

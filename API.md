@@ -255,7 +255,7 @@ The Nevada Legislature bot posts its feed unchanged: a JSON array of bill entrie
       {
         "version": "As Introduced",
         "pdf_url": "https://www.leg.state.nv.us/Session/84th2027/Bills/AB/AB1.pdf",
-        "posted_date": null,
+        "posted_date": "2026-10-26",
         "http_status": 200,
         "pdf_ok": true
       }
@@ -274,6 +274,8 @@ The Nevada Legislature bot posts its feed unchanged: a JSON array of bill entrie
 Each object in `versions` is fetched. `pdf_url` on the entry is used when `versions` is empty. `version` is stored as the label. Kind and order come from that string: `As Introduced` or `Introduced` is introduced, `1st Reprint` or `Reprint 2` is that reprint, an amendment phrase with a number is that amendment, and `Enrolled` or `As Enrolled` is enrolled. A phrase the desk cannot classify is returned as a failed result. A version with `pdf_ok: false` or an `http_status` other than 200 is recorded as missing and is not fetched.
 
 `pdf_url` must be `https` on `www.leg.state.nv.us`, `leg.state.nv.us`, or `archive.leg.state.nv.us`, and the path must end in `.pdf`. Any other host is rejected and not fetched. Redirects stay on those hosts. An unchanged file is skipped when the ETag or Last-Modified header matches, or when the sha256 matches a copy already stored for that bill. The same bytes with a new NELIS label keep one row and take the new label. A new hash is a new version. The PDF bytes stay in the database and are served only to a signed-in viewer at `GET /api/bill-text/{id}`.
+
+`posted_date` is a `YYYY-MM-DD` calendar date, or null. When it is present it is stored on that version and shown in the version picker, including when the PDF bytes are unchanged. A null `posted_date` leaves the stored date as it is. The date is the introduction date for As Introduced, the history-line date for a reprint, and the enrolled date for As Enrolled.
 
 A newly stored version writes a change-log row. A watched bill also gets a `version` alert. Creating a bill from the feed writes a change-log row and does not alert.
 

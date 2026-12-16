@@ -83,13 +83,19 @@ export async function storeVersion(input: StoreInput): Promise<"stored" | "uncha
   });
 }
 
-export async function alignLabel(client: pg.Pool | pg.PoolClient, billId: string, sourceUrl: string, label: string, kind: string, versionN: number | null) {
+export async function alignLabel(client: pg.Pool | pg.PoolClient, billId: string, sourceUrl: string, label: string, kind: string, versionN: number | null, sourceModified?: Date | null) {
   await client.query(
     `update bill_texts
-     set label = $3, kind = $4, version_n = $5
+     set label = $3, kind = $4, version_n = $5,
+         source_modified = coalesce($6::timestamptz, source_modified)
      where bill_id = $1 and source_url = $2
-       and (label is distinct from $3 or kind is distinct from $4 or version_n is distinct from $5)`,
-    [billId, sourceUrl, label, kind, versionN],
+       and (
+         label is distinct from $3
+         or kind is distinct from $4
+         or version_n is distinct from $5
+         or ($6::timestamptz is not null and source_modified is distinct from $6::timestamptz)
+       )`,
+    [billId, sourceUrl, label, kind, versionN, sourceModified ?? null],
   );
 }
 

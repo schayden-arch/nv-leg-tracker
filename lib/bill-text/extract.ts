@@ -1,16 +1,17 @@
-import { createRequire } from "node:module";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bodyFromLines, linesFromItems, type BillLine, type PdfTextItem } from "@/lib/bill-text/text";
 
-const require = createRequire(import.meta.url);
+function packageFile(...parts: string[]): string {
+  return join(process.cwd(), "node_modules", "pdfjs-dist", ...parts);
+}
 
 function workerSrc(): string {
-  return pathToFileURL(require.resolve("pdfjs-dist/legacy/build/pdf.worker.min.mjs")).href;
+  return pathToFileURL(packageFile("legacy", "build", "pdf.worker.min.mjs")).href;
 }
 
 function standardFonts(): string {
-  const license = pathToFileURL(require.resolve("pdfjs-dist/standard_fonts/LICENSE_LIBERATION")).href;
-  return license.replace(/LICENSE_LIBERATION$/, "");
+  return `${pathToFileURL(packageFile("standard_fonts")).href}/`;
 }
 
 export async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount: number; lines: BillLine[] }> {

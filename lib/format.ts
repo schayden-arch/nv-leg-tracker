@@ -55,6 +55,22 @@ export function formatDay(iso: string | null | undefined): string {
   }).format(date);
 }
 
+export function formatVersionWhen(value: string | Date | null | undefined): string {
+  if (!value) return "Date not posted";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date not posted";
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+export function versionPostedLabel(label: string, sourceModified: string | null | undefined, fetchedAt?: string | null): string {
+  return `${label} · ${formatVersionWhen(sourceModified || fetchedAt || null)}`;
+}
+
 export function formatWhen(value: string | Date | null | undefined): string {
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);
