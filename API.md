@@ -183,6 +183,65 @@ Upsert by committee name plus `startsAt`. Same committee and same timestamp is t
 
 An unknown committee name is created. An unknown bill number fails that hearing item. An unknown member name does not. The hearing, its agenda, and the members who match are saved, and the result includes `unknown member: ` plus the name. Matching is the exact name, or the same name after punctuation and a suffix such as Jr are removed, or a row in `legislator_aliases`. A last-name fragment is not enough. `scanNotes` on a hearing or a vote is the scanner's note. `notes` is rejected.
 
+## POST /api/ingest/legislators
+
+Same bearer token and the same single-object or `{ "items": [...] }` batch rules. More than 200 items returns 400. Human-only fields, including `notes`, `relationship`, `staffContact`, `position`, and `priority`, fail that item and write nothing.
+
+```json
+{
+  "name": "Natalia Jordan",
+  "house": "Assembly",
+  "district": 3,
+  "party": "Democratic",
+  "leadershipRole": null,
+  "counties": "Clark (Part)",
+  "nelisProfile": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/3",
+  "photoSourceUrl": null,
+  "airtableId": "recEXAMPLE",
+  "aliases": ["N. Jordan"],
+  "replaces": "Vacant Assembly District 3",
+  "changeDate": "2026-12-16",
+  "sourceNote": "NELIS roster"
+}
+```
+
+`name`, `house` (`Assembly` or `Senate`), and `district` are required. `party` is `Democratic`, `Republican`, `Nonpartisan`, or `Vacant`. `replaces`, `changeDate`, and `sourceNote` are not stored as columns. `aliases` are merged into `legislator_aliases`.
+
+Matching, in order:
+
+1. `airtableId`, when it matches a legislator who is not a vacant placeholder.
+2. Exact case-insensitive `name`, ignoring vacant placeholders. A member who changes chamber keeps the same row, so sponsorships and committee memberships stay attached.
+3. `airtableId` or `(house, district)` when that row is vacant (`party` is `Vacant` or the name starts with `Vacant`). The vacant row is updated in place.
+4. Otherwise a new row is inserted. If a different non-vacant legislator still holds that seat, the new row is still inserted and the result includes a warning. The outgoing row is not renamed and its bills are not moved.
+
+When the matched member moves onto a seat held by a separate empty vacant placeholder, that placeholder is deleted if it has no sponsorships and no committee memberships. `notes`, `relationship`, and `staff_contact` are never written. Posting the same payload again returns `"action": "unchanged"`. A create or update writes a `change_log` row.
+
+```json
+{ "ok": true, "id": "…", "action": "updated", "changed": ["house", "district"], "warnings": [] }
+```
+
+## POST /api/ingest/committees
+
+Same bearer token, batch rules, and human-only rejection. Upsert by `airtableId` when it matches, otherwise by case-insensitive `name`. `name` is required. `house` is `Assembly`, `Senate`, or `Joint`.
+
+```json
+{
+  "name": "Senate Judiciary",
+  "house": "Senate",
+  "meetingDays": "Monday",
+  "room": "Room 2134",
+  "agendaLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Committee/1/Overview",
+  "airtableId": "recEXAMPLE",
+  "replaceMembers": false,
+  "members": [
+    { "legislatorName": "Shea M. Backus", "role": "vice_chair" },
+    { "legislatorId": "…", "role": "member" }
+  ]
+}
+```
+
+`members` is optional. Each member needs `role` (`chair`, `vice_chair`, or `member`) and either `legislatorId` or `legislatorName`. A name matches one legislator by exact name, normalized name, or alias. A matched member is upserted into `committee_memberships` with `source` set to `ingest`. An unknown name is returned in `warnings` and the committee row is kept. `replaceMembers` defaults to false. When it is true and every member matched, memberships missing from the list are removed. If any name failed to match, the removal is skipped and the result says so. Posting the same payload again returns `"action": "unchanged"`. A create or update writes a `change_log` row.
+
 ## POST /api/ingest/amendments
 
 Upserts amendments and versions for one bill. An amendment is keyed by bill plus `number`. A version is keyed by bill plus `label`. Both lists are newest-first on the bill page. A watched bill gets an alert for each row.

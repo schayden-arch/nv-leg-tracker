@@ -1,0 +1,96 @@
+{
+  "name": "Bill Desk catch up, Dec 15 to Dec 21, 2026",
+  "preparedAt": "2026-12-21 PT",
+  "baseline": "Bill Desk main9.bundle (origin/main 997d800). Seed is the Dec 14 Airtable export: 897 bill rows, 204 numbered bills, legislators include Vacant Assembly District 3 and Vacant Senate District 6, AD 37 is Shea M. Backus. data/bill-pdf-backfill-2026-12-15.json already holds 214 bill PDFs including the 10 Dec 15 backfill bills.",
+  "files": {
+    "catchup_2026-12-15_to_2026-12-21_bills.json": {
+      "target": "POST /api/ingest/bills",
+      "count": 21,
+      "dec15Backfill_prefilledDec14": [
+        "AB107",
+        "AB108",
+        "SB98",
+        "SB99",
+        "SB100",
+        "SB101",
+        "SB102",
+        "SB103",
+        "SB104",
+        "SB105"
+      ],
+      "dec18_prefilledDec17": [
+        "AB109",
+        "AB110",
+        "AB111",
+        "AB112",
+        "AB113",
+        "SB106",
+        "SB107"
+      ],
+      "dec15_textPostedOnly": [
+        "AB104",
+        "AB105",
+        "AB106",
+        "SB97"
+      ]
+    },
+    "catchup_2026-12-15_to_2026-12-21_signals.json": {
+      "target": "POST /api/ingest/signals",
+      "count": 2,
+      "items": [
+        "Seven bills prefiled Dec 17, 2026: AB109 to AB113, SB106, SB107 (NELIS Prefiled list, linked to BDR S 213 / AB110)",
+        "Senate Majority Leader Flores says he is working on legislation to ban 287(g) agreements with ICE (Nevada Independent, unlinked)"
+      ]
+    },
+    "catchup_2026-12-15_to_2026-12-21_legislators.json": {
+      "target": "POST /api/ingest/legislators (new route)",
+      "count": 3,
+      "items": [
+        "Assembly District 3: Vacant Assembly District 3 to Natalia Jordan, Democratic (Dec 16)",
+        "Senate District 6: Vacant Senate District 6 to Shea M. Backus, Democratic (Dec 21)",
+        "Assembly District 37: Shea M. Backus to Richmond Warnke, Democratic (on NELIS roster Dec 18; extra item, not in Eric's list)"
+      ]
+    },
+    "catchup_2026-12-15_to_2026-12-21_committees.json": {
+      "target": "POST /api/ingest/committees (new route)",
+      "count": 0,
+      "note": "No committee change confirmed Dec 15 to 21. Build log Dec 18 and Dec 21: committees unchanged. Seed notes Backus as pending on Senate Judiciary (Vice Chair), Senate Growth and Infrastructure, and Senate Government Affairs; not linked."
+    },
+    "catchup_2026-12-15_to_2026-12-21_bill_text.json": {
+      "target": "POST /api/jobs/bill-text",
+      "count": 7,
+      "items": [
+        "AB109",
+        "AB110",
+        "AB111",
+        "AB112",
+        "AB113",
+        "SB106",
+        "SB107"
+      ],
+      "note": "Copied unchanged from pending/bill_pdf_changes_2026-12-21.json. All 7 PDF URLs verified live today: HTTP 200, application/pdf, bytes identical to run/dec21/pdfs. posted_date is 2026-12-17 for AB109 to AB113 and null for SB106 and SB107 in the source feed; both SB PDFs print PREFILED DECEMBER 17, 2026, left null to keep the feed unchanged."
+    }
+  },
+  "schemaNotes": {
+    "legislators": "Columns: id, airtable_id, name, house (Assembly|Senate), district, party (Democratic|Republican|Nonpartisan|Vacant), leadership_role, counties, relationship, staff_contact, nelis_profile, notes, human_edited, created_at, updated_at, photo_source_url, photo_checked_at. No email, phone, or bio columns. No unique key on house plus district; airtable_id is unique.",
+    "seatTable": "There is no committee_seats table. The join table is committee_memberships (id, committee_id, legislator_id, role chair|vice_chair|member, source, unique committee_id+legislator_id+role).",
+    "fieldNames": "Legislator items use the schema's camelCase names house, nelisProfile, photoSourceUrl, airtableId. Extra keys replaces, changeDate, sourceNote, vacant are hints for the route builder; the route should ignore unknown keys or they can be stripped.",
+    "humanOnly": "notes, relationship, staffContact, position, priority and the other HUMAN_FIELDS in lib/human.ts are rejected by ingest. None are included."
+  },
+  "cautions": [
+    "AD 37: do not rename the Shea M. Backus AD 37 row to Richmond Warnke without review, because that row holds Backus's 10 sponsored bill links. Airtable kept the Backus name for this reason.",
+    "SB106 and SB107 committeeName (Senate Commerce and Labor, Senate Finance) comes from the 'Referred to Committee on' line of the Dec 21 PDFs; Airtable left both blank.",
+    "Titles are the tracker titles (BDR titles). NELIS bill summaries differ for SB98, SB99, SB100, SB102, SB103, SB104, SB105, AB111, AB113, SB106, SB107."
+  ],
+  "sources": [
+    "/workspace/nvleg/main9.bundle",
+    "/workspace/nvleg/airtable/build_log.md",
+    "/workspace/nvleg/watchlist/x_scan_log.md",
+    "/workspace/nvleg/run/dec16, dec17, dec18, dec21",
+    "/workspace/nvleg/run/dec21/at_rows.json",
+    "/workspace/nvleg/pending/bill_pdf_changes_2026-12-18.json",
+    "/workspace/nvleg/pending/bill_pdf_changes_2026-12-21.json",
+    "/workspace/nvleg/pending/bill_pdf_latest.json",
+    "Airtable read only (list records) for the 2 Dec 18 signals' exact fields, the 7 Dec 18 bills' Dec 21 summaries, and the legislator rows"
+  ]
+}

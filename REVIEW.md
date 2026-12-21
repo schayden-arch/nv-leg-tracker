@@ -29,7 +29,7 @@ Pages a person opens: `/`, `/bills`, `/bills/[slug]`, `/legislators`, `/legislat
 
 Routes that require a signed in person: `GET /api/search`, `GET /api/news`, `GET /api/photos/[id]`, `POST /api/files`, `GET` and `DELETE /api/files/[id]`, `GET /api/reminders`, `GET /api/push/key`, `POST /api/push/subscribe`.
 
-Routes that require the scan token instead: `POST /api/ingest/bills`, `POST /api/ingest/hearings`, `POST /api/ingest/signals`, `POST /api/ingest/social-posts`, `POST /api/ingest/news`, and `POST /api/jobs/fetch-news`.
+Routes that require the scan token instead: `POST /api/ingest/bills`, `POST /api/ingest/legislators`, `POST /api/ingest/committees`, `POST /api/ingest/hearings`, `POST /api/ingest/signals`, `POST /api/ingest/social-posts`, `POST /api/ingest/news`, and `POST /api/jobs/fetch-news`.
 
 The root layout calls `requirePerson()` before any page is rendered.
 
