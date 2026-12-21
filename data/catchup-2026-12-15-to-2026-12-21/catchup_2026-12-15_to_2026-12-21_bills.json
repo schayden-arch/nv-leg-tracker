@@ -1,0 +1,324 @@
+{
+  "items": [
+    {
+      "bdrNumber": "10 293",
+      "billNumber": "AB107",
+      "title": "Revises provisions relating to child care.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: May have Fiscal Impact. Effect on the State: No. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13309/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Assemblymember Anderson's bill limits the power of homeowners associations, landlords and local governments to block small licensed child care facilities that care for 5 to 12 children. With some exceptions, an association's board and governing documents may not prohibit an owner or tenant from running such a facility, though the association may impose conditions consistent with licensing rules, require notice of a license application, or require the facility to name the association as an additional insured. A tenant may run such a facility unless the rental agreement prohibits it. Counties and cities must adopt an ordinance allowing these facilities in homes in any residential zoning district, and may not impose stricter rules, extra zoning permits or higher zoning fees than apply to other homes. The limits do not apply to housing for older persons or to certain units that share an interior wall.",
+      "proBusinessLens": "The bill helps small home based child care providers and working families, but it overrides HOA rules, lease terms and local zoning choices, which limits property owners' and associations' control over how homes are used.",
+      "sponsorName": "Natha C. Anderson",
+      "committeeName": "Assembly Judiciary"
+    },
+    {
+      "bdrNumber": "10 220",
+      "billNumber": "AB108",
+      "title": "Revises provisions relating to common-interest communities.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "No",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: No. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13310/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Assemblymember Nadeem's bill slows how homeowners associations collect past due assessments. An association may not charge collection fees or report a past due amount to a collection agency until 6 months after it becomes past due. The point at which the association must send the owner a fee schedule, a proposed repayment plan and notice of the right to a hearing moves from 60 days to 6 months after the amount becomes past due. The association must also state the total past due amount and give contact information for someone who can discuss the repayment plan, and the proposed payment plan must be interest free. Related provisions on charging interest are removed.",
+      "proBusinessLens": "The bill gives delinquent owners more time and an interest free plan, but it weakens associations' ability to collect unpaid dues that pay for common expenses, which can shift costs onto owners who pay on time.",
+      "sponsorName": "Hanadi Nadeem",
+      "committeeName": "Assembly Judiciary"
+    },
+    {
+      "bdrNumber": "53 648",
+      "billNumber": "SB98",
+      "title": "Revises provisions relating to workers' compensation.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: May have Fiscal Impact. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13301/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Labor",
+        "Insurance and Liability",
+        "Health Care"
+      ],
+      "plainEnglishSummary": "Senator Daly's bill deals with workers compensation claims for occupational disease. It lets an injured worker with a claim for cancer as an occupational disease get treatment from a doctor of the worker's choice, outside the state panel and outside the employer's managed care contract, when an endocrinologist or ear, nose and throat doctor is appropriate and the state panel has fewer than 12 such doctors who are accepting new patients and can see the worker within 30 days. It also adds endocrinology and ear, nose and throat doctors to the specialties whose shortage on the panel already lets certain workers with heart or lung disease claims choose their own doctor. The act takes effect July 1, 2027.",
+      "proBusinessLens": "The bill gives injured workers more choice of doctor, but it can raise workers compensation costs for employers and their insurers, including public employers, because treatment outside the panel or managed care network may be reimbursed in full.",
+      "sponsorName": "Skip Daly",
+      "committeeName": "Senate Commerce and Labor"
+    },
+    {
+      "bdrNumber": "52 376",
+      "billNumber": "SB99",
+      "title": "Revises provisions relating to artificial intelligence.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: May have Fiscal Impact. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13302/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Business Regulation",
+        "Insurance and Liability",
+        "Education"
+      ],
+      "plainEnglishSummary": "Senator Neal's bill creates an Office of Artificial Intelligence inside the Office of the Attorney General and requires companies that make AI systems available in Nevada to register with it each year and pay registration fees set by regulation, which is why the bill needs a two thirds vote. It bars AI companies from collecting or using biometric data except for certain medical research, limits collection of user data the user did not provide unless the user is notified and consents, bans AI systems that can set their own objectives without a human, and bans systems designed to form romantic or sexual relationships with people, with some exceptions. It requires watermarks on AI generated images and video. It bars state agencies from agreements that give AI companies certain information about residents. It limits dispute resolution terms in consumer contracts. It bars health insurers from using AI or automated tools to deny or cut back prior authorization requests or previously approved care. It bars generative AI in instruction for kindergarten through grade 8 and requires school district policies against its use on school grounds or for coursework. It lets the Commissioner of Financial Institutions regulate AI use by its licensees and requires insurers to keep a plan for responsible AI use. Most of the bill takes effect January 1, 2028.",
+      "proBusinessLens": "This is a broad new regulatory regime that puts AI companies under Attorney General registration, fees and penalties, and adds rules for insurers, schools, financial licensees and consumer contracts. It would raise compliance costs and legal risk for businesses that build or use AI in Nevada.",
+      "sponsorName": "Dina Neal",
+      "committeeName": "Senate Commerce and Labor"
+    },
+    {
+      "bdrNumber": "52 79",
+      "billNumber": "SB100",
+      "title": "Revises provisions relating to privacy.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13303/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Senator Daly's bill generally prohibits any person, including a data broker, from using or operating an automated license plate reader system or from collecting, buying, selling or sharing data from such a system. There is a limited exception for use that provides security to protect people, and for parking facility owners or operators managing or enforcing authorized use of the facility. That exception does not allow buying, selling or sharing the data. The Attorney General may sue for an injunction and a civil penalty of up to 5,000 dollars.",
+      "proBusinessLens": "The bill restricts a tool used by businesses, property owners and data companies, and it bans the sale and sharing of plate reader data even by parking operators. Businesses that rely on plate readers for security or access control should check whether the security exception covers them.",
+      "sponsorName": "Skip Daly",
+      "committeeName": "Senate Commerce and Labor"
+    },
+    {
+      "bdrNumber": "53 33",
+      "billNumber": "SB101",
+      "title": "Establishes provisions relating to portable benefit accounts.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "No",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: No. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13304/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Labor",
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Senator Rogich's bill lets a sole proprietor or independent contractor open a portable benefit account for themselves or their dependents. The money can pay for health insurance, prescriptions, medical expenses, income replacement insurance, life insurance or an individual retirement account. A person or business that hires the contractor may contribute to the account, including by withholding a percentage of the payment owed. A contribution alone is not enough for the Labor Commissioner to decide the worker is an employee, and if the Commissioner considers such a contribution, at least three additional findings of fact are required to support a misclassification finding. The act takes effect July 1, 2027.",
+      "proBusinessLens": "The bill is friendly to independent contractors and the businesses that hire them, because it lets businesses help fund benefits without that help alone counting as evidence of employment.",
+      "sponsorName": "Lori Rogich",
+      "committeeName": "Senate Commerce and Labor"
+    },
+    {
+      "bdrNumber": "S 699",
+      "billNumber": "SB102",
+      "title": "Revises provisions relating to health care.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: Contains Appropriation from the State General Fund not included in Executive Budget. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13305/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Health Care"
+      ],
+      "sponsorName": "Michelee \"Shelly\" Cruz-Crawford",
+      "committeeName": "Senate Finance"
+    },
+    {
+      "bdrNumber": "S 69",
+      "billNumber": "SB103",
+      "title": "Revises provisions relating to the Nevada National Guard.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: Contains Appropriation from the State General Fund not included in Executive Budget. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13306/Overview",
+      "lastChecked": "2026-12-15",
+      "sponsorName": "Michelee \"Shelly\" Cruz-Crawford",
+      "committeeName": "Senate Finance"
+    },
+    {
+      "bdrNumber": "23 701",
+      "billNumber": "SB104",
+      "title": "Revises provisions relating to the Nevada National Guard.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: May have Fiscal Impact. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13307/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Labor"
+      ],
+      "plainEnglishSummary": "Senator Cruz Crawford's bill changes who in the Public Employees Retirement System, including volunteer firefighters, may buy retirement service credit for past military service. Current law lets an honorably discharged veteran who has 5 years of creditable service buy up to 3 years of credit for active duty during Operation Desert Storm, Operation Enduring Freedom or Operation Iraqi Freedom. The bill instead allows that purchase for active duty during any military campaign or expedition for which the United States Government authorized an Expeditionary Medal. The member must still have 5 years of creditable service and an honorable discharge, and must pay the full actuarial cost of the service.",
+      "proBusinessLens": "The bill widens a retirement benefit for veteran public employees and volunteer firefighters. Because the member pays the full actuarial cost, the direct cost to the retirement system and to public employers should be limited, though the fiscal note says the state and local governments may see a fiscal impact.",
+      "sponsorName": "Michelee \"Shelly\" Cruz-Crawford",
+      "committeeName": "Senate Government Affairs"
+    },
+    {
+      "bdrNumber": "20 646",
+      "billNumber": "SB105",
+      "title": "Revises provisions relating to counties.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: May have Fiscal Impact. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13308/Overview",
+      "lastChecked": "2026-12-15",
+      "issueTags": [
+        "Elections and Voting"
+      ],
+      "plainEnglishSummary": "Senator Daly's bill makes the office of county commissioner a full time position in counties of 100,000 or more people, currently Clark and Washoe. Those commissioners must devote their entire time and attention to the office and may not pursue any other business or occupation or hold any other office of profit. That rule does not apply to a person first elected to the office before July 1, 2027. Current law gives commissioners a 3 percent raise each year for the five fiscal years after Fiscal Year 2025 to 2026. The bill adds ten more fiscal years of raises after that, 2,500 dollars a year for Clark and Washoe commissioners and 1,500 dollars a year for commissioners in every other county, and moves the year the salary stops rising from Fiscal Year 2030 to 2031 to Fiscal Year 2040 to 2041. A county board may skip the raises in a year when it finds it lacks the money. The bill makes county officers other than county commissioners nonpartisan, which covers the district attorney, county clerk, assessor, recorder, treasurer and public administrator (the sheriff is already nonpartisan), for terms beginning on or after January 1, 2028. It also ends the rule that a nonpartisan candidate who wins a majority in the primary is elected outright, so the two candidates with the most primary votes go on to the general election. That change applies to county and city nonpartisan races and to several city charters. The act takes effect July 1, 2027.",
+      "proBusinessLens": "The bill commits counties to ten more years of automatic commissioner pay increases, paid by county taxpayers, though boards can skip a year when funds are short. Making the job full time bars commissioners from outside work. Dropping party labels from district attorney, clerk and other county races removes a cue voters use, and sending nonpartisan races to the general election even after one candidate wins a primary majority changes how those contests are decided.",
+      "sponsorName": "Skip Daly",
+      "committeeName": "Senate Government Affairs"
+    },
+    {
+      "bdrNumber": "43 194",
+      "billNumber": "AB109",
+      "title": "Revises provisions governing special license plates.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13311/Overview",
+      "lastChecked": "2026-12-21",
+      "issueTags": [
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Assemblymember D'Silva's bill creates a special license plate supporting the College of Southern Nevada. A buyer pays a $35 issuance fee and a $10 renewal fee, plus an extra $25 at issuance and $20 at renewal that goes to CSN athletic programs and a CSN Foundation program that provides needed items to students, faculty and staff. The plate can be combined with personalized plates for the extra personalized plate fees. The bill needs a two thirds majority and takes effect July 1, 2027.",
+      "proBusinessLens": "Minor and voluntary. The extra fees are optional charges paid only by people who choose the plate, and the money supports a college rather than general state programs. No new burden on businesses.",
+      "sponsorName": "Reuben D'Silva",
+      "committeeName": "Assembly Growth and Infrastructure"
+    },
+    {
+      "bdrNumber": "S 213",
+      "billNumber": "AB110",
+      "title": "Revises provisions relating to taxation.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "No",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: No. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13312/Overview",
+      "lastChecked": "2026-12-21",
+      "issueTags": [
+        "Taxes"
+      ],
+      "plainEnglishSummary": "Assemblymember Hafen's bill removes the June 30, 2027 sunset on the premium cigar tax limits set by 2023 AB232. The tax on each premium cigar, meaning a handmade cigar with a whole tobacco leaf wrapper and no filter or mouthpiece, would stay at no more than 50 cents and no less than 30 cents, instead of returning to 30 percent of wholesale price. The same limits stay in place for premium cigars bought through remote sales. The bill needs a two thirds majority.",
+      "proBusinessLens": "Pro business on taxes. It keeps a per cigar cap that protects cigar shops, lounges and online sellers from a much higher percentage tax on premium cigars. Because it changes a tax, it needs two thirds of both houses.",
+      "sponsorName": "Gregory T. Hafen II",
+      "committeeName": "Assembly Revenue"
+    },
+    {
+      "bdrNumber": "S 426",
+      "billNumber": "AB111",
+      "title": "Makes an appropriation to the Three Square Food Bank and Food Bank of Northern Nevada to support and expand anti-hunger programs for senior citizens and veterans.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: Contains Appropriation from the State General Fund not included in Executive Budget. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13313/Overview",
+      "lastChecked": "2026-12-21",
+      "plainEnglishSummary": "A committee bill requested by the Legislative Committee on Senior Citizens, Veterans and Adults with Special Needs. It appropriates $217,800 from the State General Fund to Three Square Food Bank and $112,200 to the Food Bank of Northern Nevada to support and expand anti hunger programs for senior citizens and veterans. Both food banks must report their spending to the Interim Finance Committee.",
+      "proBusinessLens": "A small General Fund spending bill, $330,000 total, outside the Executive Budget. It adds no regulation or tax on businesses, but it adds state spending.",
+      "committeeName": "Assembly Ways and Means"
+    },
+    {
+      "bdrNumber": "37 428",
+      "billNumber": "AB112",
+      "title": "Revises provisions relating to veterans.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: May have Fiscal Impact. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13316/Overview",
+      "lastChecked": "2026-12-21",
+      "plainEnglishSummary": "A committee bill requested by the Legislative Committee on Senior Citizens, Veterans and Adults with Special Needs. It puts into statute the veteran peer mentor program created by a 2019 executive order, requires the Division of Human Resource Management to run a veteran hiring program and employ a Veterans Coordinator, and gives free annual state park permits to the widow, widower, parent or adult child of a service member killed in the line of duty.",
+      "proBusinessLens": "Mostly about state hiring practices for veterans. It creates a state coordinator position, which may add some state cost, but it places no new requirement or tax on private employers.",
+      "committeeName": "Assembly Government Affairs"
+    },
+    {
+      "bdrNumber": "22 616",
+      "billNumber": "AB113",
+      "title": "Revises provisions relating to legal notices and advertisements.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "No",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: No. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13317/Overview",
+      "lastChecked": "2026-12-21",
+      "issueTags": [
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Assemblymember Gurr's bill changes land use notice rules. Cities, counties, planning commissions and regional planning bodies would publish notices of planning and zoning hearings on their own websites instead of in a newspaper.",
+      "proBusinessLens": "Mixed for business. Moving notices online can lower publishing costs for local governments and applicants, but people who rely on newspaper notices, including nearby property owners and competing businesses, may be less likely to learn about a hearing.",
+      "sponsorName": "Bert K. Gurr",
+      "committeeName": "Assembly Government Affairs"
+    },
+    {
+      "bdrNumber": "52 11",
+      "billNumber": "SB106",
+      "title": "Revises provisions governing environmental justice.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: May have Fiscal Impact. Effect on the State: Contains Appropriation from the State General Fund not included in Executive Budget. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13314/Overview",
+      "lastChecked": "2026-12-21",
+      "issueTags": [
+        "Business Regulation"
+      ],
+      "plainEnglishSummary": "Senator Neal's environmental bill. Starting January 1, 2028, it bars selling carpets and rugs, fabric treatments, food packaging, juvenile products, cosmetics, indoor textile furnishings and indoor upholstered furniture that contain intentionally added PFAS, and requires cookware with intentionally added PFAS to list those substances on the label and online listings with a web address and QR code. Willful violations carry a civil penalty of up to $1,000 each. Food delivery platforms must give customers the option to request disposable utensils or condiments, and restaurants may not include them unless requested or bundle them so the customer cannot get only what was requested; a violation is a deceptive trade practice. It requires state drinking water standards to set limits and monitoring for PFAS, pharmaceuticals and microplastics. Redevelopment agencies must set aside 1 percent of certain tax increment revenue from October 1, 2027 for shade trees and heat mitigation. It also requires food contact surface checks in food establishments, orders Clark County hair product testing by the Cosmetology Board, and appropriates $75,000 to the University of Nevada, Reno to develop a formaldehyde test for synthetic hair braids.",
+      "proBusinessLens": "Adds costs and compliance duties for manufacturers, retailers, restaurants and food delivery platforms, including product bans, labeling, packaging rules and deceptive trade practice exposure. Water utilities would face new testing and monitoring duties. Conservative and pro business view: broad new regulation with penalties, plus state spending.",
+      "sponsorName": "Dina Neal",
+      "committeeName": "Senate Commerce and Labor"
+    },
+    {
+      "bdrNumber": "S 698",
+      "billNumber": "SB107",
+      "title": "Revises provisions relating to health care.",
+      "status": "Prefiled",
+      "textPosted": true,
+      "fiscalNote": "Yes",
+      "fiscalNoteDetail": "Effect on Local Government: No. Effect on the State: Contains Appropriation from the State General Fund not included in Executive Budget. Effect on the State Highway Fund: No.",
+      "nelisLink": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bill/13315/Overview",
+      "lastChecked": "2026-12-21",
+      "issueTags": [
+        "Health Care"
+      ],
+      "plainEnglishSummary": "Senator Cruz Crawford's bill appropriates $2,000,000 from the State General Fund to the Interim Finance Committee for allocation to the Nevada Health Authority. The money funds grants, awarded through a request for proposals, to community based organizations that provide education and enrollment help for Nevada Medicaid and the Public Option. The Health Authority must report grants to the Joint Interim Standing Committee on Health and Human Services at least once each fiscal year of the 2027 to 2029 biennium.",
+      "proBusinessLens": "A $2 million General Fund spending bill outside the Executive Budget that supports enrollment in public health coverage, including the Public Option. It adds no direct business regulation, but it grows state spending and public program enrollment.",
+      "sponsorName": "Michelee \"Shelly\" Cruz-Crawford",
+      "committeeName": "Senate Finance"
+    },
+    {
+      "bdrNumber": "54 21",
+      "billNumber": "AB104",
+      "textPosted": true,
+      "lastChecked": "2026-12-15"
+    },
+    {
+      "bdrNumber": "19 44",
+      "billNumber": "AB105",
+      "textPosted": true,
+      "lastChecked": "2026-12-15"
+    },
+    {
+      "bdrNumber": "25 327",
+      "billNumber": "AB106",
+      "textPosted": true,
+      "lastChecked": "2026-12-15"
+    },
+    {
+      "bdrNumber": "24 642",
+      "billNumber": "SB97",
+      "textPosted": true,
+      "lastChecked": "2026-12-15"
+    }
+  ]
+}

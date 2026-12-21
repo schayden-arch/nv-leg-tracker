@@ -51,6 +51,12 @@ try {
   await db.end();
 }
 
+const catchup = spawnSync(process.execPath, ["--experimental-strip-types", "--import", "./scripts/register-catchup.mjs", "scripts/apply-catchup.ts"], {
+  stdio: "inherit",
+  env: { ...process.env, NODE_NO_WARNINGS: "1" },
+});
+if (catchup.status !== 0) process.exit(catchup.status ?? 1);
+
 const purge = spawnSync(process.execPath, ["--experimental-strip-types", "--import", "./scripts/register-news.mjs", "scripts/purge-irrelevant-news.ts"], {
   stdio: "inherit",
   env: { ...process.env, NODE_NO_WARNINGS: "1" },

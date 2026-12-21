@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "house": "Assembly",
+      "district": 3,
+      "name": "Natalia Jordan",
+      "party": "Democratic",
+      "vacant": false,
+      "counties": "Clark (Part)",
+      "nelisProfile": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/3",
+      "photoSourceUrl": null,
+      "airtableId": "recRXBLNdSvGFbHE3",
+      "replaces": "Vacant Assembly District 3",
+      "changeDate": "2026-12-16",
+      "sourceNote": "NELIS Assembly roster run/dec16/asm_roster.html lists Jordan, Natalia, Democratic, No. 3 (appointed Dec 1, 2026). Roster shows no photo, email Natalia.Jordan@asm.state.nv.us, Carson City phone (775) 684-8599. Airtable row renamed Dec 16."
+    },
+    {
+      "house": "Senate",
+      "district": 6,
+      "name": "Shea M. Backus",
+      "party": "Democratic",
+      "vacant": false,
+      "counties": "Clark (Part)",
+      "nelisProfile": "https://www.leg.state.nv.us/App/Legislator/A/Senate/84th2027/6",
+      "photoSourceUrl": "https://www.leg.state.nv.us/Session/84th2027/legislators/Senators/Images/Backus.Shea.368.jpg",
+      "airtableId": "recJhNn3Me8AZo38n",
+      "replaces": "Vacant Senate District 6",
+      "changeDate": "2026-12-21",
+      "sourceNote": "NELIS Senate roster run/dec21/sen_roster.html lists Backus, Shea M., Democratic, No. 6 (appointed Dec 15, 2026). Roster thumb Backus.Shea.368.Thumb.jpg; full size .jpg follows the pattern in data/legislator-photos.json. Email on roster still Shea.Backus@asm.state.nv.us (Assembly domain). Airtable row renamed Dec 21."
+    },
+    {
+      "house": "Assembly",
+      "district": 37,
+      "name": "Richmond Warnke",
+      "party": "Democratic",
+      "vacant": false,
+      "counties": "Clark (Part)",
+      "nelisProfile": "https://www.leg.state.nv.us/App/Legislator/A/Assembly/84th2027/37",
+      "photoSourceUrl": null,
+      "airtableId": null,
+      "replaces": "Shea M. Backus",
+      "changeDate": "2026-12-18",
+      "sourceNote": "NELIS Assembly roster run/dec18/asm_roster.html and run/dec21/asm_roster.html list Warnke, Richmond, Democratic, No. 37 (appointed Dec 15, 2026). No photo on roster, email richmond.warnke@asm.state.nv.us, Carson City phone (775) 684-8835. Airtable did NOT rename the AD 37 row recwQmNCtqgXsMuZq (still Shea M. Backus) because it holds her 10 sponsored bill links and the base is at its record cap. Not in Eric's list; included as an extra Dec 15 to 21 roster change."
+    }
+  ]
+}

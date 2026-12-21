@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "url": "https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bills/Prefiled",
+      "signal": "Seven bills prefiled Dec 17, 2026: AB109 to AB113, SB106, SB107",
+      "source": "News",
+      "date": "2026-12-17",
+      "matched": false,
+      "scanNotes": "NELIS prefiled list and all bills list. AB110 (S 213, Hafen) makes permanent the premium cigar tax cap of 30 to 50 cents per cigar, which sunsets June 30, 2027. SB106 (52 11, Neal) environmental justice bill with PFAS product limits, food delivery condiment rules, drinking water standards. Text not yet posted for any of the seven.",
+      "bdrNumber": "S 213"
+    },
+    {
+      "url": "https://thenevadaindependent.com/article/with-lombardo-out-top-nevada-democrat-to-push-for-ban-police-partnerships-with-ice-in-2027",
+      "signal": "Senate Majority Leader Flores says he is working on legislation to ban 287(g) agreements with ICE",
+      "source": "News",
+      "date": "2026-12-18",
+      "matched": false,
+      "scanNotes": "The Nevada Independent, Dec 18, 2026 2:00 AM (Aldrete and Mueller). Flores expects 20 to 30 immigration bills in 2027; Ford says he would end the Nevada Department of Corrections 287(g) agreement. No bill or BDR number given. Flores BDRs that could relate: 14 368 (immigration) and 16 724 (detention facilities); not confirmed, so not linked."
+    }
+  ]
+}

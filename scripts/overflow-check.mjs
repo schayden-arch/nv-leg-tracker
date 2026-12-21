@@ -29,7 +29,7 @@ async function extraPaths() {
   return paths;
 }
 
-const paths = ["/", "/bills", "/bills/AB104", "/bills/AB104/text", "/bills/SB105/text", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
+const paths = ["/", "/bills", "/bills/AB104", "/bills/AB104/text", "/bills/AB109", "/bills/SB105/text", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
 const failures = [];
 
 for (const width of widths) {
