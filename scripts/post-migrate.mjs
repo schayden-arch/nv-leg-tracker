@@ -63,7 +63,7 @@ const purge = spawnSync(process.execPath, ["--experimental-strip-types", "--impo
 });
 if (purge.status !== 0) process.exit(purge.status ?? 1);
 
-const prewarm = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/prewarm-photos.ts"], {
+const prewarm = spawnSync(process.execPath, ["--experimental-strip-types", "--import", "./scripts/register-catchup.mjs", "scripts/prewarm-photos.ts"], {
   stdio: "inherit",
   env: { ...process.env, NODE_NO_WARNINGS: "1" },
 });
