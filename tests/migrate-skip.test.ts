@@ -39,6 +39,14 @@ describe("preview builds", () => {
     expect(built.stdout).not.toContain("migrate skipped");
     expect(built.status).not.toBe(0);
 
+    const grokBuild = run("scripts/migrate.mjs", ["--from-build"], {
+      APP_STAGE: "",
+      VERCEL_ENV: "",
+      DATABASE_URL: "postgres://127.0.0.1:1/closed",
+    });
+    expect(grokBuild.stdout).not.toContain("migrate skipped");
+    expect(grokBuild.status).not.toBe(0);
+
     const direct = run("scripts/migrate.mjs", [], {
       APP_STAGE: "preview",
       DATABASE_URL: "postgres://127.0.0.1:1/closed",
