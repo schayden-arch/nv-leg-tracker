@@ -11,6 +11,7 @@ import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilte
 import { billHref, billLabel, formatDay, pacificToday, STATUS_ORDER } from "@/lib/format";
 import { cardPositionLine, filterBarSlots, phoneBillCard, PHONE_MAX, usePhone } from "@/lib/mobile";
 import { Popover } from "@/components/popover";
+import { MotionIcon } from "@/components/motion-icons";
 import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
@@ -237,7 +238,7 @@ export function BillsExplorer({
       </div>
       <div className="row wrap view-save">
         {views.map((saved) => (
-          <button key={saved.id} type="button" className={saved.id === activeId ? "chip on" : "chip"} onClick={() => loadView(saved)}>{saved.name}</button>
+          <button key={saved.id} type="button" className={saved.id === activeId ? "chip on watch-chip" : "chip watch-chip"} onClick={() => loadView(saved)}><MotionIcon name="star" active={saved.id === activeId} />{saved.name}</button>
         ))}
         {active ? (
           <>

@@ -9,7 +9,7 @@ export default async function CalendarPage() {
   const [calendar, tasks] = await Promise.all([calendarAll(), listTasks()]);
   return (
     <>
-      <PageHead eyebrow="Pacific time" title="Calendar" sub="Hearings, statutory deadlines, and task due dates." actions={<a className="btn" href="/api/calendar">Download .ics</a>} />
+      <PageHead eyebrow="Pacific time" title="Calendar" icon="calendar" sub="Hearings, statutory deadlines, and task due dates." actions={<a className="btn" href="/api/calendar">Download .ics</a>} />
       <SessionCalendar hearings={calendar.hearings} deadlines={calendar.deadlines} tasks={tasks.filter((task) => task.due)} />
     </>
   );

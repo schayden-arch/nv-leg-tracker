@@ -128,7 +128,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
         <span className="live-dot" />
         <strong>{title}</strong>
         <span className="faint">{fresh ? `Updated ${formatWhen(fresh)}` : "Newest coverage first"}</span>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void reload()} disabled={loading}><RefreshCw size={14} />{loading ? "Refreshing" : "Refresh"}</button>
+        <button type="button" className={loading ? "btn btn-ghost btn-sm motion-refresh is-busy" : "btn btn-ghost btn-sm motion-refresh"} onClick={() => void reload()} disabled={loading}><RefreshCw size={14} />{loading ? "Refreshing" : "Refresh"}</button>
       </div>
       <div className="news-tools">
         <input className="input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search headlines" aria-label="Search headlines" />

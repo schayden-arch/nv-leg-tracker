@@ -19,7 +19,7 @@ export default async function ChangesPage({ searchParams }: { searchParams: Prom
   await markLastSeen();
   return (
     <>
-      <PageHead eyebrow="Audit" title="What changed" sub="Since your last visit, for bills you have a position, a priority, or a list. The chart never opens on a future day." />
+      <PageHead eyebrow="Audit" title="What changed" icon="history" sub="Since your last visit, for bills you have a position, a priority, or a list. The chart never opens on a future day." />
       <ChangesView days={days} selected={selected} rows={rows} feed={groupFeed(feed)} all={params.all === "1"} today={today} />
     </>
   );

@@ -8,7 +8,7 @@ export default async function LegislatorsPage() {
   const people = await listLegislators();
   return (
     <>
-      <PageHead eyebrow="84th roster" title="Legislators" sub="Official portraits from the Nevada Legislature, with initials where a seat has no photo." />
+      <PageHead eyebrow="84th roster" title="Legislators" icon="users" sub="Official portraits from the Nevada Legislature, with initials where a seat has no photo." />
       <PeopleGrid people={people} />
     </>
   );

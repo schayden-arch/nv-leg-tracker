@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Inbox, type LucideIcon } from "lucide-react";
 import { statusColor, POSITION_COLORS, PRIORITY_COLORS } from "@/lib/palette";
+import { MotionIcon, type MotionIconName } from "@/components/motion-icons";
 
 export function StatusPill({ status }: { status: string }) {
   return (
@@ -86,12 +87,12 @@ export function Stat({ icon: Icon, label, value, hint, glass = true }: { icon?: 
   );
 }
 
-export function PageHead({ eyebrow, title, sub, actions }: { eyebrow?: string; title: string; sub?: React.ReactNode; actions?: React.ReactNode }) {
+export function PageHead({ eyebrow, title, sub, actions, icon }: { eyebrow?: string; title: string; sub?: React.ReactNode; actions?: React.ReactNode; icon?: MotionIconName }) {
   return (
     <header className="page-head">
       <div>
         {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
-        <h1>{title}</h1>
+        <h1>{icon ? <MotionIcon name={icon} active /> : null}{title}</h1>
         {sub ? <p>{sub}</p> : null}
       </div>
       {actions ? <div className="actions">{actions}</div> : null}

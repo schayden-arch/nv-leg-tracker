@@ -6,6 +6,7 @@ import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
 import { POSITIONS, PRIORITIES } from "@/lib/constants";
 import { positionLabel } from "@/lib/mobile";
+import { MotionIcon } from "@/components/motion-icons";
 
 const PRIORITY_CHOICES = PRIORITIES.filter((value) => value !== "None");
 
@@ -73,7 +74,7 @@ export function BillControls({
       </div>
       <div className="row wrap" ref={box}>
         {items.filter((list) => list.on_list).map((list) => (
-          <button key={list.id} type="button" className="chip on" onClick={() => toggle(list)}>{list.name}</button>
+          <button key={list.id} type="button" className="chip on watch-chip" onClick={() => toggle(list)}><MotionIcon name="star" active />{list.name}</button>
         ))}
         <button type="button" className="btn btn-sm" onClick={() => setOpen((value) => !value)}>Add to list</button>
         <Popover open={open} onClose={() => setOpen(false)} label="Add to list" boundary={box} className="list-picker">

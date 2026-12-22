@@ -1,4 +1,5 @@
 import { IMAGES, type ImageCredit } from "@/lib/credits";
+import { MotionIcon } from "@/components/motion-icons";
 
 export function Credit({ image }: { image: ImageCredit }) {
   return (
@@ -39,7 +40,7 @@ export function Hero({
       <div className="hero-inner">
         <div className="hero-copy">
           {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
-          <h1>{title}</h1>
+          <h1><MotionIcon name="layout" active />{title}</h1>
           {lead ? <p className="lead">{lead}</p> : null}
           {children}
         </div>

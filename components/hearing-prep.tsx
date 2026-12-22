@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSave } from "@/components/toaster";
 import { setExpectedVote } from "@/lib/actions";
+import { MotionCheck } from "@/components/motion-icons";
 import { toggleCheck } from "@/lib/workspace-actions";
 
 export function PrintButton() {
@@ -37,18 +38,16 @@ export function TestimonyList({ taskId, items }: { taskId: string; items: Array<
     <ul className="list">
       {list.map((item, index) => (
         <li key={item.text} className="list-row">
-          <label>
-            <input
-              type="checkbox"
-              checked={item.done}
-              onChange={() => {
-                const next = list.map((row, i) => (i === index ? { ...row, done: !row.done } : row));
-                setList(next);
-                void save("Checklist", () => toggleCheck(taskId, index));
-              }}
-            />
+          <MotionCheck
+            checked={item.done}
+            onChange={() => {
+              const next = list.map((row, i) => (i === index ? { ...row, done: !row.done } : row));
+              setList(next);
+              void save("Checklist", () => toggleCheck(taskId, index));
+            }}
+          >
             {item.text}
-          </label>
+          </MotionCheck>
         </li>
       ))}
     </ul>
