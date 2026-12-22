@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   serverExternalPackages: ["pdfjs-dist"],
   experimental: { authInterrupts: true },
+  outputFileTracingIncludes: {
+    "/*": ["./migrations/**/*", "./scripts/**/*", "./seed/**/*", "./data/**/*", "./lib/**/*", "./config/**/*", "./cursor/**/*"],
+  },
   async headers() {
     return [
       {

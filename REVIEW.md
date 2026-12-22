@@ -6,7 +6,7 @@ This note is for an outside code reviewer. The app is a private desk for one own
 
 The app is Next.js 15 (App Router, React 19) on managed Postgres. `cursor-app.json` sets `"database": "postgres"`. The platform creates the database and injects `DATABASE_URL` for the build and for the running app. Local development uses the same variable from `.env.local`. Names starting with `DATABASE_URL`, `POSTGRES_`, `PG`, and `NEON_` are reserved and must not be reused as custom secrets.
 
-`npm run build` does three things in order: compile the Next.js app, run `scripts/migrate.mjs`, then run `scripts/post-migrate.mjs`. Grok Build production does not set `APP_STAGE`, so those steps run on publish. `npm run start` and `instrumentation.ts` run the same idempotent bootstrap again if the process starts against a database that still needs it.
+`npm run build` does three things in order: compile the Next.js app, run `scripts/migrate.mjs`, then run `scripts/post-migrate.mjs`. Grok Build production does not set `APP_STAGE`, so those steps run on publish. `npm run start` and `instrumentation.ts` run the same idempotent bootstrap again if the process starts against a database that still needs it. Instrumentation logs a bootstrap failure and keeps serving; it does not throw, because a missing runtime script previously crashed every route with a raw 500. `GET /api/health` reports database connectivity and bill, legislator, committee, and signal counts.
 
 Migrations are the SQL files in `migrations/`, applied in filename order. The migrate script records each file in `schema_migrations` and takes advisory lock `84012027` so overlapping builds do not apply the same file twice. If the bill table is empty, the post migrate step imports `seed/` once. Later builds leave an existing bill table alone. Official photo URLs are filled only for legislators that still have none.
 
@@ -28,6 +28,8 @@ Main modules:
 Pages a person opens: `/`, `/bills`, `/bills/[slug]`, `/legislators`, `/legislators/[id]`, `/committees`, `/committees/[slug]`, `/calendar`, `/changes`, `/news`, `/tasks`, `/projects`, `/projects/[id]`, `/pages/[id]`.
 
 Routes that require a signed in person: `GET /api/search`, `GET /api/news`, `GET /api/photos/[id]`, `POST /api/files`, `GET` and `DELETE /api/files/[id]`, `GET /api/reminders`, `GET /api/push/key`, `POST /api/push/subscribe`.
+
+`GET /api/health` reports database connectivity and bill, legislator, committee, and signal counts. It returns no secrets. The private app gate still requires sign-in before the route runs.
 
 Routes that require the scan token instead: `POST /api/ingest/bills`, `POST /api/ingest/legislators`, `POST /api/ingest/committees`, `POST /api/ingest/hearings`, `POST /api/ingest/signals`, `POST /api/ingest/social-posts`, `POST /api/ingest/news`, and `POST /api/jobs/fetch-news`.
 
