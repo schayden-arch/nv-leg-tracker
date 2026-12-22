@@ -6,7 +6,7 @@ This note is for an outside code reviewer. The app is a private desk for one own
 
 The app is Next.js 15 (App Router, React 19) on managed Postgres. `cursor-app.json` sets `"database": "postgres"`. The platform creates the database and injects `DATABASE_URL` for the build and for the running app. Local development uses the same variable from `.env.local`. Names starting with `DATABASE_URL`, `POSTGRES_`, `PG`, and `NEON_` are reserved and must not be reused as custom secrets.
 
-`npm run build` does three things in order: compile the Next.js app, run `scripts/migrate.mjs`, then run `scripts/post-migrate.mjs`.
+`npm run build` does three things in order: compile the Next.js app, run `scripts/migrate.mjs`, then run `scripts/post-migrate.mjs`. Grok Build production does not set `APP_STAGE`, so those steps run on publish. `npm run start` and `instrumentation.ts` run the same idempotent bootstrap again if the process starts against a database that still needs it.
 
 Migrations are the SQL files in `migrations/`, applied in filename order. The migrate script records each file in `schema_migrations` and takes advisory lock `84012027` so overlapping builds do not apply the same file twice. If the bill table is empty, the post migrate step imports `seed/` once. Later builds leave an existing bill table alone. Official photo URLs are filled only for legislators that still have none.
 
