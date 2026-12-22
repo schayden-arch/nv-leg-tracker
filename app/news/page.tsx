@@ -8,7 +8,7 @@ export default async function NewsPage() {
   const items = await newsFeed({ limit: 80 });
   return (
     <>
-      <PageHead eyebrow="Free sources" title="News" sub="Nevada government and the bills on this desk. A Nevada Independent story leads for 36 hours, then it ranks with the rest. Sports, crime, and national stories stay out." />
+      <PageHead eyebrow="Free sources" title="News" icon="news" sub="Nevada government and the bills on this desk. A Nevada Independent story leads for 36 hours, then it ranks with the rest. Sports, crime, and national stories stay out." />
       <section className="card"><NewsFeed initial={items} title="Latest ranked coverage" /></section>
     </>
   );

@@ -7,6 +7,7 @@ import { FileText } from "lucide-react";
 import { SaveForm } from "@/components/save-form";
 import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
+import { MotionIcon } from "@/components/motion-icons";
 import {
   addProjectBill,
   deletePage,
@@ -255,7 +256,7 @@ export function PageHeader({
   return (
     <div className="stack">
       {held ? <span className="pill">Archived</span> : null}
-      <input className="hero-name" aria-label="Page title" value={name} onChange={(event) => setName(event.target.value)} onBlur={() => void persist()} />
+      <div className="row"><MotionIcon name="pages" active /><input className="hero-name" aria-label="Page title" value={name} onChange={(event) => setName(event.target.value)} onBlur={() => void persist()} /></div>
       <div className="row wrap">
         <button type="button" className="btn btn-sm" onClick={() => void toggleArchive()}>{held ? "Unarchive" : "Archive"}</button>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => void remove()}>Delete</button>

@@ -13,7 +13,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
   const events = query.view === "timeline" ? await sessionTimeline() : null;
   return (
     <>
-      <PageHead eyebrow="84th Session" title="Bills" sub={`${bills.length.toLocaleString()} requests and bills. Filters stay on this page.`} />
+      <PageHead eyebrow="84th Session" title="Bills" icon="scroll" sub={`${bills.length.toLocaleString()} requests and bills. Filters stay on this page.`} />
       <BillsExplorer bills={bills} tags={options.tags} sponsors={options.sponsors} committees={options.committees} watchlists={options.watchlists} views={views} initial={parseFilters(params)} query={query} events={events} />
     </>
   );

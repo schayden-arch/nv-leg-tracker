@@ -4,30 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Bell, CalendarDays, CheckSquare, ChevronRight, FolderKanban, History, Landmark, LayoutDashboard, Menu,
-  Newspaper, NotebookPen, ScrollText, Search, Users, X, type LucideIcon,
-} from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { crumbsFor, NAV, type NavGroup } from "@/lib/nav";
+import { MotionIcon, motionIconName } from "@/components/motion-icons";
 import { CommandPalette } from "@/components/command-palette";
 import { CrumbProvider, useCrumbRecord } from "@/components/record-crumb";
 import { Toaster } from "@/components/toaster";
 import { initials } from "@/lib/palette";
 import { shortcutFor } from "@/lib/shortcuts";
-
-const ICONS: Record<string, LucideIcon> = {
-  layout: LayoutDashboard,
-  scroll: ScrollText,
-  calendar: CalendarDays,
-  history: History,
-  users: Users,
-  landmark: Landmark,
-  notebook: NotebookPen,
-  check: CheckSquare,
-  folder: FolderKanban,
-  news: Newspaper,
-  bell: Bell,
-};
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -41,11 +25,11 @@ function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[
         <div key={group.label} className="nav-group">
           <div className="eyebrow">{group.label}</div>
           {group.items.map((item) => {
-            const Icon = ICONS[item.icon] || LayoutDashboard;
+            const icon = motionIconName(item.icon);
             if (item.soon) {
               return (
                 <span key={item.href} className="nav-link nav-soon" aria-disabled="true" title="Not built yet">
-                  <Icon />
+                  <MotionIcon name={icon} />
                   {item.label}
                   <span className="soon">Soon</span>
                 </span>
@@ -55,7 +39,7 @@ function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[
             return (
               <Link key={item.href} href={item.href} className={`nav-link ${active ? "active" : ""}`} onClick={onNavigate} aria-current={active ? "page" : undefined}>
                 {active ? <motion.span layoutId={layoutId} className="nav-active" transition={{ type: "spring", stiffness: 520, damping: 40 }} /> : null}
-                <Icon />
+                <MotionIcon name={icon} active={active} />
                 {item.label}
               </Link>
             );
@@ -212,7 +196,7 @@ function ShellBody({
 
       <div className="main">
         <header className="topbar glass">
-          <button className="btn btn-ghost icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu /></button>
+          <button className="btn btn-ghost icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><MotionIcon name="menu" /></button>
           <nav className="crumbs" aria-label="Breadcrumb">
             {crumbs.map((crumb, index) => {
               const last = index === crumbs.length - 1;
@@ -225,7 +209,7 @@ function ShellBody({
             })}
           </nav>
           <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search bills, people and pages">
-            <Search />
+            <MotionIcon name="search" />
             <span>Search bills, people, pages</span>
             <kbd className="kbd">⌘K</kbd>
           </button>

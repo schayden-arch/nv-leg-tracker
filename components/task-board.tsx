@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
 import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
+import { MotionCheck, MotionIcon } from "@/components/motion-icons";
 import { billLabel } from "@/lib/format";
 import { dropTask, patchTask, taskLane } from "@/lib/task-model";
 import { addCheckItem, deleteTask, removeCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
@@ -120,7 +121,7 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
 function TaskColumn({ title, hint, tasks, onOpen, icon }: { title: string; hint: string; tasks: TaskRow[]; onOpen: (id: string) => void; icon: typeof ListTodo }) {
   return (
     <section className="task-column card">
-      <header><h2>{title}</h2><span>{tasks.length}</span></header>
+      <header><h2><MotionIcon name="check" active={title === "Today"} />{title}</h2><span>{tasks.length}</span></header>
       <p className="faint">{hint}</p>
       {tasks.length === 0 ? <EmptyState icon={icon} title={title === "No date" ? "Nothing without a date" : `Nothing ${title.toLowerCase()}`}>{title === "No date" ? "A task without a due date stays in this lane." : "This lane stays clear until a due date falls in it."}</EmptyState> : tasks.map((task) => <TaskCard key={task.id} task={task} onOpen={onOpen} />)}
     </section>
@@ -202,14 +203,11 @@ function TaskSheet({ task, projects, bills, onClose, onPatch, onDelete }: { task
         <ul className="task-checks">
           {task.checklist.map((check, index) => (
             <li key={`${check.text}-${index}`}>
-              <label>
-                <input type="checkbox" checked={check.done} onChange={() => {
-                  const checklist = task.checklist.map((item, itemIndex) => itemIndex === index ? { ...item, done: !item.done } : item);
-                  onPatch({ checklist });
-                  void report("Checklist", () => toggleCheck(task.id, index));
-                }} />
-                <span>{check.text}</span>
-              </label>
+              <MotionCheck checked={check.done} onChange={() => {
+                const checklist = task.checklist.map((item, itemIndex) => itemIndex === index ? { ...item, done: !item.done } : item);
+                onPatch({ checklist });
+                void report("Checklist", () => toggleCheck(task.id, index));
+              }}>{check.text}</MotionCheck>
               <button type="button" className="btn btn-sm" onClick={() => {
                 onPatch({ checklist: task.checklist.filter((_, itemIndex) => itemIndex !== index) });
                 void report("Checklist", () => removeCheckItem(task.id, index));

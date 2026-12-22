@@ -10,7 +10,7 @@ export default async function InboxPage() {
   const [alerts, prefs] = await Promise.all([listAlerts(), listAlertPrefs()]);
   return (
     <>
-      <PageHead eyebrow="Watched bills" title="Inbox" sub="Hearings, status, votes, amendments, versions, and fiscal notes. Push goes out when the alerts job runs." />
+      <PageHead eyebrow="Watched bills" title="Inbox" icon="bell" sub="Hearings, status, votes, amendments, versions, and fiscal notes. Push goes out when the alerts job runs." />
       <section className="card">
         <h2>Alert types</h2>
         <div className="row wrap">
