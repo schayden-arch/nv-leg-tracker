@@ -18,11 +18,15 @@ export async function resolve(specifier, context, nextResolve) {
   try {
     return await nextResolve(specifier, context);
   } catch (error) {
-    if (!specifier.startsWith(".") && !specifier.startsWith("node:") && !specifier.includes(":")) {
-      try {
-        return await nextResolve(`${specifier}.js`, context);
-      } catch {
-        throw error;
+    const relative = specifier.startsWith(".");
+    const bare = !relative && !specifier.startsWith("node:") && !specifier.includes(":");
+    if ((relative || bare) && !/\.(?:[cm]?[jt]sx?|json)$/i.test(specifier)) {
+      for (const ext of [".ts", ".tsx", ".js", ".mjs"]) {
+        try {
+          return await nextResolve(`${specifier}${ext}`, context);
+        } catch {
+          // Try the next extension. Node's ESM loader requires one.
+        }
       }
     }
     throw error;
