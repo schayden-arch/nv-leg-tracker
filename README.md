@@ -47,7 +47,7 @@ Human edits to position, priority, and notes are kept on re-import.
 
 ## Backup
 
-Grok Build production builds and starts migrate automatically and load the committed seed plus catch-up data when the bill table is empty. Set `APP_STAGE=preview` only on a preview that must not open the database; that build logs `migrate skipped`.
+Grok Build production builds and starts migrate automatically and load the committed seed plus catch-up data when the bill table is empty. Set `APP_STAGE=preview` only on a preview that must not open the database; that build logs `migrate skipped`. Runtime bootstrap failures are logged and do not take the site down. `GET /api/health` reports whether Postgres is reachable and the current row counts.
 `npm run migrate` still applies migrations on your machine.
 `GET /api/export`, while signed in, downloads notes, stances, tasks, projects, pages, views, watchlists, legislator notes, and file names.
 `POST /api/jobs/export` with the ingest token returns the same JSON, for a copy that lives outside this app.
