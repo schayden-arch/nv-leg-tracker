@@ -1,4 +1,4 @@
-import { requirePerson } from "@/lib/auth";
+import { requireReader } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { collapseWire } from "@/lib/news/dedupe";
 import { independentBoost, rankScore, type MatchKind } from "@/lib/news/rank";
@@ -38,7 +38,7 @@ function byRank(a: FeedCard, b: FeedCard): number {
 }
 
 export async function newsFeed(options: { billId?: string; limit?: number } = {}): Promise<FeedCard[]> {
-  await requirePerson();
+  await requireReader();
   const db = getPool();
   const limit = options.limit ?? 60;
   const now = new Date();
