@@ -1,13 +1,14 @@
 import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { CalendarClock, FileText, Gavel, Landmark, Megaphone, ScrollText, Star, Timer } from "lucide-react";
+import { ActivityChart } from "@/components/activity-chart";
 import { SentimentDonut, SocialVolume } from "@/components/charts";
 import { DashboardFunnel, DashboardIssues, DashboardParty, DashboardSponsors, DeskTabs } from "@/components/dashboard-widgets";
-import { Hero } from "@/components/hero";
 import { SessionTrack } from "@/components/session-track";
-import { Card, EmptyState, PriorityPill, StatusPill, Stat } from "@/components/ui";
+import { TickGauge } from "@/components/tick-gauge";
+import { Card, EmptyState, PageHead, PriorityPill, StatusPill, Stat } from "@/components/ui";
 import { seriesHasCounts } from "@/lib/desk";
-import { SESSION, STATUS_ORDER, billHref, billLabel, countdownLabel, daysUntil, formatDay, formatWhen } from "@/lib/format";
+import { SESSION, STATUS_ORDER, billHref, billLabel, changeSentence, countdownLabel, daysUntil, formatDay, formatWhen } from "@/lib/format";
 import { dashboard, insights, listTrackedChanges, readLastSeen, todayDesk } from "@/lib/queries";
 
 export default async function HomePage() {
@@ -18,26 +19,99 @@ export default async function HomePage() {
   const funnel = STATUS_ORDER.map((status) => ({ status, n: counts.get(status) ?? 0 }));
   const toConvene = daysUntil(SESSION.convenes);
   const toSos = daysUntil(SESSION.stateOfTheState);
+  const bills = data.totals.bills ?? 0;
+  const numbered = data.totals.numbered ?? 0;
+  const coverage = bills ? Math.round((numbered / bills) * 100) : 0;
   const party = seriesHasCounts(more.party) ? more.party : [];
   const issues = seriesHasCounts(more.issues) ? more.issues : [];
   const sponsors = seriesHasCounts(more.topSponsors) ? more.topSponsors : [];
   const volume = seriesHasCounts(more.volume) ? more.volume : [];
   const sentiment = seriesHasCounts(more.sentiment) ? more.sentiment : [];
   const insightsEmpty = party.length + issues.length + sponsors.length + volume.length + sentiment.length === 0;
+  const sessionSpark = Array.from({ length: 12 }, (_, index) => Math.max(0, toConvene + (11 - index)));
   return (
     <>
-      <Hero
-        image="legislature"
-        desk
+      <PageHead
         eyebrow="Carson City · 84th Session"
         title="The 2027 session at a glance"
-        lead={<>{(data.totals.bills ?? 0).toLocaleString()} bills and BDRs on the desk. State of the State {countdownLabel(toSos).toLowerCase()}.</>}
+        icon="layout"
+        sub={`${bills.toLocaleString()} bills and BDRs on the desk. State of the State ${countdownLabel(toSos).toLowerCase()}.`}
+        actions={
+          <>
+            <Link className="btn btn-primary" href="/bills">Open bills</Link>
+            <Link className="btn" href="/calendar">Calendar</Link>
+          </>
+        }
       />
-      <div className="hero-stats">
-        <Stat icon={ScrollText} label="Bills and BDRs" value={(data.totals.bills ?? 0).toLocaleString()} hint={`${data.totals.numbered ?? 0} numbered · ${counts.get("BDR") ?? 0} still BDRs`} />
-        <Stat icon={Timer} label="Session convenes" value={toConvene > 0 ? `${toConvene}d` : "In session"} hint={formatDay(SESSION.convenes)} />
-        <Stat icon={FileText} label="Fiscal note: yes" value={data.totals.fiscal_yes ?? 0} hint="Current fiscal notes marked Yes" />
-        <Stat icon={CalendarClock} label="Hearings on the books" value={data.totals.hearings ?? 0} hint={`${data.openTasks} open tasks · ${data.totals.signals ?? 0} signals`} />
+
+      <div className="bento">
+        <div className="bento-kpis">
+          <Stat icon={ScrollText} label="Bills and BDRs" value={bills} numeric={bills} hint={`${numbered} numbered · ${counts.get("BDR") ?? 0} still BDRs`} trend={{ dir: "up", label: `${coverage}%` }} spark={funnel.map((row) => row.n)} />
+          <Stat icon={Timer} label="Session convenes" value={toConvene > 0 ? `${toConvene}d` : "In session"} numeric={toConvene > 0 ? toConvene : 0} suffix={toConvene > 0 ? "d" : ""} hint={formatDay(SESSION.convenes)} trend={{ dir: toConvene > 0 ? "down" : "up", label: toConvene > 0 ? `${toConvene}d` : "Open" }} spark={sessionSpark} />
+          <Stat icon={FileText} label="Fiscal note: yes" value={data.totals.fiscal_yes ?? 0} numeric={data.totals.fiscal_yes ?? 0} hint="Current fiscal notes marked Yes" trend={{ dir: "up", label: "Yes" }} spark={[counts.get("BDR") ?? 0, numbered, data.totals.fiscal_yes ?? 0, data.totals.agenda ?? 0]} />
+          <Stat icon={CalendarClock} label="Hearings on the books" value={data.totals.hearings ?? 0} numeric={data.totals.hearings ?? 0} hint={`${data.openTasks} open tasks · ${data.totals.signals ?? 0} signals`} trend={{ dir: (data.totals.hearings ?? 0) > 0 ? "up" : "down", label: `${data.totals.signals ?? 0}` }} spark={[data.openTasks, data.totals.hearings ?? 0, data.totals.signals ?? 0, feed.length]} />
+        </div>
+
+        <div className="bento-mid">
+          <div className="bento-stack">
+            <Card title="Prefiled coverage" sub="Numbered bills versus the full desk">
+              <p className="kpi-value num">{coverage}%</p>
+              <p className="muted">{numbered.toLocaleString()} numbered of {bills.toLocaleString()} requests</p>
+            </Card>
+            <Card title="Tracked signals" sub="Watch flags on the desk" href="/inbox" linkLabel="Inbox">
+              <p className="kpi-value num">{(data.totals.signals ?? 0).toLocaleString()}</p>
+              <p className="muted">{data.openTasks} open tasks · {feed.length} tracked updates</p>
+            </Card>
+          </div>
+          <Card title="Session gauge" sub="Prefiled coverage across the desk">
+            <TickGauge value={numbered} max={Math.max(1, bills)} label="Numbered coverage" detail={`${numbered.toLocaleString()} of ${bills.toLocaleString()} · convenes ${formatDay(SESSION.convenes)}`} />
+          </Card>
+        </div>
+
+        <Card title="Desk activity" sub="Updates over the last 45 days">
+          <ActivityChart data={data.activity} fallback={funnel} />
+        </Card>
+
+        <Card title="Recent activity" sub="Latest desk updates" href="/changes" linkLabel="What changed" flush>
+          {data.recent.length === 0 && data.priority.length === 0 ? (
+            <EmptyState icon={Megaphone} title="Quiet so far">Updates on bills will show here as they land.</EmptyState>
+          ) : (
+            <div className="table-scroll">
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>Bill</th>
+                    <th>Update</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(data.recent.length ? data.recent : data.priority.map((bill) => ({
+                    id: bill.id,
+                    happened_at: new Date(),
+                    entity_label: billLabel(bill),
+                    summary: bill.title,
+                    field: "priority",
+                    action: "priority",
+                    bill_id: bill.id,
+                    bill_number: bill.bill_number,
+                    bdr_number: bill.bdr_number,
+                    title: bill.title,
+                  }))).map((row) => {
+                    const href = row.bill_number || row.bdr_number ? billHref({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" }) : "/changes";
+                    return (
+                      <tr key={row.id}>
+                        <td className="num">{formatWhen(row.happened_at)}</td>
+                        <td className="id"><Link href={href}>{row.entity_label || (row.bill_number || row.bdr_number ? billLabel({ bill_number: row.bill_number, bdr_number: row.bdr_number || "" }) : "Desk")}</Link></td>
+                        <td>{changeSentence(row.field, row.summary) || row.title || row.action}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
       </div>
 
       <div className="grid grid-2 section">

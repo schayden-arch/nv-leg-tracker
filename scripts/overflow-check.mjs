@@ -217,20 +217,9 @@ for (const width of widths) {
     if (width <= 700 && path === "/") {
       problems.push(...await page.evaluate(() => {
         const extra = [];
-        const lead = document.querySelector(".hero.desk .lead");
-        const credit = document.querySelector(".hero.desk .credit");
-        const frame = document.querySelector(".hero-frame");
-        if (!lead || !credit || !frame) extra.push("desk hero is missing its lead, credit, or photo");
-        else {
-          const leadBox = lead.getBoundingClientRect();
-          const creditBox = credit.getBoundingClientRect();
-          const frameBox = frame.getBoundingClientRect();
-          const w = Math.min(leadBox.right, creditBox.right) - Math.max(leadBox.left, creditBox.left);
-          const h = Math.min(leadBox.bottom, creditBox.bottom) - Math.max(leadBox.top, creditBox.top);
-          if (w > 1 && h > 1) extra.push("hero lead overlaps the photo credit");
-          if (frameBox.height > 161) extra.push(`hero photo is ${Math.round(frameBox.height)}px`);
-          if (creditBox.top < frameBox.bottom - 1) extra.push("photo credit is still inside the hero photo");
-        }
+        if (!document.querySelector(".bento-kpis .stat")) extra.push("dashboard is missing KPI cards");
+        if (!document.querySelector(".gauge")) extra.push("dashboard is missing the session gauge");
+        if (!document.querySelector(".page-head h1")) extra.push("dashboard is missing its page title");
         for (const el of document.querySelectorAll(".track-legend strong, .track-legend small, .track-foot span")) {
           const rect = el.getBoundingClientRect();
           const text = (el.textContent || "").replace(/\s+/g, " ").trim();
@@ -243,8 +232,10 @@ for (const width of widths) {
       problems.push(...await page.evaluate(() => {
         const extra = [];
         const row = document.querySelector("a.hearing-meta");
-        if (!row) extra.push("hearing row is missing");
-        else {
+        const emptyHearings = [...document.querySelectorAll("h2")].some((el) => (el.textContent || "").trim() === "Hearings")
+          && [...document.querySelectorAll("p.muted")].some((el) => (el.textContent || "").trim() === "No hearings yet.");
+        if (!row && !emptyHearings) extra.push("hearing row is missing");
+        else if (row) {
           let previous = -1;
           for (const child of row.querySelectorAll("strong, span, small")) {
             const box = child.getBoundingClientRect();

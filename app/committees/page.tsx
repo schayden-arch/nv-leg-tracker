@@ -9,7 +9,7 @@ export default async function CommitteesPage() {
   const committees = await listCommittees();
   return (
     <>
-      <PageHead eyebrow="84th Session" title="Committees" icon="landmark" sub={`${committees.length} standing and interim committees.`} />
+      <PageHead eyebrow="84th Session" title="Committees" icon="landmark" sub={`${committees.length} standing and interim committees.`} actions={<><Link className="btn btn-primary" href="/calendar">Calendar</Link><Link className="btn" href="/legislators">Legislators</Link></>} />
       <div className="grid-2">
         {committees.map((committee) => (
           <Link key={committee.id} href={`/committees/${committee.slug}`} className="card">

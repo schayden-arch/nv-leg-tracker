@@ -10,7 +10,7 @@ export default async function ProjectsPage() {
   const projects = await listProjects();
   return (
     <>
-      <PageHead eyebrow="Workspace" title="Projects" icon="folder" sub="Work that is bigger than one bill. Each project holds bills, a note, pages, and tasks." />
+      <PageHead eyebrow="Workspace" title="Projects" icon="folder" sub="Work that is bigger than one bill. Each project holds bills, a note, pages, and tasks." actions={<><Link className="btn btn-primary" href="/tasks">Tasks</Link><Link className="btn" href="/bills">Bills</Link></>} />
       <div className="project-grid">
         {projects.map((project) => (
           <Link key={project.id} href={`/projects/${project.id}`} className="project-card glass">

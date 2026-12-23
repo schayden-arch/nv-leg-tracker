@@ -10,11 +10,11 @@ import { formatWhen } from "@/lib/format";
 import type { ActivityDay, ActivityItem, ChangeFeedItem } from "@/lib/queries";
 
 const KINDS = [
-  { key: "status", name: "Status", color: "#6236ff" },
-  { key: "hearing", name: "Hearings", color: "#0284c7" },
-  { key: "vote", name: "Votes", color: "#d97706" },
-  { key: "news", name: "News", color: "#0f766e" },
-  { key: "notes", name: "Notes", color: "#db2777" },
+  { key: "status", name: "Status", color: "#18181b" },
+  { key: "hearing", name: "Hearings", color: "#4b5563" },
+  { key: "vote", name: "Votes", color: "#6b7280" },
+  { key: "news", name: "News", color: "#9ca3af" },
+  { key: "notes", name: "Notes", color: "#d1d5db" },
 ] as const;
 
 type Kind = (typeof KINDS)[number]["key"];

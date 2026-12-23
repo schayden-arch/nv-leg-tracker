@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Inbox, type LucideIcon } from "lucide-react";
+import { CountUp } from "@/components/count-up";
+import { Sparkline } from "@/components/sparkline";
 import { statusColor, POSITION_COLORS, PRIORITY_COLORS } from "@/lib/palette";
 import { MotionIcon, type MotionIconName } from "@/components/motion-icons";
 
@@ -18,7 +20,8 @@ export function PositionPill({ value }: { value: string | null | undefined }) {
 
 export function PriorityPill({ value }: { value: string | null | undefined }) {
   if (!value) return null;
-  return <span className="pill plain" style={{ ["--c" as string]: PRIORITY_COLORS[value] || "#94a3b8" }}>{value}</span>;
+  const rank = value === "High" ? "priority-high" : value === "Medium" ? "priority-medium" : value === "Low" ? "priority-low" : "priority-none";
+  return <span className={`pill plain ${rank}`} style={{ ["--c" as string]: PRIORITY_COLORS[value] || "#94a3b8" }}>{value}</span>;
 }
 
 export function PartyBadge({ party }: { party: string | null | undefined }) {
@@ -77,12 +80,40 @@ export function EmptyState({ icon: Icon = Inbox, title, children }: { icon?: Luc
   );
 }
 
-export function Stat({ icon: Icon, label, value, hint, glass = true }: { icon?: LucideIcon; label: string; value: React.ReactNode; hint?: string; glass?: boolean }) {
+export function TrendPill({ dir, children }: { dir: "up" | "down"; children: React.ReactNode }) {
+  return <span className={`trend ${dir === "up" ? "trend-up" : "trend-down"}`}>{dir === "up" ? "↑" : "↓"} {children}</span>;
+}
+
+export function Stat({
+  icon: Icon,
+  label,
+  value,
+  hint,
+  glass = false,
+  numeric,
+  suffix,
+  trend,
+  spark,
+}: {
+  icon?: LucideIcon;
+  label: string;
+  value: React.ReactNode;
+  hint?: string;
+  glass?: boolean;
+  numeric?: number;
+  suffix?: string;
+  trend?: { dir: "up" | "down"; label: string };
+  spark?: number[];
+}) {
   return (
     <div className={`stat ${glass ? "glass-strong" : "card"}`}>
-      <div className="label">{Icon ? <Icon /> : null}{label}</div>
-      <div className="value">{value}</div>
+      <div className="kpi-top">
+        <div className="label">{Icon ? <Icon /> : null}{label}</div>
+        {trend ? <TrendPill dir={trend.dir}>{trend.label}</TrendPill> : null}
+      </div>
+      <div className="value">{numeric != null ? <CountUp value={numeric} suffix={suffix} /> : value}</div>
       {hint ? <div className="hint">{hint}</div> : null}
+      {spark && spark.length ? <Sparkline points={spark} label={label} /> : null}
     </div>
   );
 }
