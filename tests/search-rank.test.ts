@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 const url = databaseUrl("nvleg_search");

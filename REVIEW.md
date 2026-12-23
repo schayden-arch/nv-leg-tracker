@@ -6,7 +6,7 @@ This note is for an outside code reviewer. The app is a private desk for one own
 
 The app is Next.js 15 (App Router, React 19) on managed Postgres. `cursor-app.json` sets `"database": "postgres"`. The platform creates the database and injects `DATABASE_URL` for the build and for the running app. Local development uses the same variable from `.env.local`. Names starting with `DATABASE_URL`, `POSTGRES_`, `PG`, and `NEON_` are reserved and must not be reused as custom secrets.
 
-`npm run build` does three things in order: compile the Next.js app, run `scripts/migrate.mjs`, then run `scripts/post-migrate.mjs`. Grok Build production does not set `APP_STAGE`, so those steps run on publish. `npm run start` and `instrumentation.ts` run the same idempotent bootstrap again if the process starts against a database that still needs it. Instrumentation logs a bootstrap failure and keeps serving; it does not throw, because a missing runtime script previously crashed every route with a raw 500. `GET /api/health` reports database connectivity and bill, legislator, committee, and signal counts.
+`npm run build` does three things in order: compile the Next.js app, run `scripts/migrate.mjs`, then run `scripts/post-migrate.mjs`. Grok Build production does not set `APP_STAGE`, so those steps run on publish. `instrumentation.ts` runs the same idempotent bootstrap when the process starts, once for each release: it records a `release:` row in `schema_migrations` and later starts skip it. Instrumentation logs a bootstrap failure and keeps serving; it does not throw, because a missing runtime script previously crashed every route with a raw 500. `GET /api/health` reports database connectivity and bill, legislator, committee, and signal counts.
 
 Migrations are the SQL files in `migrations/`, applied in filename order. The migrate script records each file in `schema_migrations` and takes advisory lock `84012027` so overlapping builds do not apply the same file twice. If the bill table is empty, the post migrate step imports `seed/` once. Later builds leave an existing bill table alone. Official photo URLs are filled only for legislators that still have none.
 
@@ -15,7 +15,9 @@ Main modules:
 - `app/` pages and route handlers
 - `lib/queries.ts` reads for the desk, the timeline, and the activity chart
 - `lib/ingest.ts` writes from the outside scan
-- `lib/auth.ts` wraps platform sign in
+- `lib/auth.ts` decides who gets in; `lib/session.ts`, `lib/password.ts`, `lib/login-actions.ts` and `lib/login-limit.ts` are the app's own sign in
+- `lib/suite.ts` lists the projects on the home screen
+- `app/globals.css` holds tokens and layout; `app/liquid.css` holds the glass, and `components/liquid-motion.tsx` its motion
 - `cursor/identity.ts` is the platform identity helper (do not edit it)
 - `lib/human.ts` lists fields the scan must not write
 - `lib/news/` fetches public feeds, matches bills, ranks sources, and applies the relevance filter
@@ -29,9 +31,9 @@ Pages a person opens: `/`, `/bills`, `/bills/[slug]`, `/legislators`, `/legislat
 
 Routes that require a signed in person: `GET /api/search`, `GET /api/news`, `GET /api/photos/[id]`, `POST /api/files`, `GET` and `DELETE /api/files/[id]`, `GET /api/reminders`, `GET /api/push/key`, `POST /api/push/subscribe`.
 
-`GET /api/health` reports database connectivity and bill, legislator, committee, and signal counts. It returns no secrets. The private app gate still requires sign-in before the route runs.
+`GET /api/health` reports database connectivity and bill, legislator, committee, and signal counts. It returns no secrets. It is open on a public app.
 
-Routes that require the scan token instead: `POST /api/ingest/bills`, `POST /api/ingest/legislators`, `POST /api/ingest/committees`, `POST /api/ingest/hearings`, `POST /api/ingest/signals`, `POST /api/ingest/social-posts`, `POST /api/ingest/news`, and `POST /api/jobs/fetch-news`.
+Routes that require the scan token instead: `POST /api/ingest/bills`, `POST /api/ingest/legislators`, `POST /api/ingest/committees`, `POST /api/ingest/hearings`, `POST /api/ingest/signals`, `POST /api/ingest/evaluations`, `POST /api/ingest/social-posts`, `POST /api/ingest/news`, and `POST /api/jobs/fetch-news`.
 
 The root layout calls `requirePerson()` before any page is rendered.
 
@@ -49,7 +51,7 @@ On a published app the platform sign in gate still sits in front of these routes
 
 ## Auth and data protections
 
-Sign in is platform identity. `lib/auth.ts` calls `requireIdentity` from `cursor/identity.ts` and accepts only `kind: "person"`. Any other identity, including an API key, is refused with HTTP 403. There is no password form in this repo. The published app should stay private, and the invite list should stay limited to the owner.
+`requirePerson()` in `lib/auth.ts` guards every page, read and write. It accepts the app's own signed session first, then a platform identity whose verified address is in `OWNER_EMAIL`. Anything else is refused, and with no `OWNER_EMAIL` nobody gets in. There is no guest view. The password is stored as a scrypt hash in `OWNER_PASSWORD_HASH`. A password changed inside the app is stored the same way in `owner_password` (`migrations/015_owner_password.sql`, `lib/credentials.ts`) and counts only while the secret it was chosen under is unchanged. The session is an HttpOnly, Secure cookie signed with `SESSION_SECRET` and tied to the current password. `migrations/014_login_attempts.sql` holds failed tries by hashed address: five lock that address for 15 minutes, sixty from anywhere lock password sign in for everyone. `app/layout.tsx` shows the sign in screen, and `requirePage()` stops a page from running on its own.
 
 Locally, when the process is not a published app, `cursor/identity.ts` uses the simulated viewer in `cursor/identity.dev.ts`. A deployed app does not take that path.
 
@@ -75,7 +77,7 @@ npm run import
 
 ## What a reviewer should check
 
-1. `cursor/identity.ts` is untouched. Every page goes through `requirePerson()` in `app/layout.tsx`. Every person API route calls `requirePerson()` itself. Ingest and `POST /api/jobs/fetch-news` call `authorized()` and do not treat a person session as enough.
+1. `cursor/identity.ts` is untouched. Every page goes through `requirePerson()` in `app/layout.tsx` and again in the page. Every person API route calls `requirePerson()` itself. Ingest and `POST /api/jobs/fetch-news` call `authorized()` and do not treat a person session as enough.
 2. `INGEST_TOKEN` is unset in `.env.example`, absent from git history, and absent from logs. An unset token fails closed (HTTP 401).
 3. Posting `notes`, `priority`, `position`, `tasks`, `projects`, `pages`, or `files` to any ingest route returns HTTP 400 and writes nothing. A batch reports the failed item without writing it.
 4. A sports, crime, entertainment, or national story with no Nevada government signal and no bill link is not stored. Linked bill coverage is kept. The Nevada Independent still leads the global feed.

@@ -1,5 +1,5 @@
 import { IdentityError } from "@/cursor/identity";
-import { requireReader } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import { buildIcs } from "@/lib/ics";
 import { calendarExport } from "@/lib/queries";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    await requireReader();
+    await requirePerson();
   } catch (error) {
     if (error instanceof IdentityError) return Response.json({ error: "unauthorized" }, { status: error.status });
     throw error;

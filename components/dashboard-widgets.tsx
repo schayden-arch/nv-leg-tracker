@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { IssueBars, PartyDonut, SponsorBarList, StatusFunnel } from "@/components/charts";
+import { IssueBars, SponsorBarList, StatusFunnel } from "@/components/bars";
+import { PartyDonut } from "@/components/lazy-charts";
 
 function useGo() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export function DeskTabs({ today, insights }: { today: React.ReactNode; insights
   return (
     <div className="stack">
       <div className="segmented" role="tablist" aria-label="Dashboard">
-        <button type="button" role="tab" aria-selected={tab === "today"} className={tab === "today" ? "on" : ""} onClick={() => setTab("today")}>Today</button>
+        <button type="button" role="tab" aria-selected={tab === "today"} className={tab === "today" ? "on" : ""} onClick={() => setTab("today")}>Activity</button>
         <button type="button" role="tab" aria-selected={tab === "insights"} className={tab === "insights" ? "on" : ""} onClick={() => setTab("insights")}>Insights</button>
       </div>
       {tab === "today" ? today : insights}

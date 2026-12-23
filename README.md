@@ -8,7 +8,15 @@ Do not publish this app until the owner says so. Nothing here is live.
 
 Next.js and Postgres. Grok Build provisions the database when this repo is published, because `cursor-app.json` asks for Postgres and `npm run build` applies `migrations/`. The published app reads `DATABASE_URL` from the platform. Locally the same code uses a Postgres URL in `.env.local`.
 
-Sign-in is Grok Build's app identity helper in `cursor/identity.ts`. Pages call `requireIdentity`. There is no password form. A published private app admits only the people invited in the Apps dashboard. Leave that list at the owner.
+The app has its own sign in screen, and nothing opens without it: no page, no read route, no export. It needs three app secrets.
+
+1. Run `node scripts/hash-password.mjs` and type a new password. It prints `OWNER_PASSWORD_HASH` and `SESSION_SECRET`.
+2. Save both as app secrets, plus `OWNER_EMAIL` with the address you sign in with.
+3. Publish.
+
+Until all three are set, the published app shows a locked screen that says so. Five wrong tries lock an address for 15 minutes. Once signed in, **Change password** sets a new one inside the app and signs other devices out. If it is lost, put a new `OWNER_PASSWORD_HASH` in the secrets and publish: that always replaces the one chosen in the app. Changing `SESSION_SECRET` signs every device out. A Grok Build viewer whose verified address is in `OWNER_EMAIL` also gets in, through `cursor/identity.ts`. Local development opens without a sign in; set `REQUIRE_LOGIN=1` to see the screen.
+
+After sign in, `/` is the home screen with your projects. Bill Desk is the first and opens at `/desk`. To add another, follow the note at the top of `lib/suite.ts`.
 
 The ingest API is separate. Scanners send `Authorization: Bearer $INGEST_TOKEN`. See [API.md](API.md). Position, priority, and bill notes live on `bill_stances`. Ingest has no writer for that table.
 

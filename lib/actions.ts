@@ -89,7 +89,7 @@ export async function saveStance(formData: FormData) {
   });
   if (!row) return;
   revalidatePath(billHref(row));
-  revalidatePath("/");
+  revalidatePath("/desk");
   revalidatePath("/bills");
   revalidatePath("/changes");
   });
@@ -141,7 +141,7 @@ export async function setStanceField(billId: string, field: "position" | "priori
   });
   if (!row) return;
   revalidatePath(billHref(row));
-  revalidatePath("/");
+  revalidatePath("/desk");
   revalidatePath("/bills");
   revalidatePath("/changes");
   });
@@ -264,11 +264,37 @@ export async function addBillSlugToList(slug: string, name: string) {
   });
 }
 
+/** A tagged bill is a tracked bill, so both show up under Tracked. */
+async function track(client: Pick<pg.PoolClient, "query">, billId: string) {
+  const list = await client.query("insert into watchlists (name) values ('Tracked') on conflict (name) do update set name = watchlists.name returning id");
+  await client.query("insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing", [list.rows[0].id, billId]);
+}
+
+/** One tap tracking. Turning it off also takes the bill out of the owner's tags, and returns them for Undo. */
+export async function setTracked(billId: string, on: boolean, restore: string[] = []) {
+  return run(async () => {
+  await requirePerson();
+  const removed = await withTx(async (client) => {
+    if (on) {
+      await track(client, billId);
+      for (const id of restore) await client.query("insert into watchlist_bills (watchlist_id, bill_id) select id, $2 from watchlists where id = $1 on conflict do nothing", [id, billId]);
+      return [];
+    }
+    const gone = await client.query("delete from watchlist_bills where bill_id = $1 returning watchlist_id", [billId]);
+    return gone.rows.map((row) => row.watchlist_id as string);
+  });
+  const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [billId]);
+  if (bill.rows[0]) revalidatePath(billHref(bill.rows[0]));
+  revalidatePath("/bills");
+  return { removed };
+  });
+}
+
 export async function createList(name: string, billId: string) {
   return run(async () => {
   await requirePerson();
   const label = name.trim();
-  if (!label || !billId) throw new Error("Name the list");
+  if (!label || !billId) throw new Error("Name the tag");
   const saved = await withTx(async (client) => {
     const created = await client.query(
       `insert into watchlists (name) values ($1)
@@ -280,6 +306,7 @@ export async function createList(name: string, billId: string) {
       "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
       [created.rows[0].id, billId],
     );
+    await track(client, billId);
     return created.rows[0];
   });
   const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [billId]);
@@ -298,6 +325,7 @@ export async function setWatch(billId: string, watchlistId: string, on: boolean)
       "insert into watchlist_bills (watchlist_id, bill_id) values ($1, $2) on conflict do nothing",
       [watchlistId, billId],
     );
+    await track(db, billId);
   } else {
     await db.query("delete from watchlist_bills where watchlist_id = $1 and bill_id = $2", [watchlistId, billId]);
   }

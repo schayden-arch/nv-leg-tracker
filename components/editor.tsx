@@ -14,6 +14,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { CheckSquare, Heading2, List, ListOrdered, Minus, Table as TableIcon } from "lucide-react";
 import { draftKey, noteFingerprint, retryDelay, safeMentionHref } from "@/lib/note-save";
+import { onBeforeMove } from "@/lib/pending-saves";
 import { useSave } from "@/components/toaster";
 import { restoreDocument, saveDocument } from "@/lib/workspace-actions";
 
@@ -223,6 +224,11 @@ export function NoteEditor({
 
   flushRef.current = flush;
 
+  useEffect(() => onBeforeMove(async () => {
+    await flushRef.current();
+    return !pending.current;
+  }), []);
+
   useEffect(() => {
     const run = () => { void flushRef.current(); };
     const onHide = () => {
@@ -287,17 +293,17 @@ export function NoteEditor({
     setState("saved");
   }
 
-  const status = state === "saving" ? "Saving…" : state === "retrying" ? "Not saved, retrying" : state === "saved" && when ? `Saved ${new Date(when).toLocaleString()}` : "Autosave";
+  const status = state === "saving" ? "Saving" : state === "retrying" ? "Not saved, retrying" : state === "saved" && when ? `Saved ${new Date(when).toLocaleString()}` : "Saves as you type";
 
   return (
     <div className="note-editor">
       <div className="note-toolbar">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 /></button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().toggleBulletList().run()}><List /></button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().toggleOrderedList().run()}><ListOrdered /></button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().toggleTaskList().run()}><CheckSquare /></button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon /></button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Heading" title="Heading" onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Bulleted list" title="Bulleted list" onClick={() => editor?.chain().focus().toggleBulletList().run()}><List /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Numbered list" title="Numbered list" onClick={() => editor?.chain().focus().toggleOrderedList().run()}><ListOrdered /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Checklist" title="Checklist" onClick={() => editor?.chain().focus().toggleTaskList().run()}><CheckSquare /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Table" title="Table" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon /></button>
+        <button type="button" className="btn btn-ghost btn-sm" aria-label="Divider" title="Divider" onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus /></button>
         <span className="spacer" />
         <span className="faint note-status">{status}</span>
       </div>

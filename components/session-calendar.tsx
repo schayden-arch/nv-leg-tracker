@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { clip, dayKey, marksFor, monthGrid, monthOf, type CalDeadline, type CalHearing, type CalTask } from "@/lib/calendar";
-import { billHref, billLabel, formatWhen, hearingDay, pacificToday } from "@/lib/format";
+import { billHref, billLabel, formatDay, formatWhen, hearingDay, pacificToday } from "@/lib/format";
 
 export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalHearing[]; deadlines: CalDeadline[]; tasks: CalTask[] }) {
   const today = pacificToday();
   const opening = monthOf(today);
   const [cursor, setCursor] = useState(opening);
+  const [turn, setTurn] = useState("");
   const [selected, setSelected] = useState(today);
   const cells = monthGrid(cursor.year, cursor.month, today);
   const marks = useMemo(() => marksFor(hearings, deadlines, tasks, hearingDay), [hearings, deadlines, tasks]);
@@ -20,6 +21,7 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
   const phoneDays = cells.filter((cell) => !cell.muted && (marks.get(cell.key) || []).length > 0);
 
   function shift(by: number) {
+    setTurn(by > 0 ? "turn-next" : "turn-back");
     const next = new Date(cursor.year, cursor.month + by, 1);
     setCursor({ year: next.getFullYear(), month: next.getMonth() });
   }
@@ -29,11 +31,11 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
       <div className="card cal-month">
         <div className="cal-nav">
           <button type="button" className="btn btn-sm" onClick={() => shift(-1)}>Previous</button>
-          <strong>{label}</strong>
+          <strong key={label} className={turn}>{label}</strong>
           <button type="button" className="btn btn-sm" onClick={() => { const now = monthOf(pacificToday()); setCursor(now); setSelected(pacificToday()); }}>Today</button>
           <button type="button" className="btn btn-sm" onClick={() => shift(1)}>Next</button>
         </div>
-        <div className="cal-grid">
+        <div className={`cal-grid ${turn}`} key={monthPrefix}>
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => <div key={day} className="cal-head">{day}</div>)}
           {cells.map((cell) => {
             const dayMarks = marks.get(cell.key) || [];
@@ -53,18 +55,18 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
           <h2>This month</h2>
           {phoneDays.length === 0 ? <p className="muted">Nothing scheduled this month.</p> : phoneDays.map((cell) => (
             <div key={cell.key}>
-              <h3>{cell.key}{cell.today ? " · Today" : ""}</h3>
+              <h3>{formatDay(cell.key)}{cell.today ? " · Today" : ""}</h3>
               <DayList hearings={hearings.filter((hearing) => hearingDay(hearing) === cell.key)} deadlines={deadlines.filter((item) => item.deadline_date.slice(0, 10) === cell.key)} tasks={tasks.filter((task) => task.due?.slice(0, 10) === cell.key)} />
             </div>
           ))}
         </section>
         <section className="card day-agenda">
-          <h2>{selected === today ? "Today" : selected}</h2>
+          <h2>{selected === today ? "Today" : formatDay(selected)}</h2>
           <DayList hearings={dayHearings} deadlines={dayDeadlines} tasks={dayTasks} />
         </section>
         <section className="card">
           <h2>Deadlines</h2>
-          <ul className="list">{deadlines.map((item) => <li key={item.name} className="list-row"><span className="main-text"><strong>{item.name}</strong><small>{item.deadline_date}</small></span></li>)}</ul>
+          <ul className="list">{deadlines.map((item) => <li key={item.name} className="list-row"><span className="main-text"><strong>{item.name}</strong><small>{formatDay(item.deadline_date)}</small></span></li>)}</ul>
         </section>
       </div>
     </div>

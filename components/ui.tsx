@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Inbox, type LucideIcon } from "lucide-react";
 import { CountUp } from "@/components/count-up";
-import { Sparkline } from "@/components/sparkline";
 import { statusColor, POSITION_COLORS, PRIORITY_COLORS } from "@/lib/palette";
 import { MotionIcon, type MotionIconName } from "@/components/motion-icons";
 
@@ -80,42 +79,31 @@ export function EmptyState({ icon: Icon = Inbox, title, children }: { icon?: Luc
   );
 }
 
-export function TrendPill({ dir, children }: { dir: "up" | "down"; children: React.ReactNode }) {
-  return <span className={`trend ${dir === "up" ? "trend-up" : "trend-down"}`}>{dir === "up" ? "↑" : "↓"} {children}</span>;
-}
-
 export function Stat({
   icon: Icon,
   label,
   value,
   hint,
-  glass = false,
+  href,
   numeric,
   suffix,
-  trend,
-  spark,
 }: {
   icon?: LucideIcon;
   label: string;
   value: React.ReactNode;
   hint?: string;
-  glass?: boolean;
+  href?: string;
   numeric?: number;
   suffix?: string;
-  trend?: { dir: "up" | "down"; label: string };
-  spark?: number[];
 }) {
-  return (
-    <div className={`stat ${glass ? "glass-strong" : "card"}`}>
-      <div className="kpi-top">
-        <div className="label">{Icon ? <Icon /> : null}{label}</div>
-        {trend ? <TrendPill dir={trend.dir}>{trend.label}</TrendPill> : null}
-      </div>
+  const body = (
+    <>
+      <div className="label">{Icon ? <Icon /> : null}{label}</div>
       <div className="value">{numeric != null ? <CountUp value={numeric} suffix={suffix} /> : value}</div>
       {hint ? <div className="hint">{hint}</div> : null}
-      {spark && spark.length ? <Sparkline points={spark} label={label} /> : null}
-    </div>
+    </>
   );
+  return href ? <Link href={href} className="stat lg-glass">{body}</Link> : <div className="stat lg-glass">{body}</div>;
 }
 
 export function PageHead({ eyebrow, title, sub, actions, icon }: { eyebrow?: string; title: string; sub?: React.ReactNode; actions?: React.ReactNode; icon?: MotionIconName }) {

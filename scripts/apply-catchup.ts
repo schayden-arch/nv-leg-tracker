@@ -48,4 +48,5 @@ const summary = {
 };
 console.log(JSON.stringify(summary));
 await getPool().end();
-if (failedCount(legislators) || failedCount(committees) || failedCount(bills) || failedCount(signals) || text.failed) process.exit(1);
+if (failedCount(legislators) || failedCount(committees) || failedCount(bills) || failedCount(signals)) process.exit(1);
+// Bill text that did not download is picked up by the bill text job, so it does not fail the seed.

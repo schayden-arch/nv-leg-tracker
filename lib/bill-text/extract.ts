@@ -16,7 +16,10 @@ function standardFonts(): string {
 
 export async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount: number; lines: BillLine[] }> {
   const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as typeof import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = workerSrc();
+  // Handing over the worker module, not a path, means the published copy always carries it.
+  const shared = globalThis as { pdfjsWorker?: unknown };
+  shared.pdfjsWorker ??= await import("pdfjs-dist/legacy/build/pdf.worker.mjs" as string).catch(() => undefined);
+  if (!shared.pdfjsWorker) pdfjs.GlobalWorkerOptions.workerSrc = workerSrc();
   const data = new Uint8Array(bytes.byteLength);
   data.set(bytes);
   const task = pdfjs.getDocument({

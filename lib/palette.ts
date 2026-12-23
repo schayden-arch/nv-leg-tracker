@@ -1,17 +1,19 @@
+// Status moves from violet (on its way) to green (made it). Blue and red are left to the
+// parties, so a bill's stage never reads as a side.
 export const STATUS_COLORS: Record<string, string> = {
-  BDR: "#d1d5db",
-  Prefiled: "#9ca3af",
-  Introduced: "#6b7280",
-  "In Committee": "#4b5563",
-  "Passed Committee": "#374151",
-  "Passed House of Origin": "#1f2937",
-  "In Second House": "#18181b",
-  "Passed Both": "#111827",
-  Enrolled: "#374151",
-  Signed: "#059669",
-  Vetoed: "#e11d48",
-  Died: "#9ca3af",
-  Withdrawn: "#6b7280",
+  BDR: "#a3abbd",
+  Prefiled: "#a594f9",
+  Introduced: "#8672f5",
+  "In Committee": "#5b3df5",
+  "Passed Committee": "#0e8f9c",
+  "Passed House of Origin": "#0d9488",
+  "In Second House": "#0b8a6f",
+  "Passed Both": "#059669",
+  Enrolled: "#15803d",
+  Signed: "#166534",
+  Vetoed: "#be123c",
+  Died: "#9f5566",
+  Withdrawn: "#94a3b8",
 };
 
 export const PARTY_COLORS: Record<string, string> = {
@@ -35,7 +37,7 @@ export const SENTIMENT_COLORS: Record<string, string> = {
 export const POSITION_COLORS: Record<string, string> = {
   Support: "#059669",
   Oppose: "#e11d48",
-  Watch: "#18181b",
+  Watch: "#5b3df5",
   Neutral: "#64748b",
   Undecided: "#d97706",
   Unset: "#cbd5e1",

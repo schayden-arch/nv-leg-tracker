@@ -1,5 +1,4 @@
 import { IMAGES, type ImageCredit } from "@/lib/credits";
-import { MotionIcon } from "@/components/motion-icons";
 
 export function Credit({ image }: { image: ImageCredit }) {
   return (
@@ -19,7 +18,6 @@ export function Hero({
   title,
   lead,
   compact,
-  desk,
   children,
   aside,
 }: {
@@ -28,7 +26,6 @@ export function Hero({
   title: string;
   lead?: React.ReactNode;
   compact?: boolean;
-  desk?: boolean;
   children?: React.ReactNode;
   aside?: React.ReactNode;
 }) {
@@ -40,22 +37,14 @@ export function Hero({
       <div className="hero-inner">
         <div className="hero-copy">
           {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
-          <h1><MotionIcon name="layout" active />{title}</h1>
+          <h1>{title}</h1>
           {lead ? <p className="lead">{lead}</p> : null}
-          {children}
         </div>
         {aside}
+        {children}
       </div>
     </>
   );
-  if (desk) {
-    return (
-      <section className="hero desk">
-        <div className="hero-frame">{photo}</div>
-        <Credit image={meta} />
-      </section>
-    );
-  }
   return (
     <section className={`hero ${compact ? "compact" : ""}`}>
       {photo}

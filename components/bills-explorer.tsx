@@ -1,26 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
-import { IssueBars, PartyDonut, StatusFunnel } from "@/components/charts";
+import { IssueBars, StatusFunnel } from "@/components/bars";
+import { PartyDonut } from "@/components/lazy-charts";
 import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
 import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilters, filtersToQuery, groupBills, nextHearing, NO_SPONSOR, sortBills, UNSET, type BillFilters, type BoardGroup, type ExplorerView, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
-import { billHref, billLabel, formatDay, pacificToday, STATUS_ORDER } from "@/lib/format";
+import { billHref, billLabel, formatDay, pacificToday, plural, STATUS_ORDER } from "@/lib/format";
 import { cardPositionLine, filterBarSlots, phoneBillCard, PHONE_MAX, usePhone } from "@/lib/mobile";
 import { Popover } from "@/components/popover";
 import { MotionIcon } from "@/components/motion-icons";
+import { TagFilter } from "@/components/tag-filter";
 import { useSave } from "@/components/toaster";
 import { STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { loadTimeline } from "@/lib/actions";
 import { POSITIONS as STORED_POSITIONS, PRIORITIES as STORED_PRIORITIES } from "@/lib/constants";
+import { lastStop, leaveTrail, takeReturn, trailLabel } from "@/lib/bill-trail";
 import { FILTER_DEBOUNCE_MS, visibleWindow } from "@/lib/window-rows";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
 type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
+const GROUP_NAMES: Record<string, string> = { tag: "issue", rtype: "requester", fiscal: "fiscal note" };
 const POSITIONS = [...STORED_POSITIONS, UNSET];
 const PRIORITIES = [...STORED_PRIORITIES, UNSET];
 
@@ -134,6 +138,44 @@ export function BillsExplorer({
   const issueData = tags.map((tag) => ({ tag: tag.name, n: tagCounts.get(tag.name) || 0 })).filter((item) => item.n).sort((a, b) => b.n - a.n);
   const active = views.find((saved) => saved.id === activeId) || null;
 
+  // Opening a bill remembers this list and its order, so the bill page can step through it and come back.
+  function remember(event: ReactMouseEvent) {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href^='/bills/']");
+    if (!link) return;
+    const at = link.getAttribute("href") || "";
+    const field = boardGroup(group);
+    const inOrder = view === "table"
+      ? groupBills(rows, group, labels).flatMap((bucket) => bucket.rows)
+      : view === "kanban" ? boardColumns(field).flatMap((column) => rows.filter((bill) => boardValue(bill, field) === column)) : rows;
+    leaveTrail({
+      href: `${window.location.pathname}${window.location.search}`,
+      label: active?.name || trailLabel(filters, labels, watchlists.find((item) => item.id === filters.list)?.name),
+      stops: inOrder.map(href),
+      at,
+    });
+  }
+
+  const [returning, setReturning] = useState<string | null>(null);
+  useEffect(() => {
+    setReturning(takeReturn());
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setReturning(lastStop());
+      router.refresh();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [router]);
+  const root = useRef<HTMLDivElement>(null);
+  const revealed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!returning || revealed.current === returning) return;
+    revealed.current = returning;
+    return revealBill(root.current, returning, rows.findIndex((bill) => href(bill) === returning), rows.length, () => { setReturning(null); revealed.current = null; });
+  // Runs once per return. The list may still be drawing, and revealBill waits for the row.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returning]);
+
   function loadView(saved: (typeof views)[number]) {
     const config = saved.config || {};
     const nextView = config.view || (saved.viewType as ExplorerView) || "table";
@@ -150,6 +192,16 @@ export function BillsExplorer({
     write(nextFilters, nextView, nextSort, nextDir, nextGroup);
   }
 
+  // The table heading sticks right under the filter bar, whatever height the bar wraps to.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = bar.current;
+    if (!node) return;
+    const watch = new ResizeObserver(() => root.current?.style.setProperty("--bar-h", `${node.offsetHeight}px`));
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, []);
+
   async function runBulk(kind: "priority" | "position" | "list" | "task", value: string) {
     if (!value || selected.length === 0) return;
     if (kind === "priority" || kind === "position") {
@@ -159,15 +211,15 @@ export function BillsExplorer({
         return next;
       });
     }
-    await save(kind === "task" ? "Task" : kind === "list" ? "List" : kind === "priority" ? "Priority" : "Position", () => bulkBills(selected, kind, value));
+    await save(kind === "task" ? "Task" : kind === "list" ? "Tag" : kind === "priority" ? "Priority" : "Position", () => bulkBills(selected, kind, value));
     setSelected([]);
     setTaskTitle("");
     router.refresh();
   }
 
   return (
-    <div>
-      <div className="filterbar" data-slots={filterBarSlots(phone ? PHONE_MAX : 1440).join(" ")}>
+    <div ref={root} onClickCapture={remember}>
+      <div className="filterbar" ref={bar} data-slots={filterBarSlots(phone ? PHONE_MAX : 1440).join(" ")}>
         <label className="search-trigger">
           <Search size={15} />
           <input className="input" placeholder="Filter this list" value={draft} onChange={(event) => setDraft(event.target.value)} aria-label="Filter this list" />
@@ -184,7 +236,7 @@ export function BillsExplorer({
             {STATUS_ORDER.map((item) => <Check key={`sheet-${item}`} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
             <p className="faint">Group</p>
             <select className="select" aria-label="Group" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
+              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
             </select>
             <div className="segmented">
               <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
@@ -215,7 +267,7 @@ export function BillsExplorer({
           <label className="field">
             <span>List</span>
             <select className="select" value={filters.list} onChange={(event) => update({ ...filters, list: event.target.value })}>
-              <option value="">Any list</option>
+              <option value="">Any tag</option>
               {watchlists.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.n})</option>)}
             </select>
           </label>
@@ -225,7 +277,7 @@ export function BillsExplorer({
           <label className="field">
             <span className="sr">Group</span>
             <select className="select" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${item}`}</option>)}
+              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
             </select>
           </label>
           <div className="segmented spacer-left">
@@ -237,6 +289,7 @@ export function BillsExplorer({
         </div>
       </div>
       <div className="row wrap view-save">
+        <TagFilter tags={watchlists} value={filters.list} all="" onChange={(id) => update({ ...filters, list: id })} />
         {views.map((saved) => (
           <button key={saved.id} type="button" className={saved.id === activeId ? "chip on watch-chip" : "chip watch-chip"} onClick={() => loadView(saved)}><MotionIcon name="star" active={saved.id === activeId} />{saved.name}</button>
         ))}
@@ -250,7 +303,7 @@ export function BillsExplorer({
           <input className="input" name="name" placeholder="Save this view" value={name} onChange={(event) => setName(event.target.value)} aria-label="View name" />
           <button className="btn btn-sm" type="submit">Save</button>
         </form>
-        <span className="faint spacer-left">{rows.length.toLocaleString()} bills</span>
+        <span className="faint spacer-left">{plural(rows.length, "bill")}</span>
       </div>
       {view === "table" ? (
         <div className={charts ? "charts-desktop grid-3 open" : "charts-desktop grid-3"}>
@@ -270,8 +323,8 @@ export function BillsExplorer({
             <option value="">Set position</option>
             {POSITIONS.filter((item) => item !== UNSET).map((item) => <option key={item}>{item}</option>)}
           </select>
-          <select className="select" aria-label="Add to list" defaultValue="" onChange={(event) => { const value = event.target.value; event.target.value = ""; void runBulk("list", value); }}>
-            <option value="">Add to list</option>
+          <select className="select" aria-label="Track or tag" defaultValue="" onChange={(event) => { const value = event.target.value; event.target.value = ""; void runBulk("list", value); }}>
+            <option value="">Track or tag</option>
             {watchlists.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
           <input className="input" value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Task title" aria-label="Task title" />
@@ -326,51 +379,112 @@ function FilterMenu({ name, label, count, open, setOpen, end = false, children }
   );
 }
 
-const CARD_ROW = 148;
-const TABLE_ROW = 46;
+/**
+ * Brings a bill back into view. Long lists draw only the rows near the screen, so this jumps to
+ * where the row should be, lets the list draw, and then settles on the row itself.
+ */
+function revealBill(root: HTMLElement | null, target: string, index: number, count: number, done: () => void): () => void {
+  let frame = 0;
+  let calm = 0;
+  let turns = 0;
+  let last = Number.NaN;
+  const finish = (row?: HTMLElement) => {
+    if (row) {
+      row.classList.add("came-back");
+      window.setTimeout(() => row.classList.remove("came-back"), 2200);
+    }
+    done();
+  };
+  const look = () => {
+    turns += 1;
+    const row = [...(root?.querySelectorAll<HTMLElement>("[data-bill]") || [])].find((node) => node.dataset.bill === target && node.getClientRects().length > 0);
+    if (row) {
+      row.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      const top = Math.round(row.getBoundingClientRect().top);
+      calm = top === last ? calm + 1 : 0;
+      last = top;
+      if (calm >= 3 || turns > 60) return finish(row);
+    } else {
+      const list = [...(root?.querySelectorAll<HTMLElement>("[data-list]") || [])].find((node) => node.getClientRects().length > 0);
+      if (index < 0 || !list || turns > 60) return finish();
+      const box = list.getBoundingClientRect();
+      window.scrollTo({ top: box.top + window.scrollY + (box.height * index) / Math.max(1, count) - window.innerHeight / 2, behavior: "instant" });
+    }
+    frame = requestAnimationFrame(look);
+  };
+  frame = requestAnimationFrame(look);
+  return () => cancelAnimationFrame(frame);
+}
 
-function useSlice(count: number, rowPx: number, node: RefObject<HTMLElement | null>) {
-  const [range, setRange] = useState(() => visibleWindow(count, 0, 0, 900, rowPx));
+// Typical heights, used only for rows that have not been drawn yet.
+const CARD_ROW = 167;
+const TABLE_ROW = 68;
+const DRAW_AHEAD = 18;
+
+function useSlice(keys: string[], rowPx: number, node: RefObject<HTMLElement | null>) {
+  const count = keys.length;
+  const [range, setRange] = useState(() => visibleWindow(count, 0, 0, 900, rowPx, DRAW_AHEAD));
+  const sizes = useRef(new Map<string, number>());
+
   useEffect(() => {
+    let frame = 0;
+    let width = 0;
+    const sizeOf = (index: number) => sizes.current.get(keys[index]);
     const measure = () => {
+      frame = 0;
       const el = node.current;
       if (!el || getComputedStyle(el).display === "none") return;
+      if (width !== el.clientWidth) { if (width) sizes.current.clear(); width = el.clientWidth; }
+      for (const row of el.querySelectorAll<HTMLElement>("[data-row]")) {
+        if (!sizes.current.has(row.dataset.row!)) sizes.current.set(row.dataset.row!, row.getBoundingClientRect().height + (parseFloat(getComputedStyle(row.parentElement!).rowGap) || 0));
+      }
       const listTop = el.getBoundingClientRect().top + window.scrollY;
-      const next = visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx);
-      setRange((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+      const near = visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx, 5, sizeOf);
+      // Draw a new batch only when the edge of the last one comes near.
+      setRange((prev) => (near.start >= prev.start && near.end <= prev.end && prev.end <= count ? prev : visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx, DRAW_AHEAD, sizeOf)));
     };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
-    window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
     return () => {
-      window.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
     };
-  }, [count, rowPx, node]);
-  return range;
+  }, [keys, count, rowPx, node]);
+
+  const space = (from: number, to: number) => {
+    let total = 0;
+    for (let index = from; index < to; index += 1) total += sizes.current.get(keys[index]) ?? rowPx;
+    return total;
+  };
+  return { ...range, before: space(0, range.start), after: space(range.end, count) };
 }
 
 function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle, onToggleAll }: { rows: ExplorerBill[]; group: GroupKey; labels: Record<string, string>; sort: SortKey; dir: SortDir; selected: string[]; onSort: (sort: SortKey) => void; onToggle: (id: string) => void; onToggleAll: () => void }) {
-  const groups = groupBills(rows, group, labels);
+  const groups = useMemo(() => groupBills(rows, group, labels), [rows, group, labels]);
   const lines = useMemo(() => {
-    const out: Array<{ kind: "group"; key: string; label: string; n: number } | { kind: "bill"; bill: ExplorerBill }> = [];
+    const out: Array<{ kind: "group"; key: string; label: string; n: number } | { kind: "bill"; key: string; bill: ExplorerBill }> = [];
     for (const bucket of groups) {
       if (group !== "none") out.push({ kind: "group", key: bucket.key, label: bucket.label, n: bucket.rows.length });
-      for (const bill of bucket.rows) out.push({ kind: "bill", bill });
+      for (const bill of bucket.rows) out.push({ kind: "bill", key: group === "none" ? bill.id : `${bucket.key}-${bill.id}`, bill });
     }
     return out;
   }, [groups, group]);
   const cardsRef = useRef<HTMLUListElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const cards = useSlice(rows.length, CARD_ROW, cardsRef);
-  const table = useSlice(lines.length, TABLE_ROW, tableRef);
+  const cardKeys = useMemo(() => rows.map((bill) => bill.id), [rows]);
+  const lineKeys = useMemo(() => lines.map((line) => (line.kind === "group" ? `g-${line.key}` : line.key)), [lines]);
+  const cards = useSlice(cardKeys, CARD_ROW, cardsRef);
+  const table = useSlice(lineKeys, TABLE_ROW, tableRef);
   const cardRows = rows.slice(cards.start, cards.end);
   const tableLines = lines.slice(table.start, table.end);
   const head = (key: SortKey, label: string) => <th><button type="button" className="sort" onClick={() => onSort(key)}>{label}{sort === key ? (dir === "asc" ? " ↑" : " ↓") : ""}</button></th>;
   return (
     <>
-      <ul className="bill-cards" ref={cardsRef}>
-        {cards.start > 0 ? <li className="v-pad" style={{ ["--span" as string]: `${cards.start * CARD_ROW}px` }} /> : null}
+      <ul className="bill-cards" ref={cardsRef} data-list="">
+        {cards.start > 0 ? <li className="v-pad" style={{ ["--span" as string]: `${cards.before}px` }} /> : null}
         {cardRows.map((bill) => {
           const card = phoneBillCard({
             number: billLabel({ bill_number: bill.num, bdr_number: bill.bdr }),
@@ -381,18 +495,18 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
           });
           const position = cardPositionLine(card.position);
           return (
-            <li key={bill.id} className="card bill-card">
+            <li key={bill.id} data-row={bill.id} data-bill={href(bill)} className="card bill-card">
               <a className="bill-card-number" href={href(bill)}>{card.number}</a>
               <p className="bill-card-title">{card.title}</p>
               <p className="bill-card-status"><StatusPill status={card.status} /></p>
-              <p className="bill-card-hearing">Next hearing {card.nextHearing}</p>
+              <p className="bill-card-hearing">{nextHearing(bill) ? `Next hearing ${card.nextHearing}` : "No hearing set"}</p>
               {position ? <p className="bill-card-position">{position}</p> : null}
             </li>
           );
         })}
-        {cards.end < rows.length ? <li className="v-pad" style={{ ["--span" as string]: `${(rows.length - cards.end) * CARD_ROW}px` }} /> : null}
+        {cards.end < rows.length ? <li className="v-pad" style={{ ["--span" as string]: `${cards.after}px` }} /> : null}
       </ul>
-      <div className="card flush data-scroll table-pin" ref={tableRef}>
+      <div className="card flush data-scroll table-pin" ref={tableRef} data-list="">
         <table className="data explorer">
           <colgroup>
             <col className="col-check" /><col className="col-num" /><col className="col-title" /><col className="col-status" /><col className="col-sponsor" /><col className="col-committee" /><col className="col-hearing" /><col className="col-changed" /><col className="col-priority" /><col className="col-position" />
@@ -404,24 +518,24 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
             </tr>
           </thead>
           <tbody>
-            {table.start > 0 ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.start * TABLE_ROW}px` }} /></tr> : null}
+            {table.start > 0 ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.before}px` }} /></tr> : null}
             {tableLines.map((line) => line.kind === "group" ? (
-              <tr key={`g-${line.key}`} className="group-row"><td colSpan={10}>{line.label} · {line.n}</td></tr>
+              <tr key={`g-${line.key}`} data-row={`g-${line.key}`} className="group-row"><td colSpan={10}>{line.label} · {line.n}</td></tr>
             ) : (
-              <tr key={line.bill.id}>
+              <tr key={line.key} data-row={line.key} data-bill={href(line.bill)}>
                 <td className="check-cell"><input type="checkbox" aria-label={`Select ${billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}`} checked={selected.includes(line.bill.id)} onChange={() => onToggle(line.bill.id)} /></td>
                 <td className="num"><a className="row-link" href={href(line.bill)}>{billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}</a></td>
                 <td>{line.bill.title || "Untitled"}</td>
                 <td><StatusPill status={line.bill.status} /></td>
-                <td>{line.bill.sponsor ? <span className="row"><Avatar id={line.bill.sponsorId} name={line.bill.sponsor} party={line.bill.party} hasPhoto={line.bill.photo} size="sm" /><span>{line.bill.sponsor}</span></span> : <span className="faint">—</span>}</td>
-                <td>{line.bill.committee || "—"}</td>
-                <td>{formatDay(nextHearing(line.bill))}</td>
-                <td>{formatDay(line.bill.changed)}</td>
+                <td>{line.bill.sponsor ? <span className="row"><Avatar id={line.bill.sponsorId} name={line.bill.sponsor} party={line.bill.party} hasPhoto={line.bill.photo} size="sm" /><span>{line.bill.sponsor}</span></span> : null}</td>
+                <td>{line.bill.committee}</td>
+                <td className="nowrap">{nextHearing(line.bill) ? formatDay(nextHearing(line.bill)) : null}</td>
+                <td className="nowrap">{line.bill.changed ? formatDay(line.bill.changed) : null}</td>
                 <td><PriorityPill value={line.bill.priority} /></td>
                 <td><PositionPill value={line.bill.position} /></td>
               </tr>
             ))}
-            {table.end < lines.length ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${(lines.length - table.end) * TABLE_ROW}px` }} /></tr> : null}
+            {table.end < lines.length ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.after}px` }} /></tr> : null}
           </tbody>
         </table>
       </div>
@@ -446,7 +560,7 @@ function BillBoard({ rows, field, openCols, onField, onShow, onMove }: { rows: E
             <section key={column} className="board-col" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const id = event.dataTransfer.getData("text/plain"); if (id) void onMove(id, field, column === UNSET ? "" : column); }}>
               <header><StatusDot status="BDR" /><strong>{column}</strong><span className="count">{all.length}</span></header>
               {shown.map((bill) => (
-                <article key={bill.id} className="board-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", bill.id)}>
+                <article key={bill.id} data-bill={href(bill)} className="board-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", bill.id)}>
                   <a href={href(bill)} className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>
                   <span>{bill.title || "Untitled"}</span>
                   <select className="select" aria-label={`Move ${billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}`} value={column} onChange={(event) => void onMove(bill.id, field, event.target.value === UNSET ? "" : event.target.value)}>

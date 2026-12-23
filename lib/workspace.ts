@@ -1,10 +1,10 @@
-import { requireReader } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { billHref, billLabel } from "@/lib/format";
 import { ownerColumn } from "@/lib/owners";
 
 export async function getDocument(ownerType: string, ownerId: string) {
-  await requireReader();
+  await requirePerson();
   const column = ownerColumn(ownerType);
   const result = await getPool().query(
     `select d.id, d.blocks, d.plain_text, d.updated_at,
@@ -24,7 +24,7 @@ export async function getDocument(ownerType: string, ownerId: string) {
 }
 
 export async function listViews(entity: string) {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
     "select id, name, view_type, config, created_at from saved_views where entity = $1 order by name",
     [entity],
@@ -51,7 +51,7 @@ export type TaskRow = {
 };
 
 export async function listTasks(): Promise<TaskRow[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
     `select t.id, t.title, t.type, t.due_date::text as due, coalesce(t.status, 'To Do') as status, t.priority,
             t.reminder_at, to_char(t.reminder_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD"T"HH24:MI') as reminder_local,
@@ -81,7 +81,7 @@ export async function listTasks(): Promise<TaskRow[]> {
 }
 
 export async function listBillChoices(): Promise<Array<{ id: string; label: string; title: string | null; href: string }>> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
     "select id, bill_number, bdr_number, title from bills order by bill_number nulls last, bdr_number limit 2000",
   );
@@ -89,7 +89,7 @@ export async function listBillChoices(): Promise<Array<{ id: string; label: stri
 }
 
 export async function listProjects() {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
     `select p.id, p.name, p.summary, p.status, p.archived_at, p.updated_at,
             (select count(*)::int from tasks t where t.project_id = p.id and t.status is distinct from 'Done') as open_tasks,
@@ -103,7 +103,7 @@ export async function listProjects() {
 }
 
 export async function getProject(id: string) {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query("select * from projects where id = $1 and deleted_at is null", [id]);
   const project = result.rows[0];
   if (!project) return null;
@@ -127,7 +127,7 @@ export async function getProject(id: string) {
 }
 
 export async function getPage(id: string) {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
     `select g.id, g.title, g.project_id, g.archived_at, p.name as project_name
      from pages g left join projects p on p.id = g.project_id

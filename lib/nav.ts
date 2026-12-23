@@ -5,7 +5,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Session",
     items: [
-      { href: "/", label: "Dashboard", icon: "layout" },
+      { href: "/desk", label: "Dashboard", icon: "layout" },
       { href: "/bills", label: "Bills", icon: "scroll" },
       { href: "/calendar", label: "Calendar", icon: "calendar" },
       { href: "/changes", label: "What changed", icon: "history" },
@@ -29,6 +29,14 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/** The phone tab bar. Everything else is one tap away under More. */
+export const TABS: NavItem[] = [
+  { href: "/desk", label: "Today", icon: "layout" },
+  { href: "/bills", label: "Bills", icon: "scroll" },
+  { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/tasks", label: "Tasks", icon: "check" },
+];
+
 export type Crumb = { label: string; href?: string };
 
 const SECTIONS: Record<string, { label: string; href: string }> = {
@@ -47,7 +55,7 @@ const SECTIONS: Record<string, { label: string; href: string }> = {
 };
 
 export function crumbsFor(pathname: string, record?: { title: string; parent?: { label: string; href?: string } }): Crumb[] {
-  if (pathname === "/") return [{ label: "Dashboard" }];
+  if (pathname === "/desk") return [{ label: "Dashboard" }];
   const [first, second] = pathname.split("/").filter(Boolean);
   const section = SECTIONS[first] || { label: first || "Desk", href: `/${first || ""}` };
   if (!second && !record) return [{ label: section.label }];
@@ -58,8 +66,12 @@ export function crumbsFor(pathname: string, record?: { title: string; parent?: {
   return items;
 }
 
+export function billTitleOf(href: string): string {
+  return titleFor(href).title;
+}
+
 export function titleFor(pathname: string): { parent?: string; title: string } {
-  if (pathname === "/") return { title: "Dashboard" };
+  if (pathname === "/desk") return { title: "Dashboard" };
   const [first, second] = pathname.split("/").filter(Boolean);
   const map: Record<string, string> = {
     bills: "Bills",

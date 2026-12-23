@@ -119,7 +119,7 @@ function emptyAnchor(anchor: Pick<PassageAnchor, "quote" | "prefix" | "suffix">)
 }
 
 export function referenceLabel(anchor: Pick<PassageAnchor, "sectionLabel" | "pageStart" | "lineStart" | "pageEnd" | "lineEnd">): string {
-  const pages = anchor.pageStart == null ? "" : anchor.pageEnd != null && anchor.pageEnd !== anchor.pageStart ? `pages ${anchor.pageStart}–${anchor.pageEnd}` : `page ${anchor.pageStart}`;
-  const lines = anchor.lineStart == null ? "" : anchor.lineEnd != null && anchor.lineEnd !== anchor.lineStart ? `lines ${anchor.lineStart}–${anchor.lineEnd}` : `line ${anchor.lineStart}`;
+  const pages = anchor.pageStart == null ? "" : anchor.pageEnd != null && anchor.pageEnd !== anchor.pageStart ? `pages ${anchor.pageStart} to ${anchor.pageEnd}` : `page ${anchor.pageStart}`;
+  const lines = anchor.lineStart == null ? "" : anchor.lineEnd != null && anchor.lineEnd !== anchor.lineStart ? `lines ${anchor.lineStart} to ${anchor.lineEnd}` : `line ${anchor.lineStart}`;
   return [anchor.sectionLabel, pages, lines].filter(Boolean).join(", ");
 }

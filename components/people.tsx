@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { PersonPhoto } from "@/components/avatar";
 import { Popover } from "@/components/popover";
 import { PartyBadge } from "@/components/ui";
+import { plural } from "@/lib/format";
 import { usePhone } from "@/lib/mobile";
 
 export type PersonCard = {
@@ -71,8 +72,8 @@ export function PeopleGrid({ people }: { people: PersonCard[] }) {
                 {person.relationship ? <span className="pill">{person.relationship}</span> : null}
                 <strong title={person.name}>{person.name}</strong>
               </div>
-              <span className="meta" title={`${person.house || "Member"} · District ${person.district ?? "—"}`}>{person.house || "Member"} · District {person.district ?? "—"}</span>
-              <span className="role" title={person.leadership_role || person.chairs || `${person.sponsored} requests`}>{person.leadership_role || person.chairs || `${person.sponsored} requests`}</span>
+              <span className="meta" title={`${person.house || "Member"} · District ${person.district ?? "not set"}`}>{person.house || "Member"} · District {person.district ?? "not set"}</span>
+              <span className="role" title={person.leadership_role || person.chairs || plural(person.sponsored, "request")}>{person.leadership_role || person.chairs || plural(person.sponsored, "request")}</span>
             </div>
           </Link>
         ))}

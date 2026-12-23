@@ -17,6 +17,6 @@ export function groupFeed(rows: ChangeFeedItem[]) {
   }
   return order.map((billId) => {
     const items = map.get(billId) || [];
-    return { billId, label: items[0].label, title: items[0].title, href: items[0].href, items };
+    return { billId, label: items[0].label, title: items[0].title, href: items[0].href, tags: items[0].tags, items };
   });
 }

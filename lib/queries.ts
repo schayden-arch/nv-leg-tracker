@@ -1,4 +1,6 @@
-import { requireReader } from "@/lib/auth";
+import { compareBills, type FilterBill } from "@/lib/bill-filters";
+import type { BillSpot } from "@/lib/bill-trail";
+import { requirePerson } from "@/lib/auth";
 import { BILL_ORDER_SQL } from "@/lib/constants";
 import { getPool } from "@/lib/db";
 import { billHref, billLabel, billTextHref, changeSentence, committeeSlug } from "@/lib/format";
@@ -35,7 +37,7 @@ export type ExplorerBill = {
 };
 
 export async function explorerBills(): Promise<ExplorerBill[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query<ExplorerBill>(
     `select b.id, b.bdr_number as bdr, b.bill_number as num, b.title, b.requester, b.house,
             b.requester_type as rtype, b.status, fn.value as fiscal, b.governor_agenda as gov, b.text_posted as text,
@@ -68,7 +70,7 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
 }
 
 export async function insights() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [party, issues, rtypes, topSponsors, volume, sentiment, recent, chamber] = await Promise.all([
     db.query<{ party: string; n: number }>(
@@ -127,7 +129,7 @@ export async function insights() {
 }
 
 export async function search(q: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const term = q.trim();
   const like = `%${term.replace(/[%_]/g, "")}%`;
@@ -229,7 +231,7 @@ export async function search(q: string) {
 }
 
 export async function nextHearing(slug: string | null) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const bill = slug
     ? (await db.query(
@@ -253,7 +255,7 @@ export async function nextHearing(slug: string | null) {
 }
 
 export async function calendarAll() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [hearings, deadlines] = await Promise.all([
     db.query(
@@ -293,7 +295,7 @@ export type TimelineEvent = {
 };
 
 export async function sessionTimeline(): Promise<TimelineEvent[]> {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [deadlines, hearings, statuses, votes] = await Promise.all([
     db.query<{ id: string; day: string; title: string; detail: string | null }>(
@@ -377,7 +379,7 @@ export async function sessionTimeline(): Promise<TimelineEvent[]> {
 export type ActivityDay = { day: string; status: number; hearing: number; vote: number; news: number; notes: number };
 
 export async function changeDays(): Promise<ActivityDay[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query<ActivityDay>(
     `with ev as (
        select (changed_at at time zone 'America/Los_Angeles')::date as day, 'status'::text as kind
@@ -424,7 +426,7 @@ export type ActivityItem = {
 };
 
 export async function changesForDay(day: string): Promise<ActivityItem[]> {
-  await requireReader();
+  await requirePerson();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
   const db = getPool();
   const [status, hearings, votes, news, notes] = await Promise.all([
@@ -540,16 +542,17 @@ export type ChangeFeedItem = {
   href: string;
   sentence: string;
   happenedAt: string;
+  tags: string[];
 };
 
 export async function readLastSeen(): Promise<string | null> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query("select value->>'at' as at from app_state where key = 'last_seen_at'");
   return result.rows[0]?.at || null;
 }
 
 export async function markLastSeen(): Promise<void> {
-  await requireReader();
+  await requirePerson();
   await getPool().query(
     `insert into app_state (key, value, updated_at) values ('last_seen_at', jsonb_build_object('at', now()), now())
      on conflict (key) do update set value = excluded.value, updated_at = now()`,
@@ -557,9 +560,9 @@ export async function markLastSeen(): Promise<void> {
 }
 
 export async function listTrackedChanges(since: string | null, all: boolean): Promise<ChangeFeedItem[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
-    `select c.id::text, c.happened_at, c.field, c.summary, b.id as bill_id, b.bill_number, b.bdr_number, b.title
+    `select c.id::text, c.happened_at, c.field, c.summary, b.id as bill_id, b.bill_number, b.bdr_number, b.title, coalesce((select array_agg(w.watchlist_id::text) from watchlist_bills w where w.bill_id = b.id), '{}') as tags
      from change_log c
      join bills b on b.id = c.entity_id
      left join bill_stances s on s.bill_id = b.id
@@ -584,13 +587,23 @@ export async function listTrackedChanges(since: string | null, all: boolean): Pr
     href: billHref(row),
     sentence: changeSentence(row.field, row.summary),
     happenedAt: new Date(row.happened_at).toISOString(),
+    tags: row.tags as string[],
   }));
+}
+
+/** The Tracked list and the owner's own tags, with how many bills each holds. */
+export async function billTags(): Promise<Array<{ id: string; name: string; n: number }>> {
+  await requirePerson();
+  const result = await getPool().query<{ id: string; name: string; n: number }>(
+    "select w.id, w.name, count(wb.bill_id)::int as n from watchlists w left join watchlist_bills wb on wb.watchlist_id = w.id group by w.id order by w.name",
+  );
+  return result.rows;
 }
 
 const YOURS = `(s.priority is not null or s.position is not null or exists (select 1 from watchlist_bills w where w.bill_id = b.id))`;
 
 export async function todayDesk() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [hearings, tasks, deadlines] = await Promise.all([
     db.query(
@@ -661,7 +674,7 @@ function fillDays(rows: Array<{ day: string; n: number }>) {
 }
 
 export async function dashboard() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [status, priority, hearings, deadlines, totals, tasks, activity, history, recent] = await Promise.all([
     db.query<{ status: string; n: number }>("select status, count(*)::int as n from bills group by status"),
@@ -753,7 +766,7 @@ export async function dashboard() {
 }
 
 export async function filterOptions() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [tags, sponsors, committees, watchlists] = await Promise.all([
     db.query<{ id: number; name: string }>("select id, name from issue_tags order by name"),
@@ -772,8 +785,19 @@ export async function filterOptions() {
   return { tags: tags.rows, sponsors: sponsors.rows, committees: committees.rows, watchlists: watchlists.rows };
 }
 
+/** Where a bill sits when every bill is in number order. The bill page uses it when no list was open. */
+export async function billSpot(id: string): Promise<BillSpot> {
+  await requirePerson();
+  const result = await getPool().query<{ id: string; bill_number: string | null; bdr_number: string }>("select id, bill_number, bdr_number from bills");
+  const order = result.rows
+    .map((row) => ({ id: row.id, href: billHref(row), sort: { num: row.bill_number, bdr: row.bdr_number } as FilterBill }))
+    .sort((a, b) => compareBills(a.sort, b.sort, "number"));
+  const at = order.findIndex((row) => row.id === id);
+  return { at: at + 1, total: order.length, prev: order[at - 1]?.href ?? null, next: order[at + 1]?.href ?? null };
+}
+
 export async function getBill(slug: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const byNumber = !slug.startsWith("bdr-");
   const key = byNumber ? slug : slug.slice(4).replace(/~/g, " ");
@@ -942,7 +966,7 @@ export async function getBill(slug: string) {
 }
 
 export async function listLegislators() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const result = await db.query(
     `select l.id, l.name, l.house, l.district, l.party, l.leadership_role, l.counties, l.relationship,
@@ -958,7 +982,7 @@ export async function listLegislators() {
 }
 
 export async function getLegislator(id: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const person = await db.query("select * from legislators where id = $1", [id]);
   if (!person.rows[0]) return null;
@@ -1015,7 +1039,7 @@ export async function getLegislator(id: string) {
 }
 
 export async function listCommittees() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const result = await db.query(
     `select c.id, c.name, c.house, c.meeting_days, c.room,
@@ -1036,7 +1060,7 @@ export async function listCommittees() {
 }
 
 export async function getCommittee(slug: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const found = await db.query(
     `select * from committees
@@ -1045,31 +1069,39 @@ export async function getCommittee(slug: string) {
   );
   const committee = found.rows[0];
   if (!committee) return null;
-  const [members, bills, hearings] = await Promise.all([
+  const [members, bills, hearings, issues] = await Promise.all([
     db.query(
-      `select l.id, l.name, l.party, l.district, l.house, (l.photo_source_url is not null) as photo, m.role
+      `select l.id, l.name, l.party, l.district, l.house, l.relationship, (l.photo_source_url is not null) as photo, m.role
        from committee_memberships m join legislators l on l.id = m.legislator_id
        where m.committee_id = $1
        order by case m.role when 'chair' then 0 when 'vice_chair' then 1 else 2 end, l.name`,
       [committee.id],
     ),
     db.query(
-      `select b.id, b.bill_number, b.bdr_number, b.title, b.status
-       from bill_committees bc join bills b on b.id = bc.bill_id
+      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, s.position, s.priority,
+              (select to_char(min(h.starts_at) at time zone 'America/Los_Angeles', 'YYYY-MM-DD') from agenda_items a join hearings h on h.id = a.hearing_id where a.bill_id = b.id and h.starts_at >= now()) as next_hearing
+       from bill_committees bc join bills b on b.id = bc.bill_id left join bill_stances s on s.bill_id = b.id
        where bc.committee_id = $1 and bc.is_current
        order by ${BILL_ORDER_SQL}`,
       [committee.id],
     ),
     db.query(
-      `select id, starts_at, type, event, outcome from hearings where committee_id = $1 order by starts_at`,
+      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, h.type, h.event, h.outcome, (select count(*) from agenda_items a where a.hearing_id = h.id)::int as agenda
+       from hearings h where h.committee_id = $1 order by h.starts_at`,
+      [committee.id],
+    ),
+    db.query<{ name: string; n: number }>(
+      `select t.name, count(*)::int as n
+       from bill_committees bc join bill_issue_tags bt on bt.bill_id = bc.bill_id join issue_tags t on t.id = bt.tag_id
+       where bc.committee_id = $1 and bc.is_current group by t.name order by n desc, t.name limit 6`,
       [committee.id],
     ),
   ]);
-  return { committee, members: members.rows, bills: bills.rows, hearings: hearings.rows };
+  return { committee, members: members.rows, bills: bills.rows, hearings: hearings.rows, issues: issues.rows };
 }
 
 export async function getHearing(id: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const found = await db.query(
     `select h.id, h.starts_at, h.type, h.outcome, c.id as committee_id, c.name as committee, c.room, c.agenda_link
@@ -1150,7 +1182,7 @@ export async function getHearing(id: string) {
 }
 
 export async function calendarExport() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [hearings, deadlines, tasks] = await Promise.all([
     db.query(

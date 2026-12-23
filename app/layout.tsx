@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
-import { forbidden, unauthorized } from "next/navigation";
 import { IdentityError } from "@/cursor/identity";
 import { AppShell } from "@/components/app-shell";
+import { LoginScreen } from "@/components/login-screen";
 import { Installer } from "@/components/pwa";
-import { isGuest, requireReader, viewerLabel } from "@/lib/auth";
+import { requirePerson, viewerLabel, type Viewer } from "@/lib/auth";
 import { SESSION, daysUntil } from "@/lib/format";
+import { loginConfig } from "@/lib/session";
 import "./globals.css";
+import "./liquid.css";
 
 export const metadata: Metadata = {
   title: { default: "Bill Desk · Nevada 84th", template: "%s · Bill Desk" },
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-180.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#f4f5f7" };
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export const dynamic = "force-dynamic";
 
@@ -30,25 +32,29 @@ function sessionLabel(): string {
   return "Session adjourned";
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const fonts = `${GeistSans.variable} ${GeistMono.variable}`;
+async function currentViewer(): Promise<Viewer | null> {
   try {
-    const identity = await requireReader();
-    return (
-      <html lang="en" className={fonts}>
-        <body>
-          <Installer registerOnly />
-          <AppShell viewer={viewerLabel(identity)} simulated={identity.simulated} readOnly={isGuest(identity)} session={sessionLabel()}>
-            {children}
-          </AppShell>
-        </body>
-      </html>
-    );
+    return await requirePerson();
   } catch (error) {
-    if (error instanceof IdentityError) {
-      if (error.status === 403) forbidden();
-      unauthorized();
-    }
+    if (error instanceof IdentityError) return null;
     throw error;
   }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await currentViewer();
+  return (
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body>
+        {viewer ? (
+          <>
+            <Installer registerOnly />
+            <AppShell viewer={viewerLabel(viewer)} via={viewer.via} session={sessionLabel()}>{children}</AppShell>
+          </>
+        ) : (
+          <LoginScreen ready={loginConfig().ready} />
+        )}
+      </body>
+    </html>
+  );
 }

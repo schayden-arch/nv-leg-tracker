@@ -84,9 +84,11 @@ function filesIn(dir, out = []) {
   return out;
 }
 
+/** Takes one stylesheet or several. A selector may repeat across sheets, but not inside one. */
 export function audit(css, sources) {
-  const { exact, known } = definedClasses(css);
-  const duplicates = [...exact.entries()].filter(([, count]) => count > 1).map(([name]) => name);
+  const sheets = [css].flat().map(definedClasses);
+  const known = new Set(sheets.flatMap((sheet) => [...sheet.known]));
+  const duplicates = sheets.flatMap((sheet) => [...sheet.exact.entries()].filter(([, count]) => count > 1).map(([name]) => name));
   const missing = [];
   for (const source of sources) {
     for (const name of usedClasses(source.text)) {
@@ -112,7 +114,7 @@ if (process.argv.includes("--self-test")) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith("check-css.mjs")) {
-  const css = readFileSync("app/globals.css", "utf8");
+  const css = ["app/globals.css", "app/liquid.css"].map((path) => readFileSync(path, "utf8"));
   const sources = ROOTS.flatMap((dir) => filesIn(dir)).map((path) => ({ path, text: readFileSync(path, "utf8") }));
   const result = audit(css, sources);
   if (result.duplicates.length || result.missing.length) {

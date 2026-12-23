@@ -1,7 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { createList, setStanceField, setWatch } from "@/lib/actions";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Bell, BellRing } from "lucide-react";
+import { createList, setStanceField, setTracked, setWatch } from "@/lib/actions";
+import { TRACKED } from "@/components/tag-filter";
 import { Popover } from "@/components/popover";
 import { useSave } from "@/components/toaster";
 import { POSITIONS, PRIORITIES } from "@/lib/constants";
@@ -30,6 +33,8 @@ export function BillControls({
   const [draft, setDraft] = useState("");
   const box = useRef<HTMLDivElement>(null);
   const save = useSave();
+  const router = useRouter();
+  useEffect(() => { setItems(lists); }, [lists]);
 
   async function choose(field: "position" | "priority", current: string, value: string) {
     const next = current === value ? "" : value;
@@ -42,50 +47,72 @@ export function BillControls({
     }
   }
 
+  const tracked = items.some((item) => item.on_list);
+  const tags = items.filter((item) => item.name !== TRACKED);
+
   async function toggle(list: List) {
     const next = !list.on_list;
-    setItems((current) => current.map((item) => (item.id === list.id ? { ...item, on_list: next } : item)));
-    const result = await save("List", () => setWatch(billId, list.id, next));
-    if (!result.ok) setItems((current) => current.map((item) => (item.id === list.id ? { ...item, on_list: list.on_list } : item)));
+    setItems((current) => current.map((item) => (item.id === list.id || (next && item.name === TRACKED) ? { ...item, on_list: next } : item)));
+    const result = await save("Tag", () => setWatch(billId, list.id, next));
+    if (!result.ok) setItems(items);
+  }
+
+  async function track(on: boolean, restore: string[] = []) {
+    const before = items;
+    setItems((current) => current.map((item) => ({ ...item, on_list: on ? item.on_list || item.name === TRACKED || restore.includes(item.id) : false })));
+    const kept = before.filter((item) => item.on_list).map((item) => item.id);
+    const result = await save("Tracking", () => setTracked(billId, on, restore), on ? undefined : () => void track(true, kept));
+    if (!result.ok) setItems(before);
+    else router.refresh();
   }
 
   async function addList() {
     const name = draft.trim();
     if (!name) return;
-    const created = await save("List", () => createList(name, billId));
+    const created = await save("Tag", () => createList(name, billId));
     if (!created.ok || !created.id) return;
     const id = created.id;
     setItems((current) => current.some((item) => item.id === id) ? current.map((item) => item.id === id ? { ...item, on_list: true } : item) : [...current, { id, name, on_list: true }]);
+    router.refresh();
     setDraft("");
   }
 
   return (
     <div className="bill-controls">
-      <p className="muted" data-position-state>{positionLabel(pos)}</p>
-      <div className="segmented" role="group" aria-label="Position">
+      <div className="control">
+      <span className="control-name" data-position-state>Position<span className="sr-only">{positionLabel(pos).replace("Position", "")}</span></span>
+      <div className="segmented" role="group" aria-label="Position" data-tone={pos || undefined}>
         {POSITIONS.map((value) => (
           <button key={value} type="button" className={pos === value ? "on" : ""} onClick={() => choose("position", pos, value)}>{value}</button>
         ))}
       </div>
+      </div>
+      <div className="control">
+      <span className="control-name">Priority</span>
       <div className="segmented" role="group" aria-label="Priority">
         {PRIORITY_CHOICES.map((value) => (
           <button key={value} type="button" className={pri === value ? "on" : ""} onClick={() => choose("priority", pri, value)}>{value}</button>
         ))}
       </div>
+      </div>
+      <div className="control">
+      <span className="control-name">Tracking and tags</span>
       <div className="row wrap" ref={box}>
-        {items.filter((list) => list.on_list).map((list) => (
-          <button key={list.id} type="button" className="chip on watch-chip" onClick={() => toggle(list)}><MotionIcon name="star" active />{list.name}</button>
+        <button type="button" className={tracked ? "btn track-btn on" : "btn btn-primary track-btn"} aria-pressed={tracked} title={tracked ? "Updates on this bill go to your Inbox and What changed" : "Get every update on this bill"} onClick={() => void track(!tracked)}>{tracked ? <BellRing /> : <Bell />}{tracked ? "Tracking" : "Track"}</button>
+        {tags.filter((list) => list.on_list).map((list) => (
+          <button key={list.id} type="button" className="chip on watch-chip" aria-label={`Remove the tag ${list.name}`} title="Remove this tag" onClick={() => toggle(list)}><MotionIcon name="star" active />{list.name}</button>
         ))}
-        <button type="button" className="btn btn-sm" onClick={() => setOpen((value) => !value)}>Add to list</button>
-        <Popover open={open} onClose={() => setOpen(false)} label="Add to list" boundary={box} className="list-picker">
-          {items.map((list) => (
+        <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((value) => !value)}>Add tag</button>
+        <Popover open={open} onClose={() => setOpen(false)} label="Tags" boundary={box} className="list-picker">
+          {tags.map((list) => (
             <label key={list.id} className="menu-item"><input type="checkbox" checked={list.on_list} onChange={() => toggle(list)} /> {list.name}</label>
           ))}
           <form className="row" onSubmit={(event) => { event.preventDefault(); void addList(); }}>
-            <input className="input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="New list" aria-label="New list" />
+            <input className="input" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="New tag" aria-label="New tag" />
             <button className="btn btn-sm" type="submit">Create</button>
           </form>
         </Popover>
+      </div>
       </div>
     </div>
   );

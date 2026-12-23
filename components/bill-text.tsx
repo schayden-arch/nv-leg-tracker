@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { TextStatus } from "@/lib/bill-text/auto";
+import { BillTextFetch } from "@/components/bill-text-fetch";
 import { BillReader, type ReaderMark, type ReaderVersion } from "@/components/bill-reader";
-import { versionPostedLabel } from "@/lib/format";
+import { sentenceCase, versionPostedLabel } from "@/lib/format";
 
 export type BillTextVersion = ReaderVersion & {
   versionN: number | null;
@@ -21,16 +23,24 @@ function pageLabel(count: number | null): string {
 
 export function BillText({
   billId,
+  name = "",
   versions,
   annotations,
-  textPosted,
+  due,
+  last,
+  numbered,
+  nelisUrl,
   query = "",
   initialView = "text",
 }: {
   billId: string;
+  name?: string;
   versions: BillTextVersion[];
   annotations: ReaderMark[];
-  textPosted: boolean;
+  due: boolean;
+  last: TextStatus | null;
+  numbered: boolean;
+  nelisUrl: string | null;
   query?: string;
   initialView?: "pdf" | "text";
 }) {
@@ -51,8 +61,8 @@ export function BillText({
     setStatus("");
     (async () => {
       try {
-        const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/api/pdf-worker";
+        const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as typeof import("pdfjs-dist");
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
         const response = await fetch(`/api/bill-text/${current.id}`, { credentials: "same-origin" });
         if (!response.ok) throw new Error("load failed");
         const data = new Uint8Array(await response.arrayBuffer());
@@ -80,7 +90,7 @@ export function BillText({
           host.current.appendChild(canvas);
         }
       } catch {
-        if (!cancel) setStatus("The PDF could not be shown. Open the original or switch to Text.");
+        if (!cancel) setStatus("The PDF viewer did not load.");
       }
     })();
     return () => {
@@ -89,13 +99,15 @@ export function BillText({
       void task?.destroy?.();
       node.replaceChildren();
     };
-  }, [mode, current]);
+  // The same PDF is not drawn again when the page refreshes around it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, current?.id]);
 
   if (!current) {
     return (
       <section className="card" id="bill-text">
         <h2>Bill text</h2>
-        <p className="muted">{textPosted ? "NELIS lists text for this bill, but no PDF is stored yet." : "No text posted on NELIS yet."}</p>
+        <BillTextFetch billId={billId} due={due} last={last} stored={false} numbered={numbered} nelisUrl={nelisUrl} />
       </section>
     );
   }
@@ -103,6 +115,7 @@ export function BillText({
   return (
     <section className="card" id="bill-text">
       <h2>Bill text</h2>
+      <BillTextFetch billId={billId} due={due} last={last} stored numbered={numbered} nelisUrl={nelisUrl} />
       <div className="bill-text-tools">
         <div className="segmented" role="group" aria-label="Bill text view">
           <button type="button" className={mode === "pdf" ? "on" : ""} onClick={() => setMode("pdf")}>PDF</button>
@@ -133,12 +146,12 @@ export function BillText({
           ))}
         </ul>
       ) : null}
-      <p className="muted">{pageLabel(current.pageCount)} · {current.kind}</p>
+      <p className="muted">{pageLabel(current.pageCount)} · {sentenceCase(current.kind)}</p>
       {mode === "text" ? (
-        <BillReader billId={billId} versions={versions} annotations={annotations} query={query} embedded />
+        <BillReader billId={billId} versions={versions} annotations={annotations} query={query} name={name} embedded />
       ) : (
         <>
-          {status ? <p className="muted">{status}</p> : null}
+          {status ? <div className="row wrap"><p className="muted">{status}</p><a className="btn btn-sm" href={`/api/bill-text/${current.id}`} target="_blank" rel="noreferrer">Open the PDF in a new tab</a></div> : null}
           <div className="bill-pdf" ref={host} data-bill-pdf={current.id} />
         </>
       )}

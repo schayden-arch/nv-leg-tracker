@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSave } from "@/components/toaster";
 import { addInteraction, saveLegislator } from "@/lib/actions";
 import { billHref, billLabel, formatDay, formatWhen } from "@/lib/format";
 import { RELATIONSHIPS, voteAgainst } from "@/lib/member";
-import { StatusPill } from "@/components/ui";
+import { BillTrailList } from "@/components/bill-trail-list";
+import { EmptyState, StatusPill } from "@/components/ui";
 
-type Person = { id: string; relationship: string | null; staff_contact: string | null; notes: string | null };
+type Person = { id: string; name: string; relationship: string | null; staff_contact: string | null; notes: string | null };
 type Bill = { id: string; bill_number: string | null; bdr_number: string; title: string | null; status: string; role: string; on_list: boolean };
 type Vote = { id: string; taken_at: string | null; vote: string; bill_number: string | null; bdr_number: string; title: string | null; position: string | null };
 type Interaction = { id: string; happened_at: string; kind: string; summary: string; bill_number: string | null; bdr_number: string | null };
 
-export function MemberDesk({ person, bills, votes, interactions }: { person: Person; bills: Bill[]; votes: Vote[]; interactions: Interaction[] }) {
+export function MemberDesk({ person, bills, votes, interactions, children }: { children?: ReactNode; person: Person; bills: Bill[]; votes: Vote[]; interactions: Interaction[] }) {
   const router = useRouter();
   const report = useSave();
   const [tab, setTab] = useState<"bills" | "votes" | "contact">("bills");
@@ -26,49 +27,77 @@ export function MemberDesk({ person, bills, votes, interactions }: { person: Per
   const [summary, setSummary] = useState("");
   const [billId, setBillId] = useState("");
 
-  function save(next = { relationship, staff, notes }) {
-    void report("Member", () => saveLegislator(person.id, next.relationship, next.staff, next.notes));
-  }
+  // Saves a moment after you stop typing, when you leave a field, and before the page changes.
+  const latest = useRef({ relationship, staff, notes });
+  latest.current = { relationship, staff, notes };
+  const stored = useRef(JSON.stringify(latest.current));
+  const save = useCallback(async (next = latest.current) => {
+    const mark = JSON.stringify(next);
+    if (mark === stored.current) return true;
+    const before = stored.current;
+    stored.current = mark;
+    const result = await report("Member notes", () => saveLegislator(person.id, next.relationship, next.staff, next.notes));
+    if (!result.ok) stored.current = before;
+    return result.ok;
+  }, [person.id, report]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => void save(), 900);
+    return () => window.clearTimeout(timer);
+  }, [staff, notes, save]);
+  useEffect(() => {
+    const flush = () => { void save(); };
+    window.addEventListener("pagehide", flush);
+    return () => { window.removeEventListener("pagehide", flush); flush(); };
+  }, [save]);
 
   return (
-    <div className="stack">
-      <section className="card">
-        <h2>Your read</h2>
-        <div className="row wrap">
-          <label className="field">Relationship
-            <select className="input" aria-label="Relationship" value={relationship} onChange={(event) => { setRelationship(event.target.value); save({ relationship: event.target.value, staff, notes }); }}>
-              <option value="">Unset</option>
+    <div className="detail member-detail">
+      <aside className="member-side">
+        <section className="card form-card">
+          <h2>Your read</h2>
+          <label className="field"><span>Relationship</span>
+            <select className="input" aria-label="Relationship" value={relationship} onChange={(event) => { setRelationship(event.target.value); void save({ relationship: event.target.value, staff, notes }); }}>
+              <option value="">Not set</option>
               {RELATIONSHIPS.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
-          <label className="field">Staff contact
-            <input className="input" aria-label="Staff contact" value={staff} onChange={(event) => setStaff(event.target.value)} onBlur={() => save()} />
+          <label className="field"><span>Staff contact</span>
+            <input className="input" aria-label="Staff contact" placeholder="Name, phone or email" value={staff} onChange={(event) => setStaff(event.target.value)} onBlur={() => void save()} />
           </label>
-        </div>
-        <label className="field">Notes
-          <textarea className="textarea" aria-label="Member notes" value={notes} onChange={(event) => setNotes(event.target.value)} onBlur={() => save()} />
-        </label>
-      </section>
+          <label className="field"><span>Notes</span>
+            <textarea className="textarea" aria-label="Member notes" placeholder="What matters to this member" value={notes} onChange={(event) => setNotes(event.target.value)} onBlur={() => void save()} />
+          </label>
+        </section>
+        {children}
+      </aside>
+      <div className="detail-main">
       <div className="segmented" role="tablist" aria-label="Member">
-        <button type="button" className={tab === "bills" ? "on" : ""} onClick={() => setTab("bills")}>Bills</button>
+        <button type="button" className={tab === "bills" ? "on" : ""} onClick={() => setTab("bills")}>Bills <span className="count">{bills.length}</span></button>
         <button type="button" className={tab === "votes" ? "on" : ""} onClick={() => setTab("votes")}>Votes</button>
         <button type="button" className={tab === "contact" ? "on" : ""} onClick={() => setTab("contact")}>Contact log</button>
       </div>
       {tab === "bills" ? (
         <section className="card flush">
-          <ul className="list">
-            {bills.map((bill) => (
-              <li key={bill.id} className="list-row">
-                <Link href={billHref(bill)}><strong>{billLabel(bill)}</strong> {bill.title || "Untitled"}</Link>
-                <span className="end">{bill.on_list ? <span className="flag accent">On a list</span> : null}<StatusPill status={bill.status} /></span>
-              </li>
-            ))}
-          </ul>
+          {bills.length === 0 ? <EmptyState title="No bills yet">Requests from this member show here.</EmptyState> : (
+            <BillTrailList label={person.name} className="trail-list wide-id">
+              <ul className="list">
+                {bills.map((bill) => (
+                  <li key={bill.id}>
+                    <Link className="list-row" href={billHref(bill)}>
+                      <span className="id">{billLabel(bill)}</span>
+                      <span className="main-text"><strong>{bill.title || "Untitled"}</strong></span>
+                      <span className="end">{bill.on_list ? <span className="flag accent">On a list</span> : null}<StatusPill status={bill.status} /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </BillTrailList>
+          )}
         </section>
       ) : null}
       {tab === "votes" ? (
         <section className="card flush">
-          {votes.length === 0 ? <p className="muted">No recorded votes on bills you watch.</p> : (
+          {votes.length === 0 ? <EmptyState title="No votes yet">Recorded votes on the bills you follow show here.</EmptyState> : (
             <ul className="list">
               {votes.map((vote) => (
                 <li key={vote.id} className="list-row">
@@ -116,6 +145,7 @@ export function MemberDesk({ person, bills, votes, interactions }: { person: Per
           </ul>
         </section>
       ) : null}
+    </div>
     </div>
   );
 }

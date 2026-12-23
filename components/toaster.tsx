@@ -1,7 +1,9 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { trackSave } from "@/lib/pending-saves";
 
 type Toast = { tone: "pending" | "success" | "failure"; text: string; undo?: () => void };
 type Show = (toast: Toast) => void;
@@ -20,12 +22,26 @@ export function Toaster({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
+      <AnimatePresence>
       {toast ? (
-        <div className="toast glass-strong" role="status" data-tone={toast.tone}>
+        <motion.div
+          className="toast glass-strong"
+          role="status"
+          data-tone={toast.tone}
+          initial={{ opacity: 0, x: "-50%", y: 28, scale: 0.9 }}
+          animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
+          exit={{ opacity: 0, x: "-50%", y: 16, scale: 0.94 }}
+          transition={{ type: "spring", stiffness: 460, damping: 30 }}
+        >
+          <svg className="toast-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" pathLength="1" />
+            <path d={toast.tone === "failure" ? "M12 7v6.5M12 16.8v.2" : "m7.6 12.4 3 3 5.8-6.4"} pathLength="1" />
+          </svg>
           <span>{toast.text}</span>
           {toast.undo ? <button type="button" className="btn btn-sm" onClick={() => { toast.undo?.(); setToast(null); }}>Undo</button> : null}
-        </div>
+        </motion.div>
       ) : null}
+      </AnimatePresence>
     </ToastContext.Provider>
   );
 }
@@ -39,13 +55,18 @@ export function useToast() {
 export function useSave() {
   const show = useToast();
   return useCallback(async function save<T extends object>(label: string, work: () => Promise<ActionResult<T>>, undo?: () => void) {
-    show({ tone: "pending", text: `Saving ${label}` });
-    const result = await work();
+    show({ tone: "pending", text: `Saving ${label.toLowerCase()}` });
+    let result: ActionResult<T>;
+    try {
+      result = await trackSave(work());
+    } catch {
+      result = { ok: false, error: `Could not save ${label.toLowerCase()}. Check the connection.` };
+    }
     if (!result.ok) {
-      show({ tone: "failure", text: result.error || `Could not save ${label}` });
+      show({ tone: "failure", text: result.error || `Could not save ${label.toLowerCase()}` });
       return result;
     }
-    show({ tone: "success", text: `Saved ${label}`, undo });
+    show({ tone: "success", text: `Saved ${label.toLowerCase()}`, undo });
     return result;
   }, [show]);
 }

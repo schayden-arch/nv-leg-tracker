@@ -62,6 +62,12 @@ export async function updateAnnotationNote(id: string, owner: string, note: stri
   return (result.rowCount ?? 0) > 0;
 }
 
+export async function updateAnnotationColor(id: string, owner: string, color: string): Promise<boolean> {
+  if (!COLORS.has(color)) return false;
+  const result = await getPool().query("update bill_annotations set color = $3, updated_at = now() where id = $1 and owner = $2", [id, owner, color]);
+  return (result.rowCount ?? 0) > 0;
+}
+
 export async function deleteAnnotation(id: string, owner: string): Promise<boolean> {
   const result = await getPool().query("delete from bill_annotations where id = $1 and owner = $2", [id, owner]);
   return (result.rowCount ?? 0) > 0;

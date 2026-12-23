@@ -44,10 +44,10 @@ export async function sendAlerts() {
 export async function listAlerts() {
   await requirePerson();
   const result = await getPool().query(
-    `select id, kind, title, body, href, read_at, created_at
-     from alerts order by created_at desc limit 100`,
+    `select a.id, a.kind, a.title, a.body, a.href, a.read_at, a.created_at, coalesce((select array_agg(w.watchlist_id::text) from watchlist_bills w where w.bill_id = a.bill_id), '{}') as tags
+     from alerts a order by a.created_at desc limit 200`,
   );
-  return result.rows as Array<{ id: string; kind: string; title: string; body: string; href: string; read_at: string | null; created_at: string }>;
+  return result.rows as Array<{ id: string; kind: string; title: string; body: string; href: string; read_at: string | null; created_at: string; tags: string[] }>;
 }
 
 export async function listAlertPrefs() {

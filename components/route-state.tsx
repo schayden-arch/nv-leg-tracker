@@ -26,7 +26,7 @@ export function RouteMissing() {
     <section className="card">
       <h1>Not found</h1>
       <p>That record is not on this desk.</p>
-      <a className="btn" href="/">Back to the desk</a>
+      <a className="btn" href="/desk">Back to the desk</a>
     </section>
   );
 }

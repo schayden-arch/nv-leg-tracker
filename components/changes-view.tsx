@@ -3,14 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DayBars } from "@/components/charts";
+import { TagFilter, type BillTag } from "@/components/tag-filter";
+import { DayBars } from "@/components/lazy-charts";
 import { EmptyState } from "@/components/ui";
 import { clampDay } from "@/lib/changes";
-import { formatWhen } from "@/lib/format";
+import { formatDay, formatWhen, plural } from "@/lib/format";
 import type { ActivityDay, ActivityItem, ChangeFeedItem } from "@/lib/queries";
 
 const KINDS = [
-  { key: "status", name: "Status", color: "#18181b" },
+  { key: "status", name: "Status", color: "#5b3df5" },
   { key: "hearing", name: "Hearings", color: "#4b5563" },
   { key: "vote", name: "Votes", color: "#6b7280" },
   { key: "news", name: "News", color: "#9ca3af" },
@@ -23,18 +24,22 @@ export function ChangesView({
   days,
   selected,
   rows,
-  feed,
+  feed: everything,
+  tags,
   all,
   today,
 }: {
   days: ActivityDay[];
   selected: string | null;
   rows: ActivityItem[];
-  feed: Array<{ billId: string; label: string; title: string | null; href: string; items: ChangeFeedItem[] }>;
+  feed: Array<{ billId: string; label: string; title: string | null; href: string; tags: string[]; items: ChangeFeedItem[] }>;
+  tags: BillTag[];
   all: boolean;
   today: string;
 }) {
   const router = useRouter();
+  const [tag, setTag] = useState("");
+  const feed = everything.filter((group) => !tag || group.tags.includes(tag));
   const [on, setOn] = useState<Kind[]>(KINDS.map((item) => item.key));
   const keys = KINDS.filter((item) => on.includes(item.key));
   const data = useMemo(
@@ -57,8 +62,9 @@ export function ChangesView({
           <Link href={all ? "/changes" : "/changes?all=1"}>{all ? "Since my last visit" : "Show everything"}</Link>
         </div>
         <div className="card-body">
+          <TagFilter tags={tags} value={tag} onChange={setTag} />
           {feed.length === 0 ? (
-            <EmptyState title="No changes in this window">Bills you are watching will show their updates here.</EmptyState>
+            <EmptyState title={everything.length ? "Nothing with this tag" : "No changes since your last visit"}>{everything.length ? "Try another tag." : "Press Track on a bill and its updates show here."}</EmptyState>
           ) : feed.map((group) => (
             <div key={group.billId} className="change-group">
               <Link href={group.href}><strong>{group.label}</strong></Link>
@@ -96,8 +102,8 @@ export function ChangesView({
       </section>
       <section className="card">
         <div className="card-head">
-          <h2>{selected || "Pick a day"}</h2>
-          <span className="sub">{shown.length.toLocaleString()} events</span>
+          <h2>{selected ? formatDay(selected) : "Pick a day"}</h2>
+          <span className="sub">{plural(shown.length, "event")}</span>
         </div>
         <div className="card-body flush">
           {shown.length === 0 ? (

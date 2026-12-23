@@ -14,7 +14,7 @@ export function sessionMarks(deadlines: Array<{ name: string; deadline_date: str
       .map((item) => ({
         date: item.deadline_date,
         label: item.name.replace(/^Legislator BDR deadline /, "BDR cutoff ").replace(/ \(day 120\)/, ""),
-        color: item.name.startsWith("Session convenes") ? "#18181b" : item.name.startsWith("Sine die") ? "#e11d48" : "#d97706",
+        color: item.name.startsWith("Session convenes") ? "#5b3df5" : item.name.startsWith("Sine die") ? "#e11d48" : "#d97706",
       })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label));
 }

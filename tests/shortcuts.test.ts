@@ -7,7 +7,7 @@ describe("shortcuts", () => {
     expect(shortcutFor("g", "b", "/")).toEqual({ next: "", action: { kind: "go", href: "/bills" } });
     expect(shortcutFor("g", "t", "/bills")).toEqual({ next: "", action: { kind: "go", href: "/tasks" } });
     expect(shortcutFor("g", "c", "/")).toEqual({ next: "", action: { kind: "go", href: "/calendar" } });
-    expect(shortcutFor("g", "d", "/bills")).toEqual({ next: "", action: { kind: "go", href: "/" } });
+    expect(shortcutFor("g", "d", "/bills")).toEqual({ next: "", action: { kind: "go", href: "/desk" } });
     expect(shortcutFor("", "n", "/")).toEqual({ next: "", action: { kind: "task" } });
     expect(shortcutFor("", "e", "/bills/AB104")).toEqual({ next: "", action: { kind: "note" } });
     expect(shortcutFor("", "e", "/tasks")).toEqual({ next: "", action: null });

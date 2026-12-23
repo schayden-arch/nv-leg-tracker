@@ -1,12 +1,13 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
 import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
 import { MotionCheck, MotionIcon } from "@/components/motion-icons";
-import { billLabel } from "@/lib/format";
+import { billLabel, formatDay } from "@/lib/format";
 import { dropTask, patchTask, taskLane } from "@/lib/task-model";
 import { addCheckItem, deleteTask, removeCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
 import type { TaskRow } from "@/lib/workspace";
@@ -33,6 +34,17 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
     none: items.filter((task) => taskLane(task, today) === "none"),
   }), [items, today]);
   const open = items.find((task) => task.id === openId) || null;
+
+  async function finish(task: TaskRow) {
+    const next = task.status === "Done" ? "To Do" : "Done";
+    const back = task.status;
+    patch(task.id, { status: next });
+    const result = await save("Task", () => setTaskStatus(task.id, next), () => {
+      patch(task.id, { status: back });
+      void save("Task", () => setTaskStatus(task.id, back));
+    });
+    if (!result.ok) patch(task.id, { status: back });
+  }
 
   function patch(id: string, next: Partial<TaskRow>) {
     setItems((current) => patchTask(current, id, next));
@@ -76,10 +88,10 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
       </form>
       {view === "mine" ? (
         <div className="task-columns">
-          <TaskColumn title="Overdue" hint="Past the due date" tasks={groups.overdue} onOpen={setOpenId} icon={CalendarClock} />
-          <TaskColumn title="Today" hint="Due in Pacific time" tasks={groups.today} onOpen={setOpenId} icon={CheckSquare} />
-          <TaskColumn title="Upcoming" hint="Still ahead" tasks={groups.upcoming} onOpen={setOpenId} icon={ListTodo} />
-          <TaskColumn title="No date" hint="No due date, so it stays visible" tasks={groups.none} onOpen={setOpenId} icon={ListTodo} />
+          <TaskColumn title="Overdue" hint="Past the due date" tasks={groups.overdue} onOpen={setOpenId} onFinish={finish} icon={CalendarClock} />
+          <TaskColumn title="Today" hint="Due in Pacific time" tasks={groups.today} onOpen={setOpenId} onFinish={finish} icon={CheckSquare} />
+          <TaskColumn title="Upcoming" hint="Still ahead" tasks={groups.upcoming} onOpen={setOpenId} onFinish={finish} icon={ListTodo} />
+          <TaskColumn title="No date" hint="No due date, so it stays visible" tasks={groups.none} onOpen={setOpenId} onFinish={finish} icon={ListTodo} />
         </div>
       ) : (
         <div className="board">
@@ -93,7 +105,7 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
                 await save("Task", () => setTaskStatus(id, status));
               }}>
                 <header><strong>{status}</strong><span className="count">{column.length}</span></header>
-                {column.length === 0 ? <p className="lane-empty">Drop a task here</p> : column.map((task) => <TaskCard key={task.id} task={task} onOpen={setOpenId} />)}
+                {column.length === 0 ? <p className="lane-empty">Drop a task here</p> : <TaskCards tasks={column} onOpen={setOpenId} onFinish={finish} />}
               </section>
             );
           })}
@@ -118,21 +130,58 @@ export function TaskBoard({ tasks, projects, projectId, bills = [], compose = fa
   );
 }
 
-function TaskColumn({ title, hint, tasks, onOpen, icon }: { title: string; hint: string; tasks: TaskRow[]; onOpen: (id: string) => void; icon: typeof ListTodo }) {
+function TaskColumn({ title, hint, tasks, onOpen, onFinish, icon }: { title: string; hint: string; tasks: TaskRow[]; onOpen: (id: string) => void; onFinish: Finish; icon: typeof ListTodo }) {
   return (
     <section className="task-column card">
       <header><h2><MotionIcon name="check" active={title === "Today"} />{title}</h2><span>{tasks.length}</span></header>
       <p className="faint">{hint}</p>
-      {tasks.length === 0 ? <EmptyState icon={icon} title={title === "No date" ? "Nothing without a date" : `Nothing ${title.toLowerCase()}`}>{title === "No date" ? "A task without a due date stays in this lane." : "This lane stays clear until a due date falls in it."}</EmptyState> : tasks.map((task) => <TaskCard key={task.id} task={task} onOpen={onOpen} />)}
+      {tasks.length === 0 ? <EmptyState icon={icon} title={title === "No date" ? "Nothing without a date" : `Nothing ${title.toLowerCase()}`}>{title === "No date" ? "A task without a due date stays in this lane." : "This lane stays clear until a due date falls in it."}</EmptyState> : null}
+      <TaskCards tasks={tasks} onOpen={onOpen} onFinish={onFinish} />
     </section>
   );
 }
 
-function TaskCard({ task, onOpen }: { task: TaskRow; onOpen: (id: string) => void }) {
+type Finish = (task: TaskRow) => Promise<void>;
+
+/** Cards make room for each other, and a finished one leaves after its check has drawn. */
+function TaskCards({ tasks, onOpen, onFinish }: { tasks: TaskRow[]; onOpen: (id: string) => void; onFinish: Finish }) {
   return (
-    <article className="task-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", task.id)}>
-      <button type="button" className="task-title" onClick={() => onOpen(task.id)}>{task.title}</button>
-      <p className="faint">{task.due || "No date"}{task.priority ? ` · ${task.priority}` : ""} · {task.status}</p>
+    <AnimatePresence initial={false}>
+      {tasks.map((task) => (
+        <motion.div
+          key={task.id}
+          className="task-slot"
+          layout="position"
+          initial={{ opacity: 0, scale: 0.94, y: -10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.94, height: 0 }}
+          transition={{ type: "spring", stiffness: 420, damping: 36 }}
+        >
+          <TaskCard task={task} onOpen={onOpen} onFinish={onFinish} />
+        </motion.div>
+      ))}
+    </AnimatePresence>
+  );
+}
+
+const CHECK_MS = 620;
+
+function TaskCard({ task, onOpen, onFinish }: { task: TaskRow; onOpen: (id: string) => void; onFinish: Finish }) {
+  const [leaving, setLeaving] = useState(false);
+  const done = leaving || task.status === "Done";
+  function tick() {
+    if (leaving) return;
+    if (task.status === "Done") { void onFinish(task); return; }
+    setLeaving(true);
+    window.setTimeout(() => { setLeaving(false); void onFinish(task); }, CHECK_MS);
+  }
+  return (
+    <article className={`task-card ${done ? "is-done" : ""}`} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", task.id)}>
+      <button type="button" className="task-tick" onClick={tick} aria-pressed={done} aria-label={done ? `Reopen ${task.title}` : `Finish ${task.title}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.5 12.5 3 3 6-6.5" pathLength="1" /></svg>
+      </button>
+      <button type="button" className="task-title" onClick={() => onOpen(task.id)}><span>{task.title}</span></button>
+      <p className="faint">{task.due ? formatDay(task.due) : "No date"}{task.priority ? ` · ${task.priority}` : ""} · {task.status}</p>
       {task.billNumber || task.bdr ? <p className="task-bill">{billLabel({ bill_number: task.billNumber, bdr_number: task.bdr })}</p> : null}
     </article>
   );

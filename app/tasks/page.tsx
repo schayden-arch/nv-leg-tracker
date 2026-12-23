@@ -10,7 +10,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const [tasks, projects, bills] = await Promise.all([listTasks(), listProjects(), listBillChoices()]);
   return (
     <>
-      <PageHead eyebrow="Workspace" title="My tasks" icon="check" sub="Today, upcoming, and overdue. A reminder time asks the browser to notify you while this app is open, and via push once notification keys are set." actions={<><a className="btn btn-primary" href="/tasks?new=1">New task</a><Installer /></>} />
+      <PageHead eyebrow="Workspace" title="My tasks" icon="check" sub="Today, upcoming, and overdue." actions={<><a className="btn btn-primary" href="/tasks?new=1">New task</a><Installer /></>} />
       <TaskBoard tasks={tasks} bills={bills} projects={projects.map((project) => ({ id: project.id, name: project.name }))} compose={query.new === "1"} focusId={query.task || null} />
     </>
   );
