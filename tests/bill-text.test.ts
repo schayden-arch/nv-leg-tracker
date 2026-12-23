@@ -7,7 +7,7 @@ import { allowedNelisPdf, billPdfUrl, parseVersion, plannedVersions } from "@/li
 import { itemsToText, stripLineNumbers } from "@/lib/bill-text/text";
 import { formatVersionWhen, versionPostedLabel } from "@/lib/format";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 const url = databaseUrl("nvleg_billtext");

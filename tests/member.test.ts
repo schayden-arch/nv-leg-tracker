@@ -3,7 +3,7 @@ import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { voteAgainst, yourBillFirst } from "@/lib/member";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 const url = databaseUrl("nvleg_member");

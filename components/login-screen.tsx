@@ -64,6 +64,10 @@ export function LoginScreen({ ready }: { ready: boolean }) {
             <button type="submit" className="login-go" disabled={pending}>
               {pending ? <><LoaderCircle className="login-spin" /> Signing in</> : <>Sign in <ArrowRight /></>}
             </button>
+            <details className="login-forgot">
+              <summary>Forgot password?</summary>
+              <p>Put a new OWNER_PASSWORD_HASH in the app secrets and publish. It replaces the old password right away.</p>
+            </details>
           </>
         ) : (
           <p className="login-setup">This app is locked. To finish setting up sign in, add OWNER_EMAIL, OWNER_PASSWORD_HASH and SESSION_SECRET to the app secrets, then publish again. The README has the steps.</p>

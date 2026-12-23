@@ -6,7 +6,7 @@ import { anchorSelection, flattenLines, reanchor } from "@/lib/bill-text/anchor"
 import { wordDiff } from "@/lib/bill-text/diff";
 import { linesFromItems } from "@/lib/bill-text/text";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 const url = databaseUrl("nvleg_ann");

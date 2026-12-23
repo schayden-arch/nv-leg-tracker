@@ -5,7 +5,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   serverExternalPackages: ["pdfjs-dist"],
-  experimental: { authInterrupts: true },
+  experimental: {
+    authInterrupts: true,
+    // The host in front of the published app hands requests on under another name, so Next sees
+    // a save as coming from a different site and refuses it (error E80). Name the real address.
+    serverActions: { allowedOrigins: ["bill-desk.apps.grok.bot"] },
+  },
   outputFileTracingIncludes: {
     "/*": ["./migrations/**/*", "./scripts/**/*", "./seed/**/*", "./data/**/*", "./lib/**/*", "./config/**/*", "./cursor/**/*"],
   },

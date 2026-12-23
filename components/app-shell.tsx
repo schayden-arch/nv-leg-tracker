@@ -11,6 +11,7 @@ import { CommandPalette } from "@/components/command-palette";
 import { CrumbProvider, useCrumbRecord } from "@/components/record-crumb";
 import { Toaster } from "@/components/toaster";
 import { Popover } from "@/components/popover";
+import { ChangePassword } from "@/components/change-password";
 import { LiquidMotion } from "@/components/liquid-motion";
 import { signOut } from "@/lib/login-actions";
 import { PROJECTS, projectFor, SUITE } from "@/lib/suite";
@@ -99,8 +100,9 @@ function Account({ viewer, via }: { viewer: string; via: Via }) {
         <strong className="truncate">{viewer}</strong>
         <span>{via === "local" ? "Local preview, not signed in" : via === "grok" ? "Signed in with Grok" : "Signed in"}</span>
       </span>
+      {via === "password" ? <ChangePassword email={viewer} /> : null}
       {via === "password" ? (
-        <form action={signOut} onSubmit={forgetOffline} className="spacer-left"><button type="submit" className="btn btn-ghost icon-btn" aria-label="Sign out" title="Sign out"><LogOut /></button></form>
+        <form action={signOut} onSubmit={forgetOffline}><button type="submit" className="btn btn-ghost icon-btn" aria-label="Sign out" title="Sign out"><LogOut /></button></form>
       ) : null}
     </div>
   );

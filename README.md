@@ -14,7 +14,7 @@ The app has its own sign in screen, and nothing opens without it: no page, no re
 2. Save both as app secrets, plus `OWNER_EMAIL` with the address you sign in with.
 3. Publish.
 
-Until all three are set, the published app shows a locked screen that says so. Five wrong tries lock an address for 15 minutes. Changing the password or `SESSION_SECRET` signs every device out. A Grok Build viewer whose verified address is in `OWNER_EMAIL` also gets in, through `cursor/identity.ts`. Local development opens without a sign in; set `REQUIRE_LOGIN=1` to see the screen.
+Until all three are set, the published app shows a locked screen that says so. Five wrong tries lock an address for 15 minutes. Once signed in, **Change password** sets a new one inside the app and signs other devices out. If it is lost, put a new `OWNER_PASSWORD_HASH` in the secrets and publish: that always replaces the one chosen in the app. Changing `SESSION_SECRET` signs every device out. A Grok Build viewer whose verified address is in `OWNER_EMAIL` also gets in, through `cursor/identity.ts`. Local development opens without a sign in; set `REQUIRE_LOGIN=1` to see the screen.
 
 After sign in, `/` is the home screen with your projects. Bill Desk is the first and opens at `/desk`. To add another, follow the note at the top of `lib/suite.ts`.
 

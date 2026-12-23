@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/credentials", () => ({ activeHash: async () => process.env.OWNER_PASSWORD_HASH || "", saveHash: async () => {} }));
 let sent = new Headers();
-vi.mock("next/headers", () => ({ headers: async () => sent }));
+vi.mock("next/headers", () => ({
+  headers: async () => sent,
+  cookies: async () => ({
+    get(name: string) {
+      const pair = (sent.get("cookie") || "").split("; ").find((part) => part.startsWith(`${name}=`));
+      return pair ? { name, value: pair.slice(name.length + 1) } : undefined;
+    },
+  }),
+}));
 
 const props = {
   params: Promise.resolve({ slug: "ab1", id: "00000000-0000-4000-8000-000000000001" }),

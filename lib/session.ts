@@ -21,7 +21,7 @@ export function loginConfig() {
   return { emails, passwordHash, secret, ready: emails.length > 0 && passwordHash.startsWith("scrypt:") && secret.length >= 32 };
 }
 
-function version(passwordHash: string) {
+export function version(passwordHash: string) {
   return createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
 }
 
@@ -29,15 +29,16 @@ function sign(body: string, secret: string) {
   return createHmac("sha256", secret).update(body).digest();
 }
 
-export function createSession(email: string, seconds: number, now = Date.now()): string {
+export function createSession(email: string, seconds: number, now = Date.now(), passwordHash = loginConfig().passwordHash): string {
   const config = loginConfig();
   if (!config.ready) throw new Error("Sign in is not set up");
-  const claims: Claims = { e: email.toLowerCase(), x: Math.floor(now / 1000) + seconds, v: version(config.passwordHash) };
+  const claims: Claims = { e: email.toLowerCase(), x: Math.floor(now / 1000) + seconds, v: version(passwordHash) };
   const body = Buffer.from(JSON.stringify(claims)).toString("base64url");
   return `${body}.${sign(body, config.secret).toString("base64url")}`;
 }
 
-export function readSession(token: string | null | undefined, now = Date.now()): { email: string; expiresAt: Date } | null {
+/** Signature, date and owner only. The caller compares `version` with the password in force. */
+export function openSession(token: string | null | undefined, now = Date.now()): { email: string; expiresAt: Date; version: string } | null {
   const config = loginConfig();
   if (!config.ready || !token) return null;
   const [body, signature, extra] = token.split(".");
@@ -48,18 +49,14 @@ export function readSession(token: string | null | undefined, now = Date.now()):
   try {
     const claims = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Claims;
     if (typeof claims.x !== "number" || claims.x * 1000 <= now) return null;
-    if (claims.v !== version(config.passwordHash)) return null;
     if (!config.emails.includes(claims.e)) return null;
-    return { email: claims.e, expiresAt: new Date(claims.x * 1000) };
+    return { email: claims.e, expiresAt: new Date(claims.x * 1000), version: claims.v };
   } catch {
     return null;
   }
 }
 
-export function cookieFrom(header: string | null | undefined, name: string): string | null {
-  for (const part of (header || "").split(";")) {
-    const at = part.indexOf("=");
-    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
-  }
-  return null;
+export function readSession(token: string | null | undefined, now = Date.now(), passwordHash = loginConfig().passwordHash) {
+  const session = openSession(token, now);
+  return session && session.version === version(passwordHash) ? session : null;
 }

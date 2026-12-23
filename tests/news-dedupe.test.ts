@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { collapseWire, dedupeKey, publishDay } from "@/lib/news/dedupe";
 import type { NewsSource } from "@/lib/news/sources";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 
 const url = databaseUrl("nvleg_dedupe");
 

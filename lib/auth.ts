@@ -1,7 +1,8 @@
 import { unauthorized } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { IdentityError, requireIdentity } from "@/cursor/identity";
-import { cookieFrom, loginConfig, readSession, sessionCookieName } from "@/lib/session";
+import { activeHash } from "@/lib/credentials";
+import { loginConfig, openSession, sessionCookieName, version } from "@/lib/session";
 
 /** The one person this desk is for. "password" is the desk's own sign in, "grok" the platform's. */
 export type Viewer = {
@@ -19,8 +20,8 @@ export type Viewer = {
  */
 export async function requirePerson(): Promise<Viewer> {
   const list = await headers();
-  const session = readSession(cookieFrom(list.get("cookie"), sessionCookieName()));
-  if (session) return { kind: "person", via: "password", sub: `owner:${session.email}`, name: "", email: session.email, simulated: false };
+  const session = openSession((await cookies()).get(sessionCookieName())?.value);
+  if (session && session.version === version(await activeHash())) return { kind: "person", via: "password", sub: `owner:${session.email}`, name: "", email: session.email, simulated: false };
 
   const identity = await requireIdentity(list, { onFailure: "throw" });
   if (identity.simulated) {

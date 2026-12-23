@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { addDays, deadlineSoon, onDeskDay, seriesHasCounts, taskDueOrOverdue } from "@/lib/desk";
 import { pacificToday } from "@/lib/format";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 
 const url = databaseUrl("nvleg_today");
 

@@ -8,7 +8,7 @@ import { publicUploadError } from "../lib/storage";
 import { notificationsGranted } from "../components/pwa";
 import { safeMentionHref } from "../lib/note-save";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 
 const url = databaseUrl("nvleg_files");
 

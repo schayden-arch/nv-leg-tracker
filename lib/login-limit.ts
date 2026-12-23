@@ -11,14 +11,30 @@ export function addressKey(headers: Headers): string {
   return `ip:${createHash("sha256").update(address.trim()).digest("base64url").slice(0, 24)}`;
 }
 
+/** Runs a login query, first making the table if this database missed the migration. */
+export async function withTable<T>(sql: string, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if ((error as { code?: string }).code !== "42P01") throw error;
+    await getPool().query(sql);
+    return run();
+  }
+}
+
+// The same as migrations/014_login_attempts.sql.
+const TABLE = `create table if not exists login_attempts (
+  key text primary key, failures integer not null default 0,
+  window_start timestamptz not null default now(), locked_until timestamptz)`;
+
 const LIMITS = (key: string) => [[key, MAX_FAILURES], ["everywhere", MAX_FAILURES_EVERYWHERE]] as const;
 
 export async function lockedMinutes(key: string): Promise<number> {
-  const result = await getPool().query<{ left: number }>(
+  const result = await withTable(TABLE, () => getPool().query<{ left: number }>(
     `select ceil(extract(epoch from max(locked_until) - now()) / 60)::int as left
      from login_attempts where key = any($1) and locked_until > now()`,
     [[key, "everywhere"]],
-  );
+  ));
   return result.rows[0]?.left ?? 0;
 }
 

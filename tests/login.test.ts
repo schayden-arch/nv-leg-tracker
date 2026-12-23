@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { cookieFrom, createSession, readSession } from "@/lib/session";
+import { createSession, readSession } from "@/lib/session";
 import { safePath } from "@/lib/safe-path";
 import { projectFor, PROJECTS } from "@/lib/suite";
 import { NAV } from "@/lib/nav";
@@ -65,9 +65,27 @@ describe("session", () => {
     process.env.SESSION_SECRET = "short";
     expect(readSession(token, now)).toBeNull();
   });
-  it("finds its cookie by exact name", () => {
-    expect(cookieFrom("a=1; bill_desk=abc; b=2", "bill_desk")).toBe("abc");
-    expect(cookieFrom("not_bill_desk=abc", "bill_desk")).toBeNull();
+});
+
+describe("password chosen in the app", () => {
+  it("wins over the secret until the secret changes", async () => {
+    const { activeHash, saveHash } = await import("@/lib/credentials");
+    const { version } = await import("@/lib/session");
+    query.mockResolvedValueOnce({ rows: [{ hash: "scrypt:chosen" }] });
+    expect(await activeHash()).toBe("scrypt:chosen");
+    expect(query.mock.calls[0][1]).toEqual([version(hash)]);
+    query.mockResolvedValueOnce({ rows: [] });
+    expect(await activeHash()).toBe(hash);
+    query.mockResolvedValueOnce({ rows: [] });
+    await saveHash("scrypt:next");
+    expect(query.mock.calls[2][1]).toEqual(["scrypt:next", version(hash)]);
+  });
+  it("falls back before the table exists, and never when the database fails", async () => {
+    const { activeHash } = await import("@/lib/credentials");
+    query.mockRejectedValueOnce(Object.assign(new Error("missing"), { code: "42P01" }));
+    expect(await activeHash()).toBe(hash);
+    query.mockRejectedValueOnce(new Error("down"));
+    await expect(activeHash()).rejects.toThrow("down");
   });
 });
 
@@ -88,6 +106,16 @@ describe("lockout", () => {
     query.mockResolvedValue({ rows: [] });
     await recordFailure(key);
     expect(query.mock.calls.slice(1).map((call) => call[1][0])).toEqual([key, "everywhere"]);
+  });
+});
+
+describe("a database that missed a migration", () => {
+  it("makes the table and goes on", async () => {
+    const { lockedMinutes } = await import("@/lib/login-limit");
+    query.mockRejectedValueOnce(Object.assign(new Error("missing"), { code: "42P01" }));
+    query.mockResolvedValue({ rows: [] });
+    expect(await lockedMinutes("ip:x")).toBe(0);
+    expect(query.mock.calls[1][0]).toContain("create table if not exists login_attempts");
   });
 });
 
