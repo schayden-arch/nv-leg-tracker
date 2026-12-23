@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useDragControls } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig, useDragControls } from "framer-motion";
 import { ChevronRight, ChevronsUpDown, Grid2x2, LogOut, X } from "lucide-react";
 import { crumbsFor, NAV, TABS, type NavGroup } from "@/lib/nav";
 import { MotionIcon, motionIconName } from "@/components/motion-icons";
@@ -142,6 +142,7 @@ export function AppShell(props: {
   children: React.ReactNode;
 }) {
   return (
+    <MotionConfig reducedMotion="user">
     <CrumbProvider>
       <Toaster>
         <LiquidMotion />
@@ -149,6 +150,7 @@ export function AppShell(props: {
         <ShellBody {...props} />
       </Toaster>
     </CrumbProvider>
+    </MotionConfig>
   );
 }
 

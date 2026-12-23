@@ -72,7 +72,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
         <BillControls billId={bill.id} position={bill.position} priority={bill.priority} lists={data.watchlists} />
         <ol className="stepper">
           {stepper.steps.map((status, index) => (
-            <li key={status} className={index <= stepper.furthest ? "on" : ""}>
+            <li key={status} className={index === stepper.furthest ? "on now" : index < stepper.furthest ? "on" : ""}>
               <span className="step-full">{status}</span>
               <span className="step-short">{SHORT[status]}</span>
             </li>

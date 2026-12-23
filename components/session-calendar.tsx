@@ -9,6 +9,7 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
   const today = pacificToday();
   const opening = monthOf(today);
   const [cursor, setCursor] = useState(opening);
+  const [turn, setTurn] = useState("");
   const [selected, setSelected] = useState(today);
   const cells = monthGrid(cursor.year, cursor.month, today);
   const marks = useMemo(() => marksFor(hearings, deadlines, tasks, hearingDay), [hearings, deadlines, tasks]);
@@ -20,6 +21,7 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
   const phoneDays = cells.filter((cell) => !cell.muted && (marks.get(cell.key) || []).length > 0);
 
   function shift(by: number) {
+    setTurn(by > 0 ? "turn-next" : "turn-back");
     const next = new Date(cursor.year, cursor.month + by, 1);
     setCursor({ year: next.getFullYear(), month: next.getMonth() });
   }
@@ -29,11 +31,11 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
       <div className="card cal-month">
         <div className="cal-nav">
           <button type="button" className="btn btn-sm" onClick={() => shift(-1)}>Previous</button>
-          <strong>{label}</strong>
+          <strong key={label} className={turn}>{label}</strong>
           <button type="button" className="btn btn-sm" onClick={() => { const now = monthOf(pacificToday()); setCursor(now); setSelected(pacificToday()); }}>Today</button>
           <button type="button" className="btn btn-sm" onClick={() => shift(1)}>Next</button>
         </div>
-        <div className="cal-grid">
+        <div className={`cal-grid ${turn}`} key={monthPrefix}>
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => <div key={day} className="cal-head">{day}</div>)}
           {cells.map((cell) => {
             const dayMarks = marks.get(cell.key) || [];

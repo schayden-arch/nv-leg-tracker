@@ -9,6 +9,8 @@ import { useEffect } from "react";
  *   reveal    cards rise in as they come into view
  *   thumb     the pill in a segmented control slides to the choice you make
  *   tilt      anything with data-tilt leans toward the pointer
+ *   drag      a board column lights up while a card is held over it
+ *   scroll    the phone tab bar steps back as you read down and returns as you scroll up
  *   lens      anything with data-lens bends what is behind its edge (Chromium only)
  * It only animates. If it never runs, everything is still visible and usable.
  */
@@ -210,10 +212,33 @@ export function LiquidMotion() {
     stops.push(() => { watch.disconnect(); document.removeEventListener("pointerdown", remember, true); document.removeEventListener("keydown", remember, true); });
 
     // The top bar gathers itself once content slides under it
-    const onScroll = () => document.documentElement.toggleAttribute("data-scrolled", window.scrollY > 12);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const root = document.documentElement;
+      root.toggleAttribute("data-scrolled", y > 12);
+      if (Math.abs(y - lastY) < 8) return;
+      root.toggleAttribute("data-reading", y > lastY && y > 120 && y + window.innerHeight < root.scrollHeight - 40);
+      lastY = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     stops.push(() => window.removeEventListener("scroll", onScroll));
+
+    // Boards
+    let over: Element | null = null;
+    const hold = (next: Element | null) => {
+      if (next === over) return;
+      over?.removeAttribute("data-over");
+      next?.setAttribute("data-over", "");
+      over = next;
+    };
+    const onDrag = (event: DragEvent) => hold(event.target instanceof Element ? event.target.closest(".board-col") : null);
+    const onDrop = () => hold(null);
+    document.addEventListener("dragover", onDrag);
+    document.addEventListener("drop", onDrop, true);
+    document.addEventListener("dragend", onDrop, true);
+    stops.push(() => { document.removeEventListener("dragover", onDrag); document.removeEventListener("drop", onDrop, true); document.removeEventListener("dragend", onDrop, true); });
 
     return () => { for (const stop of stops) stop(); };
   }, []);

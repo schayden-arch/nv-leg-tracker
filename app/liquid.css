@@ -276,9 +276,8 @@ button.cal-day:hover { background: rgba(255, 255, 255, 0.75); }
 .modal, .sheet { border-radius: 28px; animation: sheet-in 420ms var(--ease); }
 .sheet { background: rgba(255, 255, 255, 0.93); }
 .modal { background: rgba(255, 255, 255, 0.86); }
-.toast { border-radius: 99px; padding: 10px 14px 10px 18px; animation: toast-in 480ms var(--spring); }
+.toast { border-radius: 99px; padding: 10px 16px 10px 12px; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(28px) scale(0.97); } }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 24px) scale(0.92); } }
 
 /* Tab bar and the More sheet */
 .tabbar { display: none; }
@@ -430,8 +429,112 @@ button.cal-day:hover { background: rgba(255, 255, 255, 0.75); }
 }
 .quick-add { border-radius: 24px; background: rgba(255, 255, 255, 0.62); box-shadow: var(--rim), var(--lift); }
 
+/*
+ * Motion that says something. Each piece answers "what just happened" or "where am I".
+ */
+
+/* Finishing a task: the check draws, the title is struck, the card leaves. */
+.task-slot { min-width: 0; }
+.board-col .task-slot { padding: 0 8px; }
+.task-card { padding-left: 50px; }
+.task-tick { position: absolute; left: 3px; top: 0; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 1; }
+.task-tick svg { width: 24px; height: 24px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: transform 420ms var(--spring); }
+.task-tick circle { stroke: rgba(24, 28, 50, 0.32); fill: rgba(255, 255, 255, 0.7); transition: fill 200ms ease, stroke 200ms ease; }
+.task-tick path { stroke: var(--accent); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 200ms ease; }
+.task-tick:hover circle { stroke: var(--accent); }
+.task-tick:active svg { transform: scale(0.8); transition-duration: 80ms; }
+.is-done .task-tick circle { fill: var(--good); stroke: var(--good); }
+.is-done .task-tick path { stroke: #fff; stroke-dashoffset: 0; transition: stroke-dashoffset 320ms var(--ease) 90ms; }
+.is-done .task-tick svg { animation: tick-pop 480ms var(--spring); }
+.task-title span { background: linear-gradient(currentColor, currentColor) 0 56% / 0 1.5px no-repeat; transition: background-size 420ms var(--ease) 120ms, color 300ms ease; }
+.is-done .task-title span { background-size: 100% 1.5px; color: var(--faint); }
+@keyframes tick-pop { from { transform: scale(0.72); } }
+
+/* Saving: the ring turns while it works, then closes into a check. */
+.toast-mark { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.toast-mark circle { stroke-dasharray: 0.3 0.7; transform-origin: center; animation: mi-spin 800ms linear infinite; }
+.toast-mark path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.toast[data-tone="success"] .toast-mark { stroke: var(--good); }
+.toast[data-tone="failure"] .toast-mark { stroke: var(--bad); }
+.toast:not([data-tone="pending"]) .toast-mark circle { animation: none; stroke-dasharray: 1 0; transition: stroke-dasharray 300ms var(--ease); }
+.toast:not([data-tone="pending"]) .toast-mark path { stroke-dashoffset: 0; transition: stroke-dashoffset 320ms var(--ease) 140ms; }
+
+/* Your position colors the control that sets it. */
+.segmented > button.on::before { transition: background 300ms ease; }
+.segmented[data-tone="Support"] button.on { color: #03573f; }
+.segmented[data-tone="Support"] button.on::before { background: #c9f2df; }
+.segmented[data-tone="Oppose"] button.on { color: #9b1237; }
+.segmented[data-tone="Oppose"] button.on::before { background: #ffd9e0; }
+.segmented[data-tone="Watch"] button.on { color: var(--accent-700); }
+.segmented[data-tone="Watch"] button.on::before { background: #e4deff; }
+
+/* A bill's path fills stage by stage and rests on where it is now. */
+ol.stepper li.on { animation: step-in 460ms var(--spring) backwards; }
+.stepper li:nth-child(2) { animation-delay: 80ms; }
+.stepper li:nth-child(3) { animation-delay: 160ms; }
+.stepper li:nth-child(4) { animation-delay: 240ms; }
+.stepper li:nth-child(5) { animation-delay: 320ms; }
+.stepper li:nth-child(6) { animation-delay: 400ms; }
+.stepper li:nth-child(n + 7) { animation-delay: 480ms; }
+.stepper li.now { position: relative; }
+.stepper li.now::after { content: ""; position: absolute; inset: 0; border-radius: inherit; animation: ring 2.8s var(--ease) 900ms infinite; }
+@keyframes step-in { from { color: var(--faint); background: var(--fill); transform: scale(0.86); } }
+@keyframes ring { from { box-shadow: 0 0 0 0 rgba(91, 61, 245, 0.5); } 60%, to { box-shadow: 0 0 0 9px rgba(91, 61, 245, 0); } }
+
+/* The road to sine die draws up to today. */
+div.session-track .rail-fill { transform-origin: 0 50%; animation: rail-grow 1100ms var(--ease) 250ms backwards; }
+.session-track .mark i { animation: mark-in 460ms var(--spring) 700ms backwards; }
+.session-track .mark i.today-dot { animation: mark-in 460ms var(--spring) 1000ms backwards, today-ring 2.8s var(--ease) 1.6s infinite; }
+@keyframes rail-grow { from { transform: scaleX(0); } }
+@keyframes mark-in { from { transform: scale(0); } }
+@keyframes today-ring { from { box-shadow: 0 0 0 0 rgba(11, 16, 32, 0.4); } 60%, to { box-shadow: 0 0 0 11px rgba(11, 16, 32, 0); } }
+
+/* Months slide the way you turned them. */
+.cal-grid { overflow: hidden; }
+.cal-grid.turn-next { animation: turn-next 420ms var(--ease); }
+.cal-grid.turn-back { animation: turn-back 420ms var(--ease); }
+.cal-nav strong.turn-next { animation: turn-next 420ms var(--ease); }
+.cal-nav strong.turn-back { animation: turn-back 420ms var(--ease); }
+.cal-day .cal-num { transition: transform 380ms var(--spring); }
+.cal-day.on { background: rgba(91, 61, 245, 0.08); }
+.cal-day.on .cal-num { transform: scale(1.18); transform-origin: 0 50%; color: var(--accent-700); }
+@keyframes turn-next { from { opacity: 0; transform: translateX(44px); } }
+@keyframes turn-back { from { opacity: 0; transform: translateX(-44px); } }
+
+/* Lists and search results arrive in reading order. */
+.card .list > li, [cmdk-item] { animation: row-in 380ms var(--ease) backwards; }
+.card .list > li:nth-child(2), [cmdk-item]:nth-child(2) { animation-delay: 35ms; }
+.card .list > li:nth-child(3), [cmdk-item]:nth-child(3) { animation-delay: 70ms; }
+.card .list > li:nth-child(4), [cmdk-item]:nth-child(4) { animation-delay: 105ms; }
+.card .list > li:nth-child(5), [cmdk-item]:nth-child(5) { animation-delay: 140ms; }
+.card .list > li:nth-child(n + 6), [cmdk-item]:nth-child(n + 6) { animation-delay: 175ms; }
+@keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Boards: the column under a held card lights up. */
+.board-col { transition: background 200ms ease, box-shadow 200ms ease, transform 420ms var(--spring); }
+.board-col[data-over] { background: rgba(236, 232, 255, 0.92); box-shadow: inset 0 0 0 2px var(--accent), var(--lift-high); transform: scale(1.012); }
+
+/* Tied to the scroll itself, where the browser supports it. */
+@supports (animation-timeline: scroll()) {
+  .hero .hero-img { animation: hero-deep linear both; animation-timeline: scroll(root); animation-range: 0 520px; }
+  .hero .hero-copy { animation: hero-away linear both; animation-timeline: scroll(root); animation-range: 40px 340px; }
+  .topbar::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 3px; border-radius: 99px; background: linear-gradient(90deg, #a594f9, #5b3df5); transform-origin: 0 50%; opacity: 0; animation: read-line linear both; animation-timeline: scroll(root); }
+  body:has(.bill-reader) .topbar::after { opacity: 1; }
+}
+@keyframes hero-deep { to { transform: translateY(70px) scale(1.1); } }
+@keyframes hero-away { to { opacity: 0; transform: translateY(28px); } }
+@keyframes read-line { from { transform: scaleX(0); } }
+
+@media (max-width: 900px) {
+  .tabbar { transition: transform 460ms var(--ease); transform-origin: 50% 100%; }
+  :root[data-reading] .tabbar:not(:focus-within) { transform: translateY(6px) scale(0.82); }
+}
+
 /* People who ask for less */
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-delay: 0s !important; }
+  .hero .hero-img, .hero .hero-copy, .topbar::after { animation: none !important; }
+  :root[data-reading] .tabbar:not(:focus-within) { transform: none; }
   .lg-sky i, .login-photo { animation: none !important; }
   .space-tile { transform: none; }
 }
