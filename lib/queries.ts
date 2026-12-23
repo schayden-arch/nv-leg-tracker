@@ -1,3 +1,5 @@
+import { compareBills, type FilterBill } from "@/lib/bill-filters";
+import type { BillSpot } from "@/lib/bill-trail";
 import { requirePerson } from "@/lib/auth";
 import { BILL_ORDER_SQL } from "@/lib/constants";
 import { getPool } from "@/lib/db";
@@ -540,6 +542,7 @@ export type ChangeFeedItem = {
   href: string;
   sentence: string;
   happenedAt: string;
+  tags: string[];
 };
 
 export async function readLastSeen(): Promise<string | null> {
@@ -559,7 +562,7 @@ export async function markLastSeen(): Promise<void> {
 export async function listTrackedChanges(since: string | null, all: boolean): Promise<ChangeFeedItem[]> {
   await requirePerson();
   const result = await getPool().query(
-    `select c.id::text, c.happened_at, c.field, c.summary, b.id as bill_id, b.bill_number, b.bdr_number, b.title
+    `select c.id::text, c.happened_at, c.field, c.summary, b.id as bill_id, b.bill_number, b.bdr_number, b.title, coalesce((select array_agg(w.watchlist_id::text) from watchlist_bills w where w.bill_id = b.id), '{}') as tags
      from change_log c
      join bills b on b.id = c.entity_id
      left join bill_stances s on s.bill_id = b.id
@@ -584,7 +587,17 @@ export async function listTrackedChanges(since: string | null, all: boolean): Pr
     href: billHref(row),
     sentence: changeSentence(row.field, row.summary),
     happenedAt: new Date(row.happened_at).toISOString(),
+    tags: row.tags as string[],
   }));
+}
+
+/** The Tracked list and the owner's own tags, with how many bills each holds. */
+export async function billTags(): Promise<Array<{ id: string; name: string; n: number }>> {
+  await requirePerson();
+  const result = await getPool().query<{ id: string; name: string; n: number }>(
+    "select w.id, w.name, count(wb.bill_id)::int as n from watchlists w left join watchlist_bills wb on wb.watchlist_id = w.id group by w.id order by w.name",
+  );
+  return result.rows;
 }
 
 const YOURS = `(s.priority is not null or s.position is not null or exists (select 1 from watchlist_bills w where w.bill_id = b.id))`;
@@ -770,6 +783,17 @@ export async function filterOptions() {
     ),
   ]);
   return { tags: tags.rows, sponsors: sponsors.rows, committees: committees.rows, watchlists: watchlists.rows };
+}
+
+/** Where a bill sits when every bill is in number order. The bill page uses it when no list was open. */
+export async function billSpot(id: string): Promise<BillSpot> {
+  await requirePerson();
+  const result = await getPool().query<{ id: string; bill_number: string | null; bdr_number: string }>("select id, bill_number, bdr_number from bills");
+  const order = result.rows
+    .map((row) => ({ id: row.id, href: billHref(row), sort: { num: row.bill_number, bdr: row.bdr_number } as FilterBill }))
+    .sort((a, b) => compareBills(a.sort, b.sort, "number"));
+  const at = order.findIndex((row) => row.id === id);
+  return { at: at + 1, total: order.length, prev: order[at - 1]?.href ?? null, next: order[at + 1]?.href ?? null };
 }
 
 export async function getBill(slug: string) {
@@ -1045,27 +1069,35 @@ export async function getCommittee(slug: string) {
   );
   const committee = found.rows[0];
   if (!committee) return null;
-  const [members, bills, hearings] = await Promise.all([
+  const [members, bills, hearings, issues] = await Promise.all([
     db.query(
-      `select l.id, l.name, l.party, l.district, l.house, (l.photo_source_url is not null) as photo, m.role
+      `select l.id, l.name, l.party, l.district, l.house, l.relationship, (l.photo_source_url is not null) as photo, m.role
        from committee_memberships m join legislators l on l.id = m.legislator_id
        where m.committee_id = $1
        order by case m.role when 'chair' then 0 when 'vice_chair' then 1 else 2 end, l.name`,
       [committee.id],
     ),
     db.query(
-      `select b.id, b.bill_number, b.bdr_number, b.title, b.status
-       from bill_committees bc join bills b on b.id = bc.bill_id
+      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, s.position, s.priority,
+              (select to_char(min(h.starts_at) at time zone 'America/Los_Angeles', 'YYYY-MM-DD') from agenda_items a join hearings h on h.id = a.hearing_id where a.bill_id = b.id and h.starts_at >= now()) as next_hearing
+       from bill_committees bc join bills b on b.id = bc.bill_id left join bill_stances s on s.bill_id = b.id
        where bc.committee_id = $1 and bc.is_current
        order by ${BILL_ORDER_SQL}`,
       [committee.id],
     ),
     db.query(
-      `select id, starts_at, type, event, outcome from hearings where committee_id = $1 order by starts_at`,
+      `select h.id, h.starts_at, to_char(h.starts_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day, h.type, h.event, h.outcome, (select count(*) from agenda_items a where a.hearing_id = h.id)::int as agenda
+       from hearings h where h.committee_id = $1 order by h.starts_at`,
+      [committee.id],
+    ),
+    db.query<{ name: string; n: number }>(
+      `select t.name, count(*)::int as n
+       from bill_committees bc join bill_issue_tags bt on bt.bill_id = bc.bill_id join issue_tags t on t.id = bt.tag_id
+       where bc.committee_id = $1 and bc.is_current group by t.name order by n desc, t.name limit 6`,
       [committee.id],
     ),
   ]);
-  return { committee, members: members.rows, bills: bills.rows, hearings: hearings.rows };
+  return { committee, members: members.rows, bills: bills.rows, hearings: hearings.rows, issues: issues.rows };
 }
 
 export async function getHearing(id: string) {

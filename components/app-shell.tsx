@@ -8,6 +8,8 @@ import { ChevronRight, ChevronsUpDown, Grid2x2, LogOut, X } from "lucide-react";
 import { crumbsFor, NAV, TABS, type NavGroup } from "@/lib/nav";
 import { MotionIcon, motionIconName } from "@/components/motion-icons";
 import { CommandPalette } from "@/components/command-palette";
+import { BackToList, BillPager, useBillTravel } from "@/components/bill-pager";
+import { DeskFiller } from "@/components/desk-filler";
 import { CrumbProvider, useCrumbRecord } from "@/components/record-crumb";
 import { Toaster } from "@/components/toaster";
 import { Popover } from "@/components/popover";
@@ -171,6 +173,7 @@ export function AppShell(props: {
     <CrumbProvider>
       <Toaster>
         <LiquidMotion />
+        <DeskFiller />
         <div className="lg-sky" aria-hidden="true" />
         <ShellBody {...props} />
       </Toaster>
@@ -201,10 +204,10 @@ function ShellBody({
   const sheetDrag = useDragControls();
   const buffer = useRef("");
   const armTimer = useRef<number | null>(null);
-  const crumbs = crumbsFor(pathname, record ? {
-    title: record.title,
-    parent: record.parentLabel ? { label: record.parentLabel, href: record.parentHref } : undefined,
-  } : undefined);
+  const travel = useBillTravel(record?.bill);
+  const parent = record?.parentLabel ? { label: record.parentLabel, href: record.parentHref } : undefined;
+  const crumbs = crumbsFor(pathname, record ? { title: record.title, parent } : undefined);
+  if (travel.trail?.label) crumbs.splice(1, 0, { label: travel.trail.label, href: travel.trail.href });
 
   useEffect(() => {
     let cancel = false;
@@ -325,17 +328,24 @@ function ShellBody({
       <div className="main">
         <div className="desk-sheet">
         <header className="topbar lg-glass">
+          {record?.bill ? <BackToList travel={travel} /> : null}
           <nav className="crumbs" aria-label="Breadcrumb">
             {crumbs.map((crumb, index) => {
               const last = index === crumbs.length - 1;
               return (
                 <span key={`${crumb.label}-${index}`} className="crumb">
                   {index > 0 ? <ChevronRight /> : null}
-                  {last || !crumb.href ? <strong className="truncate">{crumb.label}</strong> : <Link href={crumb.href}>{crumb.label}</Link>}
+                  {last || !crumb.href ? <strong className="truncate">{crumb.label}</strong> : <Link href={crumb.href} onClick={(event) => {
+                    // The list the bill came from opens at that bill, after any edit is saved.
+                    if (!travel.trail || crumb.href !== travel.trail.href || !plainClick(event)) return;
+                    event.preventDefault();
+                    travel.back();
+                  }}>{crumb.label}</Link>}
                 </span>
               );
             })}
           </nav>
+          {record?.bill ? <BillPager travel={travel} /> : null}
           <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search bills, people and pages">
             <MotionIcon name="search" />
             <span>Search bills, people, pages</span>
@@ -343,6 +353,7 @@ function ShellBody({
           </button>
           <span className="session-chip"><i />{session}</span>
         </header>
+        <div className="top-fade" aria-hidden="true" />
         <main className="content" id="content" tabIndex={-1}>{children}</main>
         </div>
       </div>
@@ -360,6 +371,7 @@ function ShellBody({
               <li className="list-row"><span>g then d</span><span>Dashboard</span></li>
               <li className="list-row"><span>n</span><span>New task</span></li>
               <li className="list-row"><span>e</span><span>Focus the bill note</span></li>
+              <li className="list-row"><span>← and →</span><span>Previous and next bill</span></li>
               <li className="list-row"><span>?</span><span>This list</span></li>
               <li className="list-row"><span>/</span><span>Search</span></li>
             </ul>

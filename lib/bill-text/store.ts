@@ -21,6 +21,7 @@ export type StoreInput = {
   text: string;
   pageCount: number | null;
   lines?: BillLine[];
+  quietBefore?: Date;
 };
 
 export async function storeVersion(input: StoreInput): Promise<"stored" | "unchanged"> {
@@ -67,6 +68,7 @@ export async function storeVersion(input: StoreInput): Promise<"stored" | "uncha
         JSON.stringify(input.lines ?? []),
       ],
     );
+    if (input.quietBefore && input.sourceModified && input.sourceModified < input.quietBefore) return "stored" as const;
     await client.query(
       `insert into change_log (source, entity_type, entity_id, entity_label, action, field, summary)
        values ('bill-text', 'bill', $1, $2, 'updated', 'bill_text', $3)`,

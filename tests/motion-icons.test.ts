@@ -67,8 +67,8 @@ describe("motion icons", () => {
     const news = readFileSync("components/news-feed.tsx", "utf8");
     expect(news).toContain("motion-refresh");
     const reader = readFileSync("components/bill-reader.tsx", "utf8");
-    expect(reader).toContain("bill-mark-tools");
-    expect(css).toContain(".bill-mark-tools .btn:active");
+    expect(reader).toContain("mark-dot");
+    expect(css).toContain(".mark-dot:active");
     expect(css).toContain(".segmented button.on");
   });
 });

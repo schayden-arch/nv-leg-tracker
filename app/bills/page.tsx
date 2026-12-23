@@ -14,7 +14,7 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
   const events = query.view === "timeline" ? await sessionTimeline() : null;
   return (
     <>
-      <PageHead eyebrow="84th Session" title="Bills" icon="scroll" sub={`${bills.length.toLocaleString()} requests and bills. Filters stay on this page.`} actions={<><Link className="btn btn-primary" href="/changes">What changed</Link><Link className="btn" href="/calendar">Calendar</Link></>} />
+      <PageHead eyebrow="84th Session" title="Bills" icon="scroll" sub={`${bills.length.toLocaleString()} requests and bills.`} actions={<><Link className="btn btn-primary" href="/changes">What changed</Link><Link className="btn" href="/calendar">Calendar</Link></>} />
       <BillsExplorer bills={bills} tags={options.tags} sponsors={options.sponsors} committees={options.committees} watchlists={options.watchlists} views={views} initial={parseFilters(params)} query={query} events={events} />
     </>
   );

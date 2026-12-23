@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Newspaper, RefreshCw } from "lucide-react";
 import { Popover } from "@/components/popover";
+import { NEWS_LANDED } from "@/components/desk-filler";
 import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
 import { attachNewsToBill, dismissNewsLink, pinNewsLink } from "@/lib/news/actions";
-import { formatWhen } from "@/lib/format";
+import { formatWhen, sentenceCase } from "@/lib/format";
 import { SENTIMENT_COLORS } from "@/lib/palette";
 import type { FeedCard } from "@/lib/news/read";
 import { shouldRefresh, visibleCards } from "@/lib/news/view";
@@ -65,9 +66,10 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
   const [loading, setLoading] = useState(false);
   const save = useSave();
 
-  async function reload() {
+  async function reload(asked = false) {
     setLoading(true);
     try {
+      if (asked) await fetch("/api/news/fill?asked=1", { method: "POST" }).catch(() => undefined);
       const response = await fetch(`/api/news${billId ? `?bill=${billId}` : ""}`, { cache: "no-store" });
       if (response.ok) {
         setItems(await response.json());
@@ -96,10 +98,13 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
         if (shouldRefresh(document.visibilityState)) void reload();
       }, 60000);
     }
+    const landed = () => { void reload(); };
+    window.addEventListener(NEWS_LANDED, landed);
     document.addEventListener("visibilitychange", arm);
     arm();
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener(NEWS_LANDED, landed);
       document.removeEventListener("visibilitychange", arm);
     };
     // Reload on its own while this tab is visible.
@@ -128,7 +133,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
         <span className="live-dot" />
         <strong>{title}</strong>
         <span className="faint">{fresh ? `Updated ${formatWhen(fresh)}` : "Newest coverage first"}</span>
-        <button type="button" className={loading ? "btn btn-ghost btn-sm motion-refresh is-busy" : "btn btn-ghost btn-sm motion-refresh"} onClick={() => void reload()} disabled={loading}><RefreshCw size={14} />{loading ? "Refreshing" : "Refresh"}</button>
+        <button type="button" className={loading ? "btn btn-ghost btn-sm motion-refresh is-busy" : "btn btn-ghost btn-sm motion-refresh"} onClick={() => void reload(true)} disabled={loading}><RefreshCw size={14} />{loading ? "Refreshing" : "Refresh"}</button>
       </div>
       <div className="news-tools">
         <input className="input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search headlines" aria-label="Search headlines" />
@@ -140,13 +145,15 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
       </div>
       <div className="row wrap news-head">
         <button type="button" className={`chip ${type === "" ? "on" : ""}`} onClick={() => setType("")}>All types</button>
-        {TYPES.map((item) => <button key={item} type="button" className={`chip ${type === item ? "on" : ""}`} onClick={() => setType(item)}>{item.replace("_", " ")}</button>)}
+        {TYPES.map((item) => <button key={item} type="button" className={`chip ${type === item ? "on" : ""}`} onClick={() => setType(item)}>{sentenceCase(item)}</button>)}
         {sentiments.map((item) => (
-          <button key={item} type="button" className={`chip ${sentiment === item ? "on" : ""}`} onClick={() => setSentiment(sentiment === item ? "" : item)}>{item}</button>
+          <button key={item} type="button" className={`chip ${sentiment === item ? "on" : ""}`} onClick={() => setSentiment(sentiment === item ? "" : item)}>{sentenceCase(item)}</button>
         ))}
       </div>
       {shown.length === 0 ? (
-        <EmptyState icon={Newspaper} title="No coverage in this cut">Stories arrive from the RSS fetch and from the outside scan. The scan supplies summaries. This app does not call a model.</EmptyState>
+        items.length === 0
+          ? <EmptyState icon={Newspaper} title={billId ? "No coverage yet" : "Collecting stories"}>{billId ? "Stories that mention this bill show here by themselves." : "The first stories take a minute or two to arrive. After that the desk checks through the day."}</EmptyState>
+          : <EmptyState icon={Newspaper} title="Nothing matches">Try another word, type or source.</EmptyState>
       ) : (
         <ul className="list">
           {shown.map((item) => {
@@ -159,7 +166,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
                     <Mark domain={item.domain} />
                     <span className="main-text">
                       <strong>{item.sourceName}</strong>
-                      <small>{item.sourceType.replace("_", " ")}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)}</small>
+                      <small>{sentenceCase(item.sourceType)}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)}</small>
                     </span>
                   </div>
                   {item.sentiment || possible ? (

@@ -346,4 +346,49 @@ describe("bill text job", () => {
     expect(formatVersionWhen(updated.rows[0].source_modified)).toBe("Dec 14, 2026");
     expect(versionPostedLabel(stored.rows[0].label, updated.rows[0].source_modified.toISOString())).toBe("As Introduced · Dec 14, 2026");
   });
+
+  it("brings text in by itself, once per bill, and stays quiet about old text", async () => {
+    const { getPool } = await import("@/lib/db");
+    const { fetchBillText, fillBillTexts, textCheck } = await import("@/lib/bill-text/auto");
+    const db = getPool();
+    const add = async (number: string | null, bdr: string) => (await db.query("insert into bills (bdr_number, bill_number, status, title) values ($1, $2, 'Prefiled', 'Test') returning id", [bdr, number])).rows[0].id as string;
+    const posted = await add("AB701", "84-701");
+    const waiting = await add("AB702", "84-702");
+    const request = await add(null, "84-703");
+    await db.query("insert into bill_stances (bill_id, position) values ($1, 'Watch')", [posted]);
+    const seen: string[] = [];
+    let up = true;
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const at = String(input);
+      seen.push(`${init?.method} ${at.split("/").pop()}`);
+      if (!up) throw new Error("no route");
+      if (!at.endsWith("/AB701.pdf")) return new Response(null, { status: 404 });
+      return new Response(init?.method === "HEAD" ? null : new Uint8Array(pdf("Section 1. Old and posted.")), { status: 200, headers: { "content-type": "application/pdf", "last-modified": "Tue, 01 Dec 2026 16:00:00 GMT" } });
+    }) as typeof fetch;
+    const options = { fetchImpl, sleep: async () => {}, pauseMs: 0 };
+    const textDue = async (id: string) => (await textCheck(id)).due;
+
+    expect(await textDue(posted)).toBe(true);
+    expect(await textDue(request)).toBe(false);
+    expect(await fetchBillText(request, options)).toBe("not-numbered");
+    // Two pages open the same bill: one fetches, the other waits.
+    const both = await Promise.all([fetchBillText(posted, options), fetchBillText(posted, options)]);
+    expect(both.sort()).toEqual(["stored", "waiting"]);
+    expect(seen).toEqual(["HEAD AB701.pdf", "GET AB701.pdf", "HEAD AB701_R1.pdf", "HEAD AB701_EN.pdf"]);
+    expect((await db.query("select body from bill_texts where bill_id = $1", [posted])).rows[0].body).toContain("Old and posted");
+    expect((await db.query("select count(*)::int as n from alerts where bill_id = $1", [posted])).rows[0].n).toBe(0);
+    expect((await db.query("select count(*)::int as n from change_log where entity_id = $1", [posted])).rows[0].n).toBe(0);
+    expect(await textCheck(posted)).toEqual({ due: false, last: "stored" });
+
+    await fillBillTexts(options);
+    expect(await textDue(waiting)).toBe(false);
+    expect((await fillBillTexts(options)).left).toBe(0);
+
+    // When the site cannot be reached, a round stops at the first bill.
+    await db.query("delete from app_state where key like 'bill_text_check:%'");
+    up = false;
+    seen.length = 0;
+    expect(await fillBillTexts(options)).toMatchObject({ unreachable: true, stored: 0 });
+    expect(new Set(seen.map((line) => line.split(" ")[1])).size).toBe(1);
+  });
 });

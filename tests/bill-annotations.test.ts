@@ -184,10 +184,10 @@ describe("bill text anchoring", () => {
       charEnd: line + "effective on passage".length,
       note: "Line note",
     });
-    expect(created).toEqual({ ok: true });
+    expect(created).toMatchObject({ ok: true });
     const rows = await db.query("select id from bill_annotations where bill_id = $1 and color = 'blue'", [billId]);
-    expect(await saveAnnotationNote(rows.rows[0].id as string, billId, "Updated line note")).toEqual({ ok: true });
-    expect(await removeAnnotation(id, billId)).toEqual({ ok: true });
+    expect(await saveAnnotationNote(rows.rows[0].id as string, billId, "Updated line note")).toMatchObject({ ok: true });
+    expect(await removeAnnotation(id, billId)).toMatchObject({ ok: true });
     const left = await db.query("select count(*)::int as n from bill_annotations where id = $1", [id]);
     expect(left.rows[0].n).toBe(0);
     expect(await deleteAnnotation(rows.rows[0].id as string, "owner@localhost")).toBe(true);

@@ -120,6 +120,34 @@ Upsert by `url`.
 
 `source` is X, News, Press Release, or Other. `scanNotes` is the scanner's own note. `notes` is human-only and is rejected. `bdrNumber` or `billNumber` links a bill. Omit both to leave the link alone. Send JSON `null` for both to clear it. `matched` stays false until the scan is sure.
 
+## Recommended positions
+
+`POST /api/ingest/evaluations`
+
+One object, a list, or `{ "evaluations": [...] }`, up to 1,500 at a time. This is a recommendation only. It never changes the owner's own position, and human-only fields are rejected.
+
+```json
+{
+  "bill": "AB13",
+  "ai_position": "Oppose",
+  "confidence": "Medium",
+  "based_on": "text",
+  "why": "Two or three plain sentences on what the bill does and why this position fits a pro business, limited government view.",
+  "points_for": ["Short point"],
+  "points_against": ["Short point"],
+  "npri_position": "Oppose",
+  "npri_url": "https://nevadapolicy.org/the-page-that-states-it",
+  "npri_session": "84th2027",
+  "npri_note": "One sentence, in your own words, on their reason."
+}
+```
+
+`ai_position` is Support, Oppose, Watch or Neutral. `confidence` is High, Medium or Low. `based_on` is `text` when the bill text was read, otherwise `title`. Use `bdr` in place of `bill` for a request with no number.
+
+Send `npri_position` (Support, Oppose or Neutral) only when Nevada Policy, formerly the Nevada Policy Research Institute, has published a position on this exact bill in the 2027 session. It needs `npri_url` on nevadapolicy.org and `npri_session` set to `84th2027`, because bill numbers start over every session. Leave it out when there is none. Never infer it.
+
+When Nevada Policy supports or opposes a bill, that is the position the desk recommends. The AI position is recommended only when Nevada Policy has none or is neutral.
+
 ## Social posts
 
 `POST /api/ingest/social-posts`

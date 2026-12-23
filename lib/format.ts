@@ -43,8 +43,18 @@ export function daysUntil(isoDate: string, now = new Date()): number {
   return Math.round((target - today) / 86400000);
 }
 
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
+}
+
+/** Stored words such as vice_chair or press_release, as a person would write them. */
+export function sentenceCase(value: string | null | undefined): string {
+  const words = (value || "").replace(/_/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function formatDay(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "Not set";
   const day = iso.slice(0, 10);
   const date = new Date(`${day}T12:00:00-08:00`);
   return new Intl.DateTimeFormat("en-US", {
@@ -72,7 +82,7 @@ export function versionPostedLabel(label: string, sourceModified: string | null 
 }
 
 export function formatWhen(value: string | Date | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "Not set";
   const date = value instanceof Date ? value : new Date(value);
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Los_Angeles",

@@ -151,12 +151,16 @@ describe("production access", () => {
       async () => (await import("@/app/api/ingest/hearings/route")).POST(request),
       async () => (await import("@/app/api/ingest/news/route")).POST(request),
       async () => (await import("@/app/api/ingest/signals/route")).POST(request),
+      async () => (await import("@/app/api/ingest/evaluations/route")).POST(request),
       async () => (await import("@/app/api/ingest/social-posts/route")).POST(request),
       async () => (await import("@/app/api/jobs/fetch-news/route")).POST(request),
       async () => (await import("@/app/api/jobs/export/route")).POST(request),
       async () => (await import("@/app/api/jobs/reminders/route")).POST(request),
       async () => (await import("@/app/api/jobs/alerts/route")).POST(request),
       async () => (await import("@/app/api/jobs/bill-text/route")).POST(request),
+      async () => (await import("@/app/api/bill-text/fill/route")).POST(),
+      async () => (await import("@/app/api/news/fill/route")).POST(request),
+      async () => (await import("@/app/api/bills/[id]/text/route")).POST(request, { params: Promise.resolve({ id: "00000000-0000-4000-8000-000000000000" }) }),
     ];
     for (const run of routes) await expectClosed(run);
     const { saveTask } = await import("@/lib/workspace-actions");

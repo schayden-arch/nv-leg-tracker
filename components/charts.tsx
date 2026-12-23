@@ -43,7 +43,9 @@ export function GlassTooltip({
   );
 }
 
-const CURSOR = { fill: "rgba(17, 24, 39, 0.04)", radius: 8 } as const;
+// Recharts outlines the hovered band in gray unless told not to.
+const CURSOR = { fill: "rgba(91, 61, 245, 0.07)", stroke: "none", radius: 8 } as const;
+export const GUIDE = { stroke: "rgba(91, 61, 245, 0.35)", strokeWidth: 1.5, strokeDasharray: "3 4" } as const;
 
 export function PartyDonut({
   data,
@@ -73,6 +75,8 @@ export function PartyDonut({
               innerRadius="64%"
               outerRadius="92%"
               paddingAngle={2}
+              animationBegin={0}
+              animationDuration={450}
               cornerRadius={5}
               stroke="#fff"
               strokeWidth={2}
@@ -98,43 +102,6 @@ export function PartyDonut({
         ))}
       </div>
     </div>
-  );
-}
-
-function IssueTick({ x = 0, y = 0, payload }: { x?: string | number; y?: string | number; payload?: { value?: string } }) {
-  return (
-    <text x={x} y={y} dy={4} textAnchor="end" fill="#6b7280" fontSize={11}>
-      {payload?.value}
-    </text>
-  );
-}
-
-export function IssueBars({
-  data,
-  selected = [],
-  onSelect,
-  height,
-}: {
-  data: Array<{ tag: string; n: number }>;
-  selected?: string[];
-  onSelect?: (tag: string) => void;
-  height?: number;
-}) {
-  if (data.every((row) => row.n === 0)) return <EmptyState icon={BarChart3} title="No issue tags in this cut" />;
-  const h = height ?? Math.max(160, data.length * 26 + 10);
-  return (
-    <ResponsiveContainer width="100%" height={h}>
-      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 34, bottom: 0, left: 0 }} barCategoryGap={5}>
-        <XAxis type="number" hide />
-        <YAxis type="category" dataKey="tag" width={138} tickLine={false} axisLine={false} tick={IssueTick} interval={0} />
-        <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
-        <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} isAnimationActive={false} label={{ position: "right", fontSize: 11.5, fill: "#6b7280" }} onClick={(entry) => onSelect?.(String((entry as { tag?: string }).tag ?? (entry as { payload?: { tag: string } }).payload?.tag))} style={{ cursor: onSelect ? "pointer" : "default" }}>
-          {data.map((row) => (
-            <Cell key={row.tag} fill={selected.includes(row.tag) ? "#4327c9" : "#5b3df5"} fillOpacity={selected.length && !selected.includes(row.tag) ? 0.35 : 1} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
   );
 }
 
@@ -164,10 +131,10 @@ export function SocialVolume({
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid vertical={false} stroke="#eef0f3" />
-        <XAxis dataKey="day" tickFormatter={shortDay} tickLine={false} axisLine={false} minTickGap={24} tick={{ fontSize: 11, fill: "#6b7280" }} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: "#6b7280" }} />
-        <Tooltip content={(props) => <GlassTooltip {...(props as object)} title={(_, label) => shortDay(String(label))} />} />
+        <CartesianGrid vertical={false} stroke="rgba(24, 28, 50, 0.08)" />
+        <XAxis dataKey="day" tickFormatter={shortDay} tickLine={false} axisLine={false} minTickGap={24} tick={{ fontSize: 12, fill: "#555d6e" }} />
+        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 12, fill: "#555d6e" }} />
+        <Tooltip cursor={GUIDE} content={(props) => <GlassTooltip {...(props as object)} title={(_, label) => shortDay(String(label))} />} />
         {(["positive", "neutral", "mixed", "negative"] as const).map((key) => (
           <Area key={key} type="monotone" dataKey={key} name={key[0].toUpperCase() + key.slice(1)} stackId="s" stroke={SENTIMENT_COLORS[key]} strokeWidth={1.6} fill={`url(#g-${key})`} isAnimationActive={false} />
         ))}
@@ -185,7 +152,7 @@ export function SentimentDonut({ data, height = 160 }: { data: Array<{ sentiment
         <ResponsiveContainer width="100%" height={height}>
           <PieChart>
             <Tooltip content={(props) => <GlassTooltip {...(props as object)} />} />
-            <Pie data={data} dataKey="n" nameKey="sentiment" innerRadius="62%" outerRadius="92%" paddingAngle={2} cornerRadius={4} stroke="#fff" strokeWidth={2}>
+            <Pie data={data} dataKey="n" nameKey="sentiment" innerRadius="62%" outerRadius="92%" animationBegin={0} animationDuration={450} paddingAngle={2} cornerRadius={4} stroke="#fff" strokeWidth={2}>
               {data.map((row) => <Cell key={row.sentiment} fill={SENTIMENT_COLORS[row.sentiment] || "#94a3b8"} />)}
             </Pie>
           </PieChart>
@@ -227,12 +194,12 @@ export function DayBars({
         }}
         style={{ cursor: onSelect ? "pointer" : "default" }}
       >
-        <CartesianGrid vertical={false} stroke="#eef0f3" />
-        <XAxis dataKey="day" tickFormatter={(v) => shortDay(String(v))} tickLine={false} axisLine={false} minTickGap={18} tick={{ fontSize: 11, fill: "#6b7280" }} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: "#6b7280" }} />
+        <CartesianGrid vertical={false} stroke="rgba(24, 28, 50, 0.08)" />
+        <XAxis dataKey="day" tickFormatter={(v) => shortDay(String(v))} tickLine={false} axisLine={false} minTickGap={18} tick={{ fontSize: 12, fill: "#555d6e" }} />
+        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 12, fill: "#555d6e" }} />
         <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} title={(_, label) => shortDay(String(label))} hint={onSelect ? "Click to open this day" : undefined} />} />
         {marks.map((mark) => (
-          <ReferenceLine key={mark.day + mark.label} x={mark.day} stroke={mark.color || "#c2410c"} strokeDasharray="3 3" label={{ value: mark.label, position: "top", fontSize: 10.5, fill: mark.color || "#c2410c" }} />
+          <ReferenceLine key={mark.day + mark.label} x={mark.day} stroke={mark.color || "#c2410c"} strokeDasharray="3 3" label={{ value: mark.label, position: "top", fontSize: 12, fill: mark.color || "#c2410c" }} />
         ))}
         {keys.map((item, index) => (
           <Bar key={item.key} dataKey={item.key} name={item.name} stackId="d" fill={item.color} radius={index === keys.length - 1 ? [5, 5, 0, 0] : [0, 0, 0, 0]} isAnimationActive={false}>

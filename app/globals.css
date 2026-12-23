@@ -719,7 +719,6 @@ button.cal-day { width: 100%; border-top: 0; border-left: 0; background: transpa
   .stepper { gap: 4px; }
   .filterbar { top: 72px; }
   .log li { grid-template-columns: 1fr; gap: 4px; }
-  .funnel-row { grid-template-columns: 112px 1fr 44px; }
   .crumbs .crumb-parent { display: none; }
 }
 @media (max-width: 560px) {
@@ -823,7 +822,6 @@ button.cal-day { width: 100%; border-top: 0; border-left: 0; background: transpa
 .also-in { margin: 4px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .favicon { width: 16px; height: 16px; border-radius: 4px; flex: none; }
 .favicon-fallback { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: var(--accent-50); color: var(--accent); font-size: 10px; font-weight: 700; flex: none; }
-.person-hero { display: flex; gap: 18px; align-items: center; padding: 18px; }
 .person-hero .person-photo { width: 148px; height: 184px; }
 .main-text { display: flex; flex-direction: column; min-width: 0; }
 .main-text small, .list small { color: var(--faint); }
@@ -986,7 +984,7 @@ table.data tr.v-pad td { padding: 0; border: 0; height: var(--span); }
   .bill-hero .bill-hero-top { order: 1; }
   .bill-hero .bill-name { margin-top: 0; }
   .bill-hero .bill-controls { order: 2; }
-  .bill-hero .bill-dek { order: 3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bill-hero .bill-dek { order: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .bill-hero .bill-flags { order: 4; }
   .bill-hero .stepper { order: 5; }
   .btn, .btn-sm, a.btn, .chip, .segmented button, .icon-btn, .menu-btn, .nav-link, .search-trigger, .sort, .menu-item,
@@ -1013,24 +1011,18 @@ table.data tr.v-pad td { padding: 0; border: 0; height: var(--span); }
 .cmdk-hit-label { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-snippet { color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; white-space: normal; }
 .bill-reader { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
-.bill-reader-tools, .bill-mark-tools, .bill-note-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.bill-reader-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
 .bill-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.bill-find .input, .bill-mark-tools .input, .bill-note-edit .input { flex: 1 1 12rem; min-width: 0; width: auto; }
+.bill-find .input { flex: 1 1 12rem; min-width: 0; width: auto; }
 .bill-reader-tools label, .bill-find { min-width: 0; max-width: 100%; }
 .bill-reader-tools .select { width: 100%; max-width: 16rem; }
-.bill-mark-tools .btn.mark-yellow { background: #fde68a; }
-.bill-mark-tools .btn.mark-green { background: #bbf7d0; }
-.bill-mark-tools .btn.mark-blue { background: #bfdbfe; }
-.bill-mark-tools .btn.mark-pink { background: #fbcfe8; }
 .bill-outline { display: flex; flex-wrap: wrap; gap: 8px 12px; max-width: 100%; }
-.bill-outline a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .bill-lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
 .bill-line { display: flex; gap: 8px; align-items: flex-start; min-width: 0; max-width: 100%; }
 .bill-ln { flex: none; width: 2.75rem; min-height: 28px; margin: 0; padding: 2px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; text-align: right; user-select: none; }
 button.bill-ln { cursor: pointer; }
 .bill-lt-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bill-lt { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.55; }
-.bill-line-note { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
 .bill-lt .mark-yellow, .bill-note-list .mark-yellow { background: #fde68a; }
 .bill-lt .mark-green, .bill-note-list .mark-green { background: #bbf7d0; }
 .bill-lt .mark-blue, .bill-note-list .mark-blue { background: #bfdbfe; }
@@ -1138,10 +1130,10 @@ button.bill-ln { cursor: pointer; }
 .motion-check input:focus-visible + .motion-icon { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .motion-check:not(.is-on) .mi-draw { stroke-dashoffset: 1; }
 .motion-check.is-on { animation: mi-settle 280ms cubic-bezier(0.2, 1.3, 0.32, 1); }
-.chip, .segmented button, .bill-mark-tools .btn, .motion-refresh {
+.chip, .segmented button, .motion-refresh {
   transition: transform 180ms cubic-bezier(0.2, 1.35, 0.32, 1), background 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
-.chip:active, .segmented button:active, .bill-mark-tools .btn:active, .motion-refresh:active { transform: scale(0.96); }
+.chip:active, .segmented button:active, .mark-dot:active, .motion-refresh:active { transform: scale(0.96); }
 .watch-chip .motion-icon { width: 13px; height: 13px; }
 .motion-refresh.is-busy svg { animation: mi-spin 700ms linear infinite; }
 .motion-refresh:active svg { animation: mi-spin-spring 480ms cubic-bezier(0.2, 1.25, 0.32, 1); }

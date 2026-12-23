@@ -66,6 +66,10 @@ export function crumbsFor(pathname: string, record?: { title: string; parent?: {
   return items;
 }
 
+export function billTitleOf(href: string): string {
+  return titleFor(href).title;
+}
+
 export function titleFor(pathname: string): { parent?: string; title: string } {
   if (pathname === "/desk") return { title: "Dashboard" };
   const [first, second] = pathname.split("/").filter(Boolean);

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import type { ActionResult } from "@/lib/action-result";
+import { trackSave } from "@/lib/pending-saves";
 
 type Toast = { tone: "pending" | "success" | "failure"; text: string; undo?: () => void };
 type Show = (toast: Toast) => void;
@@ -54,13 +55,18 @@ export function useToast() {
 export function useSave() {
   const show = useToast();
   return useCallback(async function save<T extends object>(label: string, work: () => Promise<ActionResult<T>>, undo?: () => void) {
-    show({ tone: "pending", text: `Saving ${label}` });
-    const result = await work();
+    show({ tone: "pending", text: `Saving ${label.toLowerCase()}` });
+    let result: ActionResult<T>;
+    try {
+      result = await trackSave(work());
+    } catch {
+      result = { ok: false, error: `Could not save ${label.toLowerCase()}. Check the connection.` };
+    }
     if (!result.ok) {
-      show({ tone: "failure", text: result.error || `Could not save ${label}` });
+      show({ tone: "failure", text: result.error || `Could not save ${label.toLowerCase()}` });
       return result;
     }
-    show({ tone: "success", text: `Saved ${label}`, undo });
+    show({ tone: "success", text: `Saved ${label.toLowerCase()}`, undo });
     return result;
   }, [show]);
 }

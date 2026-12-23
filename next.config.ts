@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     serverActions: { allowedOrigins: ["bill-desk.apps.grok.bot"] },
   },
   outputFileTracingIncludes: {
-    "/*": ["./migrations/**/*", "./scripts/**/*", "./seed/**/*", "./data/**/*", "./lib/**/*", "./config/**/*", "./cursor/**/*"],
+    "/*": ["./migrations/**/*", "./scripts/**/*", "./seed/**/*", "./data/**/*", "./lib/**/*", "./config/**/*", "./cursor/**/*", "./node_modules/pdfjs-dist/legacy/build/*.mjs", "./node_modules/pdfjs-dist/standard_fonts/*"],
   },
   async headers() {
     return [

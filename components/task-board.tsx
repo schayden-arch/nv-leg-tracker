@@ -7,7 +7,7 @@ import { CalendarClock, CheckSquare, ListTodo, Plus } from "lucide-react";
 import { useSave } from "@/components/toaster";
 import { EmptyState } from "@/components/ui";
 import { MotionCheck, MotionIcon } from "@/components/motion-icons";
-import { billLabel } from "@/lib/format";
+import { billLabel, formatDay } from "@/lib/format";
 import { dropTask, patchTask, taskLane } from "@/lib/task-model";
 import { addCheckItem, deleteTask, removeCheckItem, saveTask, setTaskStatus, toggleCheck } from "@/lib/workspace-actions";
 import type { TaskRow } from "@/lib/workspace";
@@ -181,7 +181,7 @@ function TaskCard({ task, onOpen, onFinish }: { task: TaskRow; onOpen: (id: stri
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m7.5 12.5 3 3 6-6.5" pathLength="1" /></svg>
       </button>
       <button type="button" className="task-title" onClick={() => onOpen(task.id)}><span>{task.title}</span></button>
-      <p className="faint">{task.due || "No date"}{task.priority ? ` · ${task.priority}` : ""} · {task.status}</p>
+      <p className="faint">{task.due ? formatDay(task.due) : "No date"}{task.priority ? ` · ${task.priority}` : ""} · {task.status}</p>
       {task.billNumber || task.bdr ? <p className="task-bill">{billLabel({ bill_number: task.billNumber, bdr_number: task.bdr })}</p> : null}
     </article>
   );

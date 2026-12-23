@@ -10,9 +10,12 @@ import { NoteEditor } from "@/components/editor";
 import { NewsFeed } from "@/components/news-feed";
 import { RecordCrumb } from "@/components/record-crumb";
 import { StatusPill } from "@/components/ui";
-import { billHref, billLabel, billSlug, billTextHref, formatDay, formatWhen, stepperState } from "@/lib/format";
+import { billHref, billLabel, billSlug, billTextHref, formatDay, formatWhen, sentenceCase, stepperState } from "@/lib/format";
+import { Recommendation } from "@/components/recommendation";
+import { getEvaluation } from "@/lib/evaluations";
+import { textCheck } from "@/lib/bill-text/auto";
 import { newsFeed } from "@/lib/news/read";
-import { getBill } from "@/lib/queries";
+import { billSpot, getBill } from "@/lib/queries";
 import { fileStore } from "@/lib/storage";
 import { getDocument, listTasks } from "@/lib/workspace";
 
@@ -39,24 +42,27 @@ export default async function BillPage({ params, searchParams }: { params: Promi
   const canonical = billSlug(bill);
   if (slug !== canonical) redirect(billHref(bill));
   const label = billLabel(bill);
-  const [doc, files, feed, tasks] = await Promise.all([
+  const [doc, files, feed, tasks, spot, check, evaluation] = await Promise.all([
     getDocument("bill", bill.id),
     fileStore().list("bill", bill.id),
     newsFeed({ billId: bill.id }),
     listTasks(),
+    billSpot(bill.id),
+    textCheck(bill.id),
+    getEvaluation(bill.id),
   ]);
   const stepper = stepperState(bill.status, data.history.map((row) => row.status as string));
   const committee = data.committees.find((item) => item.is_current) || null;
   return (
     <>
-      <RecordCrumb title={label} />
+      <RecordCrumb title={label} bill={{ here: billHref(bill), spot }} />
       <header className="bill-hero card">
-        <p className="kicker"><Link href="/bills">Bills</Link> · {label}{bill.house ? ` · ${bill.house}` : ""}{committee ? ` · ${committee.name}` : ""}</p>
+        <p className="kicker">{[bill.house === "Assembly" || bill.house === "Senate" ? bill.house : null, bill.bill_number ? "bill" : "bill request"].filter(Boolean).join(" ")}</p>
         <div className="bill-hero-top">
           <h1 className="bill-name">{label}</h1>
           <div className="actions">
-            <Link className="btn btn-primary" href={billTextHref(bill)}>Read text</Link>
-            <Link className="btn" href="/bills">All bills</Link>
+            {bill.nelis_link ? <a className="btn" href={bill.nelis_link} target="_blank" rel="noreferrer">NELIS</a> : null}
+            {data.texts.length ? <Link className="btn btn-primary" href={billTextHref(bill)}>Read text</Link> : null}
           </div>
         </div>
         <p className="bill-dek">{bill.title || "Untitled request"}</p>
@@ -66,10 +72,9 @@ export default async function BillPage({ params, searchParams }: { params: Promi
           <span className="pill">Fiscal {bill.fiscal_value || "Unknown"}</span>
           {bill.text_posted ? <span className="pill">Text posted</span> : null}
           {bill.governor_agenda ? <span className="pill">Governor agenda</span> : null}
-          {bill.nelis_link ? <a className="btn btn-sm" href={bill.nelis_link} target="_blank" rel="noreferrer">NELIS</a> : null}
           {stepper.terminal ? <span className="pill terminal">{stepper.terminal}</span> : null}
         </div>
-        <BillControls billId={bill.id} position={bill.position} priority={bill.priority} lists={data.watchlists} />
+        <BillControls key={`controls-${bill.id}-${bill.position || ""}`} billId={bill.id} position={bill.position} priority={bill.priority} lists={data.watchlists} />
         <ol className="stepper">
           {stepper.steps.map((status, index) => (
             <li key={status} className={index === stepper.furthest ? "on now" : index < stepper.furthest ? "on" : ""}>
@@ -89,12 +94,13 @@ export default async function BillPage({ params, searchParams }: { params: Promi
             {committee ? <p className="muted">Current committee · {committee.name}</p> : null}
             <p className="muted">{bill.requester ? `Requested by ${bill.requester}` : "Requester not listed"}{bill.date_requested ? ` · ${formatDay(bill.date_requested)}` : ""}</p>
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
+            <Recommendation billId={bill.id} evaluation={evaluation} mine={bill.position} />
           </section>
-          <BillText billId={String(bill.id)} versions={data.texts} annotations={data.annotations} textPosted={Boolean(bill.text_posted)} query={query.q || ""} initialView={query.view === "pdf" ? "pdf" : "text"} />
+          <BillText key={`text-${bill.id}`} name={label} due={check.due} last={check.last} numbered={Boolean(bill.bill_number)} nelisUrl={bill.nelis_link || null} billId={String(bill.id)} versions={data.texts} annotations={data.annotations} query={query.q || ""} initialView={query.view === "pdf" ? "pdf" : "text"} />
           <section className="card" id="bill-note" tabIndex={-1}>
             <h2>Notes</h2>
-            <p className="muted">Headings, lists, checklists, tables, and @mentions. Saved on this bill only, never by the scan.</p>
-            <NoteEditor ownerType="bill" ownerId={bill.id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />
+            <p className="muted">Saves by itself as you type. Use @ to mention a bill or a member.</p>
+            <NoteEditor key={bill.id} ownerType="bill" ownerId={bill.id} initial={doc.blocks} plainText={doc.plainText} updatedAt={doc.updatedAt} versions={doc.versions} />
           </section>
           <BillTasks billId={bill.id} tasks={tasks} />
           <section className="card">
@@ -102,7 +108,24 @@ export default async function BillPage({ params, searchParams }: { params: Promi
             <Attachments ownerType="bill" ownerId={bill.id} files={files.map((file) => ({ id: file.id, filename: file.filename, contentType: file.contentType, byteSize: file.byteSize, createdAt: new Date(file.createdAt).toISOString() }))} />
           </section>
           <section className="card">
-            <NewsFeed initial={feed} billId={bill.id} title="Coverage of this bill" />
+            <NewsFeed key={bill.id} initial={feed} billId={bill.id} title="Coverage of this bill" />
+          </section>
+          {data.signals.length ? (
+            <section className="card">
+              <h2>Signals</h2>
+              <ul className="list">{data.signals.map((signal) => <li key={signal.id} className="list-row"><a href={signal.url} target="_blank" rel="noreferrer">{signal.title || signal.url}</a><small>{signal.source} · {formatDay(signal.signal_date)}</small></li>)}</ul>
+            </section>
+          ) : null}
+        </div>
+        <aside className="rail">
+          <section className="card">
+            <h2>Sponsors</h2>
+            {data.sponsors.length === 0 ? <p className="muted">No member sponsor yet.</p> : data.sponsors.map((person) => (
+              <Link key={person.id} href={`/legislators/${person.id}`} className="row person-link">
+                <Avatar id={person.id} name={person.name} party={person.party} hasPhoto={person.photo} size="sm" />
+                <span className="main-text"><strong>{person.name}</strong><small>{sentenceCase(person.role)} · {person.party}</small></span>
+              </Link>
+            ))}
           </section>
           <section className="card">
             <h2>Hearings</h2>
@@ -167,26 +190,8 @@ export default async function BillPage({ params, searchParams }: { params: Promi
           <section className="card">
             <h2>History</h2>
             <ol className="vtimeline">
-              {data.history.map((row) => <li key={`${row.status}-${row.changed_at}`}><StatusPill status={row.status} /><span className="faint">{formatWhen(row.changed_at)} · {row.source}</span></li>)}
+              {data.history.map((row) => <li key={`${row.status}-${row.changed_at}`}><StatusPill status={row.status} /><span className="faint">{formatWhen(row.changed_at)} · {sentenceCase(row.source)}</span></li>)}
             </ol>
-          </section>
-          {data.signals.length ? (
-            <section className="card">
-              <h2>Signals</h2>
-              <ul className="list">{data.signals.map((signal) => <li key={signal.id} className="list-row"><a href={signal.url} target="_blank" rel="noreferrer">{signal.title || signal.url}</a><small>{signal.source} · {formatDay(signal.signal_date)}</small></li>)}</ul>
-            </section>
-          ) : null}
-        </div>
-        <aside className="rail">
-          <section className="card">
-            <h2>Sponsors</h2>
-            {data.sponsors.length === 0 ? <p className="muted">No member sponsor yet.</p> : data.sponsors.map((person) => (
-              <Link key={person.id} href={`/legislators/${person.id}`} className="row person-link">
-                <Avatar id={person.id} name={person.name} party={person.party} hasPhoto={person.photo} size="sm" />
-                <span className="main-text"><strong>{person.name}</strong><small>{person.role} · {person.party}</small></span>
-              </Link>
-            ))}
-            <p className="faint"><Link href={billHref(bill)}>Permalink</Link></p>
           </section>
         </aside>
       </div>

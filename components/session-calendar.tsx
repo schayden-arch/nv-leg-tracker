@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { clip, dayKey, marksFor, monthGrid, monthOf, type CalDeadline, type CalHearing, type CalTask } from "@/lib/calendar";
-import { billHref, billLabel, formatWhen, hearingDay, pacificToday } from "@/lib/format";
+import { billHref, billLabel, formatDay, formatWhen, hearingDay, pacificToday } from "@/lib/format";
 
 export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalHearing[]; deadlines: CalDeadline[]; tasks: CalTask[] }) {
   const today = pacificToday();
@@ -55,18 +55,18 @@ export function SessionCalendar({ hearings, deadlines, tasks }: { hearings: CalH
           <h2>This month</h2>
           {phoneDays.length === 0 ? <p className="muted">Nothing scheduled this month.</p> : phoneDays.map((cell) => (
             <div key={cell.key}>
-              <h3>{cell.key}{cell.today ? " · Today" : ""}</h3>
+              <h3>{formatDay(cell.key)}{cell.today ? " · Today" : ""}</h3>
               <DayList hearings={hearings.filter((hearing) => hearingDay(hearing) === cell.key)} deadlines={deadlines.filter((item) => item.deadline_date.slice(0, 10) === cell.key)} tasks={tasks.filter((task) => task.due?.slice(0, 10) === cell.key)} />
             </div>
           ))}
         </section>
         <section className="card day-agenda">
-          <h2>{selected === today ? "Today" : selected}</h2>
+          <h2>{selected === today ? "Today" : formatDay(selected)}</h2>
           <DayList hearings={dayHearings} deadlines={dayDeadlines} tasks={dayTasks} />
         </section>
         <section className="card">
           <h2>Deadlines</h2>
-          <ul className="list">{deadlines.map((item) => <li key={item.name} className="list-row"><span className="main-text"><strong>{item.name}</strong><small>{item.deadline_date}</small></span></li>)}</ul>
+          <ul className="list">{deadlines.map((item) => <li key={item.name} className="list-row"><span className="main-text"><strong>{item.name}</strong><small>{formatDay(item.deadline_date)}</small></span></li>)}</ul>
         </section>
       </div>
     </div>

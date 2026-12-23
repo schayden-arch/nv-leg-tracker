@@ -17,7 +17,7 @@ export default async function ProjectsPage() {
             <span className="row wrap">{project.archived_at ? <span className="pill">Archived</span> : null}<span className="pill">{project.status}</span></span>
             <h2>{project.name}</h2>
             <p>{project.summary || "No summary yet."}</p>
-            <footer><b>{project.bills}</b> bills · <b>{project.open_tasks}</b> open tasks · <b>{project.pages}</b> pages</footer>
+            <footer><b>{project.bills}</b> {Number(project.bills) === 1 ? "bill" : "bills"} · <b>{project.open_tasks}</b> open {Number(project.open_tasks) === 1 ? "task" : "tasks"} · <b>{project.pages}</b> {Number(project.pages) === 1 ? "page" : "pages"}</footer>
           </Link>
         ))}
         <NewProject />

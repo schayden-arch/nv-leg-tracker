@@ -32,7 +32,7 @@ export type SyncReport = {
   results: ItemResult[];
 };
 
-type SyncOptions = {
+export type SyncOptions = {
   scan?: boolean;
   items?: SyncItem[];
   feed?: unknown[];
@@ -40,6 +40,8 @@ type SyncOptions = {
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
   maxReprints?: number;
+  /** Text last changed before this is stored without a change log line or an alert. */
+  quietBefore?: Date;
   onProgress?: (info: { bill: string; done: number; total: number }) => void;
 };
 
@@ -109,6 +111,7 @@ async function pull(bill: BillRow, version: ParsedVersion, url: string, options:
     text,
     pageCount,
     lines,
+    quietBefore: options.quietBefore,
   });
   if (action === "stored" && lines.length) {
     const stored = await getPool().query<{ id: string }>(
@@ -168,6 +171,23 @@ async function applyFeed(entry: FeedEntry, options: SyncOptions, report: SyncRep
   }
 }
 
+/** Asks for every version a bill can have: as introduced, each reprint until one is missing, and enrolled. */
+export async function pullBillVersions(bill: BillRow, options: SyncOptions = {}): Promise<ItemResult[]> {
+  const pause = options.pauseMs ?? 250;
+  const sleep = options.sleep ?? defaultSleep;
+  const results: ItemResult[] = [];
+  let reprintMissed = false;
+  for (const version of plannedVersions(bill.bill_number, options.maxReprints ?? 6)) {
+    if (version.kind === "reprint" && reprintMissed) continue;
+    const result = await pull(bill, version, version.url, options);
+    results.push(result);
+    if (pause > 0) await sleep(pause);
+    if (version.kind === "introduced" && (result.action === "missing" || !result.ok)) break;
+    if (version.kind === "reprint" && result.action === "missing") reprintMissed = true;
+  }
+  return results;
+}
+
 export async function syncBillTexts(options: SyncOptions = {}): Promise<SyncReport> {
   const report: SyncReport = { ok: true, scanned: 0, fetched: 0, unchanged: 0, missing: 0, extractFailed: 0, failed: [], created: [], results: [] };
   const pause = options.pauseMs ?? 250;
@@ -223,18 +243,7 @@ export async function syncBillTexts(options: SyncOptions = {}): Promise<SyncRepo
     done += 1;
     report.scanned += 1;
     options.onProgress?.({ bill: bill.bill_number, done, total: bills.rows.length });
-    const plan = plannedVersions(bill.bill_number, options.maxReprints ?? 6);
-    let skipRest = false;
-    let reprintMissed = false;
-    for (const version of plan) {
-      if (skipRest) break;
-      if (version.kind === "reprint" && reprintMissed) continue;
-      const result = await pull(bill, version, version.url, options);
-      tally(report, result);
-      if (version.kind === "introduced" && (result.action === "missing" || !result.ok)) skipRest = true;
-      if (version.kind === "reprint" && result.action === "missing") reprintMissed = true;
-      if (pause > 0) await sleep(pause);
-    }
+    for (const result of await pullBillVersions(bill, options)) tally(report, result);
   }
   return report;
 }
