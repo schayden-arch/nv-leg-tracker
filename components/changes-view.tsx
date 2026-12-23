@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DayBars } from "@/components/charts";
+import { DayBars } from "@/components/lazy-charts";
 import { EmptyState } from "@/components/ui";
 import { clampDay } from "@/lib/changes";
 import { formatWhen } from "@/lib/format";

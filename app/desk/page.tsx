@@ -1,8 +1,7 @@
 import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { CalendarClock, CheckSquare, FileText, Gavel, Megaphone, ScrollText, Star, Timer } from "lucide-react";
-import { ActivityChart } from "@/components/activity-chart";
-import { SentimentDonut, SocialVolume } from "@/components/charts";
+import { ActivityChart, SentimentDonut, SocialVolume } from "@/components/lazy-charts";
 import { Hero } from "@/components/hero";
 import { DashboardFunnel, DashboardIssues, DashboardParty, DashboardSponsors, DeskTabs } from "@/components/dashboard-widgets";
 import { SessionTrack } from "@/components/session-track";

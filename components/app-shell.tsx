@@ -22,9 +22,34 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[]; pathname: string; onNavigate?: () => void; layoutId: string }) {
+/** Rendering this page records your visit, so it is never loaded ahead of time. */
+const MARKS_SEEN = "/changes";
+
+function plainClick(event: React.MouseEvent) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function NavList({ groups, pathname, onGo }: { groups: NavGroup[]; pathname: string; onGo: (href: string) => void }) {
+  const box = useRef<HTMLElement>(null);
+  const [near, setNear] = useState("");
+  const [spot, setSpot] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    const nav = box.current;
+    if (!nav) return;
+    const place = () => {
+      const link = nav.querySelector<HTMLElement>(".nav-link.active");
+      setSpot(link ? { x: link.offsetLeft, y: link.offsetTop, w: link.offsetWidth, h: link.offsetHeight } : null);
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(nav);
+    return () => watch.disconnect();
+  }, [pathname]);
+
   return (
-    <nav className="nav" aria-label="Main">
+    <nav className="nav" aria-label="Main" ref={box} data-pill={spot ? "" : undefined}>
+      {spot ? <span className="nav-pill" aria-hidden="true" style={{ ["--x" as string]: `${spot.x}px`, ["--y" as string]: `${spot.y}px`, ["--w" as string]: `${spot.w}px`, ["--h" as string]: `${spot.h}px` }} /> : null}
       {groups.map((group) => (
         <div key={group.label} className="nav-group">
           <div className="eyebrow">{group.label}</div>
@@ -41,8 +66,7 @@ function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[
             }
             const active = isActive(pathname, item.href);
             return (
-              <Link key={item.href} href={item.href} title={item.label} className={`nav-link ${active ? "active" : ""}`} onClick={onNavigate} aria-current={active ? "page" : undefined}>
-                {active ? <motion.span layoutId={layoutId} className="nav-active" transition={{ type: "spring", stiffness: 520, damping: 40 }} /> : null}
+              <Link key={item.href} href={item.href} prefetch={near === item.href && item.href !== MARKS_SEEN ? true : null} onPointerEnter={() => setNear(item.href)} onFocus={() => setNear(item.href)} title={item.label} className={`nav-link ${active ? "active" : ""}`} onClick={(event) => { if (plainClick(event)) onGo(item.href); }} aria-current={active ? "page" : undefined}>
                 <MotionIcon name={icon} active={active} />
                 {item.label}
               </Link>
@@ -54,7 +78,7 @@ function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[
   );
 }
 
-const SPRING = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 } as const;
+const SPRING = { type: "spring", stiffness: 380, damping: 38, mass: 0.9 } as const;
 
 function Mark({ mark, name, tagline }: { mark: string; name: string; tagline: string }) {
   return (
@@ -109,24 +133,23 @@ function Account({ viewer, via }: { viewer: string; via: Via }) {
 }
 
 /** Phone navigation. A glass bar with a lens that slides to the open tab. */
-function TabBar({ pathname, moreOpen, onMore }: { pathname: string; moreOpen: boolean; onMore: () => void }) {
+function TabBar({ pathname, moreOpen, onMore, onGo }: { pathname: string; moreOpen: boolean; onMore: () => void; onGo: (href: string) => void }) {
   const current = TABS.find((tab) => isActive(pathname, tab.href));
   const more = moreOpen || !current;
-  const lens = <motion.span layoutId="tab-lens" className="tab-lens" transition={SPRING} />;
+  const spot = more ? TABS.length : TABS.indexOf(current!);
   return (
     <nav className="tabbar lg-glass" aria-label="Main" data-lens="">
+      <span className="tab-lens" aria-hidden="true" style={{ ["--at" as string]: spot }} />
       {TABS.map((tab) => {
         const active = !moreOpen && tab === current;
         return (
-          <Link key={tab.href} href={tab.href} className={`tab ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}>
-            {active ? lens : null}
+          <Link key={tab.href} href={tab.href} prefetch className={`tab ${active ? "active" : ""}`} onClick={(event) => { if (plainClick(event)) onGo(tab.href); }} aria-current={active ? "page" : undefined}>
             <MotionIcon name={motionIconName(tab.icon)} active={active} />
             <span>{tab.label}</span>
           </Link>
         );
       })}
       <button type="button" className={`tab ${more ? "active" : ""}`} onClick={onMore} aria-haspopup="dialog" aria-expanded={moreOpen}>
-        {more ? lens : null}
         <MotionIcon name="menu" active={more} />
         <span>More</span>
       </button>
@@ -148,7 +171,7 @@ export function AppShell(props: {
     <CrumbProvider>
       <Toaster>
         <LiquidMotion />
-        <div className="lg-sky" aria-hidden="true"><i /><i /><i /></div>
+        <div className="lg-sky" aria-hidden="true" />
         <ShellBody {...props} />
       </Toaster>
     </CrumbProvider>
@@ -236,7 +259,15 @@ function ShellBody({
     return () => window.removeEventListener("keydown", onKey);
   }, [help, palette, pathname, router]);
 
-  useEffect(() => setDrawer(false), [pathname]);
+  // The menu answers the tap at once. The page follows when it is ready.
+  const [heading, setHeading] = useState<string | null>(null);
+  useEffect(() => { setDrawer(false); setHeading(null); }, [pathname]);
+  useEffect(() => {
+    if (!heading) return;
+    const timer = window.setTimeout(() => setHeading(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [heading]);
+  const place = heading ?? pathname;
 
   if (pathname === SUITE.home) {
     return (
@@ -255,7 +286,7 @@ function ShellBody({
       <a className="skip" href="#content">Skip to content</a>
       <aside className="sidebar lg-glass">
         <Switcher pathname={pathname} />
-        <NavList groups={groups} pathname={pathname} layoutId="nav-active" />
+        <NavList groups={groups} pathname={place} onGo={setHeading} />
         <Account viewer={viewer} via={via} />
       </aside>
 
@@ -284,7 +315,7 @@ function ShellBody({
                 <Link href={SUITE.home} className="btn btn-sm"><Grid2x2 />All projects</Link>
                 <button className="btn btn-ghost icon-btn spacer-left" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
               </div>
-              <NavList groups={groups} pathname={pathname} onNavigate={() => setDrawer(false)} layoutId="drawer-active" />
+              <NavList groups={groups} pathname={place} onGo={(href) => { setHeading(href); setDrawer(false); }} />
               <Account viewer={viewer} via={via} />
             </motion.aside>
           </>
@@ -316,7 +347,7 @@ function ShellBody({
         </div>
       </div>
 
-      <TabBar pathname={pathname} moreOpen={drawer} onMore={() => setDrawer((open) => !open)} />
+      <TabBar pathname={place} onGo={(href) => { setHeading(href); setDrawer(false); }} moreOpen={drawer} onMore={() => setDrawer((open) => !open)} />
 
       {help ? (
         <div className="sheet-backdrop" onClick={() => setHelp(false)}>

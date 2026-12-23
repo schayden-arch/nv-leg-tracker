@@ -1,12 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const TICKS = 37;
-
-function reducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 export function TickGauge({
   value,
@@ -20,26 +16,8 @@ export function TickGauge({
   detail: string;
 }) {
   const ratio = max <= 0 ? 0 : Math.max(0, Math.min(1, value / max));
-  const target = Math.round(ratio * TICKS);
-  const [filled, setFilled] = useState(target);
+  const filled = Math.round(ratio * TICKS);
   const [active, setActive] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (reducedMotion()) {
-      setFilled(target);
-      return;
-    }
-    setFilled(0);
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 900);
-      setFilled(Math.round(target * (1 - (1 - t) ** 3)));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target]);
 
   return (
     <div className={`gauge ${active != null ? "is-hot" : ""}`} onMouseLeave={() => setActive(null)}>

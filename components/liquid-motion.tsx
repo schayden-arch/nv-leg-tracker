@@ -6,7 +6,7 @@ import { useEffect } from "react";
  * The motion and glass physics for the whole app, in one place. It listens at the
  * document, so pages need no wiring:
  *   light     a highlight follows the pointer across glass, cards and buttons
- *   reveal    cards rise in as they come into view
+ *   reveal    cards below the screen rise in as you reach them
  *   thumb     the pill in a segmented control slides to the choice you make
  *   tilt      anything with data-tilt leans toward the pointer
  *   drag      a board column lights up while a card is held over it
@@ -15,9 +15,9 @@ import { useEffect } from "react";
  * It only animates. If it never runs, everything is still visible and usable.
  */
 
-const LIT = ".lg-glass, .card, .stat, .btn, .task-card, .project-card, .person-card, .space-tile, .topbar, .sidebar";
-const RISE = ".card, .stat, .person-card, .project-card, .task-card, .board-col, .task-column, .space-tile, .page-head > *, .desk-hero, .suite-head > *";
-const SPRING = "linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1)";
+const LIT = ".card, .stat, .task-card, .project-card, .person-card, .space-tile";
+const RISE = ".card, .person-card, .project-card, .board-col, .task-column";
+const EASE = "cubic-bezier(.22,1,.36,1)";
 
 function lensMap(width: number, height: number, radius: number, rim: number): string {
   // Red moves the backdrop sideways, green up and down. Flat gray in the middle leaves it alone.
@@ -111,7 +111,8 @@ export function LiquidMotion() {
       const event = queued;
       queued = null;
       if (!event || !(event.target instanceof Element)) return;
-      for (let lit = event.target.closest<HTMLElement>(LIT); lit; lit = lit.parentElement?.closest<HTMLElement>(LIT) ?? null) {
+      const lit = event.target.closest<HTMLElement>(LIT);
+      if (lit) {
         const box = lit.getBoundingClientRect();
         lit.style.setProperty("--mx", `${Math.round(event.clientX - box.left)}px`);
         lit.style.setProperty("--my", `${Math.round(event.clientY - box.top)}px`);
@@ -134,24 +135,16 @@ export function LiquidMotion() {
     document.documentElement.addEventListener("pointerleave", settle);
     stops.push(() => { document.removeEventListener("pointermove", onMove); document.documentElement.removeEventListener("pointerleave", settle); });
 
-    // Reveal
+    // Reveal. Only for cards still below the screen: what is already showing must not blink.
     const seen = new WeakSet<Element>();
-    let order = 0;
-    let orderTimer = 0;
     const rise = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         rise.unobserve(entry.target);
         if (still.matches) continue;
-        entry.target.animate(
-          [{ opacity: 0, transform: "translateY(18px) scale(.985)" }, { opacity: 1, transform: "none" }],
-          { duration: 560, delay: Math.min(order, 9) * 42, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" },
-        );
-        order += 1;
-        window.clearTimeout(orderTimer);
-        orderTimer = window.setTimeout(() => { order = 0; }, 90);
+        entry.target.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: EASE });
       }
-    }, { rootMargin: "0px 0px -4% 0px" });
+    });
     stops.push(() => rise.disconnect());
 
     // Lens
@@ -167,8 +160,9 @@ export function LiquidMotion() {
       for (const node of document.querySelectorAll(RISE)) {
         if (seen.has(node)) continue;
         seen.add(node);
-        // Cards inside cards move with their parent.
-        if (!node.parentElement?.closest(RISE)) rise.observe(node);
+        // Cards inside cards move with their parent, and long lists stay still while you scroll.
+        if (node.matches(".bill-card") || node.parentElement?.closest(RISE)) continue;
+        if (node.getBoundingClientRect().top > window.innerHeight) rise.observe(node);
       }
       if (!chromium || solid.matches) return;
       for (const [node, stop] of lenses) if (!node.isConnected) { stop(); lenses.delete(node); }
@@ -196,7 +190,7 @@ export function LiquidMotion() {
         if (!from || !to.width) continue;
         next.animate(
           [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scaleX(${from.width / to.width})` }, { transform: "none" }],
-          { duration: 520, easing: SPRING, pseudoElement: "::before" },
+          { duration: 360, easing: EASE, pseudoElement: "::before" },
         );
       }
     });

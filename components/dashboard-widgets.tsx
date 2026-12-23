@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { IssueBars, PartyDonut, SponsorBarList, StatusFunnel } from "@/components/charts";
+import { SponsorBarList, StatusFunnel } from "@/components/bars";
+import { IssueBars, PartyDonut } from "@/components/lazy-charts";
 
 function useGo() {
   const router = useRouter();

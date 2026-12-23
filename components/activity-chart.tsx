@@ -10,10 +10,6 @@ function shortDay(day: string) {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-function reducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function ActivityChart({
   data,
   fallback,
@@ -22,7 +18,6 @@ export function ActivityChart({
   fallback: Array<{ status: string; n: number }>;
 }) {
   const [active, setActive] = useState<string | null>(null);
-  const animate = typeof window === "undefined" ? true : !reducedMotion();
   if (data.length === 0 && fallback.every((row) => row.n === 0)) {
     return <EmptyState title="No activity to chart">Status changes and desk updates will draw here as they land.</EmptyState>;
   }
@@ -34,7 +29,7 @@ export function ActivityChart({
           <XAxis dataKey="status" tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 10, fill: "#6b7280" }} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: "#6b7280" }} />
           <Tooltip cursor={{ fill: "rgba(17, 24, 39, 0.04)" }} content={(props) => <GlassTooltip {...(props as object)} />} />
-          <Bar dataKey="n" name="Bills" radius={[8, 8, 0, 0]} isAnimationActive={animate} animationDuration={700} onMouseEnter={(entry) => setActive(String((entry as { status?: string }).status ?? ""))}>
+          <Bar dataKey="n" name="Bills" radius={[8, 8, 0, 0]} isAnimationActive={false} onMouseEnter={(entry) => setActive(String((entry as { status?: string }).status ?? ""))}>
             {fallback.map((row) => (
               <Cell key={row.status} fill="#5b3df5" fillOpacity={active && active !== row.status ? 0.28 : 1} />
             ))}
@@ -62,9 +57,7 @@ export function ActivityChart({
           name="Updates"
           stroke="#5b3df5"
           strokeWidth={2}
-          fill="url(#activity-fill)"
-          isAnimationActive={animate}
-          animationDuration={900}
+          fill="url(#activity-fill)" isAnimationActive={false}
           activeDot={{ r: 5, fill: "#5b3df5", stroke: "#fff", strokeWidth: 2 }}
           onMouseMove={(state) => {
             const label = (state as { activeLabel?: string } | null)?.activeLabel;

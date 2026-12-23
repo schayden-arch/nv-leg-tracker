@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } 
 import { useRouter } from "next/navigation";
 import { CalendarDays, GanttChart, LayoutGrid, Search, Scale, Table2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
-import { IssueBars, PartyDonut, StatusFunnel } from "@/components/charts";
+import { StatusFunnel } from "@/components/bars";
+import { IssueBars, PartyDonut } from "@/components/lazy-charts";
 import { StatusDot } from "@/components/status-dot";
 import { EmptyState, PositionPill, PriorityPill, StatusPill } from "@/components/ui";
 import { applyFilters, boardColumns, boardGroup, boardValue, countBy, emptyFilters, filtersToQuery, groupBills, nextHearing, NO_SPONSOR, sortBills, UNSET, type BillFilters, type BoardGroup, type ExplorerView, type GroupKey, type SortDir, type SortKey } from "@/lib/bill-filters";
@@ -326,32 +327,54 @@ function FilterMenu({ name, label, count, open, setOpen, end = false, children }
   );
 }
 
+// Typical heights, used only for rows that have not been drawn yet.
 const CARD_ROW = 167;
-const TABLE_ROW = 46;
+const TABLE_ROW = 68;
+const DRAW_AHEAD = 18;
 
-function useSlice(count: number, rowPx: number, node: RefObject<HTMLElement | null>) {
-  const [range, setRange] = useState(() => visibleWindow(count, 0, 0, 900, rowPx));
+function useSlice(keys: string[], rowPx: number, node: RefObject<HTMLElement | null>) {
+  const count = keys.length;
+  const [range, setRange] = useState(() => visibleWindow(count, 0, 0, 900, rowPx, DRAW_AHEAD));
+  const sizes = useRef(new Map<string, number>());
+
   useEffect(() => {
+    let frame = 0;
+    let width = 0;
+    const sizeOf = (index: number) => sizes.current.get(keys[index]);
     const measure = () => {
+      frame = 0;
       const el = node.current;
       if (!el || getComputedStyle(el).display === "none") return;
+      if (width !== el.clientWidth) { if (width) sizes.current.clear(); width = el.clientWidth; }
+      for (const row of el.querySelectorAll<HTMLElement>("[data-row]")) {
+        if (!sizes.current.has(row.dataset.row!)) sizes.current.set(row.dataset.row!, row.getBoundingClientRect().height + (parseFloat(getComputedStyle(row.parentElement!).rowGap) || 0));
+      }
       const listTop = el.getBoundingClientRect().top + window.scrollY;
-      const next = visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx);
-      setRange((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+      const near = visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx, 5, sizeOf);
+      // Draw a new batch only when the edge of the last one comes near.
+      setRange((prev) => (near.start >= prev.start && near.end <= prev.end && prev.end <= count ? prev : visibleWindow(count, window.scrollY, listTop, window.innerHeight, rowPx, DRAW_AHEAD, sizeOf)));
     };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
-    window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
     return () => {
-      window.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
     };
-  }, [count, rowPx, node]);
-  return range;
+  }, [keys, count, rowPx, node]);
+
+  const space = (from: number, to: number) => {
+    let total = 0;
+    for (let index = from; index < to; index += 1) total += sizes.current.get(keys[index]) ?? rowPx;
+    return total;
+  };
+  return { ...range, before: space(0, range.start), after: space(range.end, count) };
 }
 
 function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle, onToggleAll }: { rows: ExplorerBill[]; group: GroupKey; labels: Record<string, string>; sort: SortKey; dir: SortDir; selected: string[]; onSort: (sort: SortKey) => void; onToggle: (id: string) => void; onToggleAll: () => void }) {
-  const groups = groupBills(rows, group, labels);
+  const groups = useMemo(() => groupBills(rows, group, labels), [rows, group, labels]);
   const lines = useMemo(() => {
     const out: Array<{ kind: "group"; key: string; label: string; n: number } | { kind: "bill"; bill: ExplorerBill }> = [];
     for (const bucket of groups) {
@@ -362,15 +385,17 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
   }, [groups, group]);
   const cardsRef = useRef<HTMLUListElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const cards = useSlice(rows.length, CARD_ROW, cardsRef);
-  const table = useSlice(lines.length, TABLE_ROW, tableRef);
+  const cardKeys = useMemo(() => rows.map((bill) => bill.id), [rows]);
+  const lineKeys = useMemo(() => lines.map((line) => (line.kind === "group" ? `g-${line.key}` : line.bill.id)), [lines]);
+  const cards = useSlice(cardKeys, CARD_ROW, cardsRef);
+  const table = useSlice(lineKeys, TABLE_ROW, tableRef);
   const cardRows = rows.slice(cards.start, cards.end);
   const tableLines = lines.slice(table.start, table.end);
   const head = (key: SortKey, label: string) => <th><button type="button" className="sort" onClick={() => onSort(key)}>{label}{sort === key ? (dir === "asc" ? " ↑" : " ↓") : ""}</button></th>;
   return (
     <>
       <ul className="bill-cards" ref={cardsRef}>
-        {cards.start > 0 ? <li className="v-pad" style={{ ["--span" as string]: `${cards.start * CARD_ROW}px` }} /> : null}
+        {cards.start > 0 ? <li className="v-pad" style={{ ["--span" as string]: `${cards.before}px` }} /> : null}
         {cardRows.map((bill) => {
           const card = phoneBillCard({
             number: billLabel({ bill_number: bill.num, bdr_number: bill.bdr }),
@@ -381,7 +406,7 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
           });
           const position = cardPositionLine(card.position);
           return (
-            <li key={bill.id} className="card bill-card">
+            <li key={bill.id} data-row={bill.id} className="card bill-card">
               <a className="bill-card-number" href={href(bill)}>{card.number}</a>
               <p className="bill-card-title">{card.title}</p>
               <p className="bill-card-status"><StatusPill status={card.status} /></p>
@@ -390,7 +415,7 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
             </li>
           );
         })}
-        {cards.end < rows.length ? <li className="v-pad" style={{ ["--span" as string]: `${(rows.length - cards.end) * CARD_ROW}px` }} /> : null}
+        {cards.end < rows.length ? <li className="v-pad" style={{ ["--span" as string]: `${cards.after}px` }} /> : null}
       </ul>
       <div className="card flush data-scroll table-pin" ref={tableRef}>
         <table className="data explorer">
@@ -404,11 +429,11 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
             </tr>
           </thead>
           <tbody>
-            {table.start > 0 ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.start * TABLE_ROW}px` }} /></tr> : null}
+            {table.start > 0 ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.before}px` }} /></tr> : null}
             {tableLines.map((line) => line.kind === "group" ? (
-              <tr key={`g-${line.key}`} className="group-row"><td colSpan={10}>{line.label} · {line.n}</td></tr>
+              <tr key={`g-${line.key}`} data-row={`g-${line.key}`} className="group-row"><td colSpan={10}>{line.label} · {line.n}</td></tr>
             ) : (
-              <tr key={line.bill.id}>
+              <tr key={line.bill.id} data-row={line.bill.id}>
                 <td className="check-cell"><input type="checkbox" aria-label={`Select ${billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}`} checked={selected.includes(line.bill.id)} onChange={() => onToggle(line.bill.id)} /></td>
                 <td className="num"><a className="row-link" href={href(line.bill)}>{billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}</a></td>
                 <td>{line.bill.title || "Untitled"}</td>
@@ -421,7 +446,7 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
                 <td><PositionPill value={line.bill.position} /></td>
               </tr>
             ))}
-            {table.end < lines.length ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${(lines.length - table.end) * TABLE_ROW}px` }} /></tr> : null}
+            {table.end < lines.length ? <tr className="v-pad"><td colSpan={10} style={{ ["--span" as string]: `${table.after}px` }} /></tr> : null}
           </tbody>
         </table>
       </div>

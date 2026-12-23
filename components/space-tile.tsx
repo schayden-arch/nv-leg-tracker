@@ -10,7 +10,7 @@ import type { SuiteProject } from "@/lib/suite";
 /** A project on the home screen. Opening it grows the photo to fill the window, the way an app opens on a phone. */
 export function SpaceTile({ project, facts, image }: { project: SuiteProject; facts: Fact[]; image: { src: string; small: string } }) {
   const router = useRouter();
-  const photo = useRef<HTMLSpanElement>(null);
+  const photo = useRef<HTMLImageElement>(null);
 
   function open(event: React.MouseEvent) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -19,26 +19,31 @@ export function SpaceTile({ project, facts, image }: { project: SuiteProject; fa
     event.preventDefault();
     const cover = document.createElement("div");
     cover.className = "space-open";
-    cover.style.backgroundImage = `url("${image.src}")`;
+    cover.style.backgroundImage = `url("${photo.current?.currentSrc || image.src}")`; // Already decoded.
+    cover.style.transformOrigin = `${from.left + from.width / 2}px ${from.top + from.height / 2}px`;
     document.body.append(cover);
-    const right = window.innerWidth - from.right;
-    const bottom = window.innerHeight - from.bottom;
+    // Opacity and transform only, so it keeps moving while the next page is being built.
     const grow = cover.animate(
-      [{ clipPath: `inset(${from.top}px ${right}px ${bottom}px ${from.left}px round 30px)` }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }],
-      { duration: 460, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" },
+      [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: "none" }],
+      { duration: 480, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" },
     );
     router.push(project.href);
-    void grow.finished.then(() => {
-      const fade = cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 60, easing: "ease-out", fill: "forwards" });
-      return fade.finished;
-    }).finally(() => cover.remove());
+    // Hold until the page behind is really there, then clear.
+    const ready = new Promise<void>((resolve) => {
+      const limit = performance.now() + 4000;
+      const look = () => (!document.querySelector(".suite, .skeleton") || performance.now() > limit ? resolve() : window.setTimeout(look, 60));
+      look();
+    });
+    void Promise.all([grow.finished, ready])
+      .then(() => cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: "ease-out", fill: "forwards" }).finished)
+      .finally(() => cover.remove());
   }
 
   return (
-    <Link href={project.href} className="space-tile" onClick={open} data-tilt="">
-      <span className="space-photo" ref={photo}>
+    <Link href={project.href} prefetch className="space-tile" onClick={open} data-tilt="">
+      <span className="space-photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-img" src={image.src} srcSet={`${image.small} 800w, ${image.src} 1600w`} sizes="(max-width: 900px) 100vw, 1100px" alt="" />
+        <img ref={photo} className="hero-img" src={image.src} srcSet={`${image.small} 800w, ${image.src} 1600w`} sizes="(max-width: 900px) 100vw, 1100px" alt="" />
       </span>
       <span className="space-panel lg-glass">
         <span className="space-title">
