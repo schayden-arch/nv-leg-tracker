@@ -161,7 +161,7 @@ function ShellBody({
 
   return (
     <div className="app">
-      <aside className="sidebar glass">
+      <aside className="sidebar">
         <Brand />
         <NavList groups={groups} pathname={pathname} layoutId="nav-active" />
         <div className="sidebar-foot">
@@ -195,7 +195,8 @@ function ShellBody({
       </AnimatePresence>
 
       <div className="main">
-        <header className="topbar glass">
+        <div className="desk-sheet">
+        <header className="topbar">
           <button className="btn btn-ghost icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><MotionIcon name="menu" /></button>
           <nav className="crumbs" aria-label="Breadcrumb">
             {crumbs.map((crumb, index) => {
@@ -216,6 +217,7 @@ function ShellBody({
           <span className="session-chip"><i />{session}</span>
         </header>
         <main className="content">{children}</main>
+        </div>
       </div>
 
       {help ? (

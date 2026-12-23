@@ -1,4 +1,5 @@
 import { requirePage } from "@/lib/auth";
+import Link from "next/link";
 import { ChangesView } from "@/components/changes-view";
 import { PageHead } from "@/components/ui";
 import { clampDay, groupFeed } from "@/lib/changes";
@@ -19,7 +20,7 @@ export default async function ChangesPage({ searchParams }: { searchParams: Prom
   await markLastSeen();
   return (
     <>
-      <PageHead eyebrow="Audit" title="What changed" icon="history" sub="Since your last visit, for bills you have a position, a priority, or a list. The chart never opens on a future day." />
+      <PageHead eyebrow="Audit" title="What changed" icon="history" sub="Since your last visit, for bills you have a position, a priority, or a list. The chart never opens on a future day." actions={<><Link className="btn btn-primary" href="/inbox">Inbox</Link><Link className="btn" href="/bills">Bills</Link></>} />
       <ChangesView days={days} selected={selected} rows={rows} feed={groupFeed(feed)} all={params.all === "1"} today={today} />
     </>
   );

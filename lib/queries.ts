@@ -647,10 +647,23 @@ export async function todayDesk() {
   };
 }
 
+function fillDays(rows: Array<{ day: string; n: number }>) {
+  if (rows.length === 0) return rows;
+  const counts = new Map(rows.map((row) => [row.day, row.n]));
+  const start = new Date(`${rows[0].day}T00:00:00Z`);
+  const end = new Date(`${rows[rows.length - 1].day}T00:00:00Z`);
+  const filled: Array<{ day: string; n: number }> = [];
+  for (let cursor = start; cursor <= end; cursor = new Date(cursor.getTime() + 86400000)) {
+    const day = cursor.toISOString().slice(0, 10);
+    filled.push({ day, n: counts.get(day) ?? 0 });
+  }
+  return filled;
+}
+
 export async function dashboard() {
   await requirePerson();
   const db = getPool();
-  const [status, priority, hearings, deadlines, totals, tasks] = await Promise.all([
+  const [status, priority, hearings, deadlines, totals, tasks, activity, history, recent] = await Promise.all([
     db.query<{ status: string; n: number }>("select status, count(*)::int as n from bills group by status"),
     db.query(
       `select b.id, b.bill_number, b.bdr_number, b.title, b.status, s.priority, s.position
@@ -682,9 +695,47 @@ export async function dashboard() {
        union all select 'hearings', count(*)::int from hearings`,
     ),
     db.query<{ n: number }>("select count(*)::int as n from tasks where status is distinct from 'Done'"),
+    db.query<{ day: string; n: number }>(
+      `select to_char(happened_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              count(*)::int as n
+       from change_log
+       where happened_at > now() - interval '45 days' and action <> 'import'
+       group by 1 order by 1`,
+    ),
+    db.query<{ day: string; n: number }>(
+      `select to_char(changed_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') as day,
+              count(*)::int as n
+       from status_history
+       where changed_at > now() - interval '45 days'
+       group by 1 order by 1`,
+    ),
+    db.query(
+      `select c.id::text, c.happened_at, c.entity_label, c.summary, c.field, c.action,
+              b.id as bill_id, b.bill_number, b.bdr_number, b.title
+       from change_log c
+       left join bills b on b.id = c.entity_id and c.entity_type = 'bill'
+       where c.action <> 'import'
+       order by c.happened_at desc
+       limit 8`,
+    ),
   ]);
+  const picked = history.rows.length > activity.rows.length ? history.rows : activity.rows;
+  const series = fillDays(picked);
   return {
     status: status.rows,
+    activity: series,
+    recent: recent.rows as Array<{
+      id: string;
+      happened_at: Date;
+      entity_label: string | null;
+      summary: string | null;
+      field: string | null;
+      action: string;
+      bill_id: string | null;
+      bill_number: string | null;
+      bdr_number: string | null;
+      title: string | null;
+    }>,
     priority: priority.rows as Array<{
       id: string;
       bill_number: string | null;

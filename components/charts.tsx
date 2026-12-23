@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { BarChart3, MessageCircle } from "lucide-react";
 import {
@@ -30,7 +31,7 @@ export function GlassTooltip({
   const first = payload[0]?.payload;
   const heading = title ? title(first, label) : String(label ?? first?.name ?? "");
   return (
-    <div className="chart-tooltip glass-strong">
+    <div className="chart-tooltip">
       <strong>{heading}</strong>
       {payload.filter((row) => row.value !== undefined).map((row, index) => (
         <div key={`${row.dataKey}-${index}`} className="t-row">
@@ -44,7 +45,11 @@ export function GlassTooltip({
   );
 }
 
-const CURSOR = { fill: "rgba(98, 54, 255, 0.06)", radius: 8 } as const;
+const CURSOR = { fill: "rgba(17, 24, 39, 0.04)", radius: 8 } as const;
+
+function motionOk() {
+  return typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export function StatusFunnel({
   data,
@@ -59,12 +64,13 @@ export function StatusFunnel({
 }) {
   const rows = hideEmpty ? data.filter((row) => row.n > 0) : data;
   const max = Math.max(1, ...rows.map((row) => row.n));
+  const [hover, setHover] = useState<string | null>(null);
   if (rows.every((row) => row.n === 0)) return <EmptyState icon={BarChart3} title="No bills in this cut">Clear a filter to see the pipeline.</EmptyState>;
   return (
-    <div className="funnel" role="list" aria-label="Bills by status">
+    <div className="funnel" role="list" aria-label="Bills by status" onMouseLeave={() => setHover(null)}>
       {rows.map((row, index) => {
         const on = selected.includes(row.status);
-        const dim = selected.length > 0 && !on;
+        const dim = (selected.length > 0 && !on) || (hover != null && hover !== row.status);
         return (
           <button
             key={row.status}
@@ -72,6 +78,7 @@ export function StatusFunnel({
             role="listitem"
             className={`funnel-row ${on ? "on" : ""} ${dim ? "dim" : ""}`}
             onClick={() => onSelect?.(row.status)}
+            onMouseEnter={() => setHover(row.status)}
             title={`${row.status}: ${row.n.toLocaleString()} — click to filter`}
           >
             <span className="f-label"><i style={{ ["--c" as string]: statusColor(row.status) }} />{row.status}</span>
@@ -81,7 +88,7 @@ export function StatusFunnel({
                 style={{ ["--c" as string]: statusColor(row.status) }}
                 initial={{ width: 0 }}
                 animate={{ width: `${(row.n / max) * 100}%` }}
-                transition={{ duration: 0.6, delay: index * 0.025, ease: [0.2, 0.7, 0.2, 1] }}
+                transition={{ duration: motionOk() ? 0.6 : 0, delay: motionOk() ? index * 0.025 : 0, ease: [0.2, 0.7, 0.2, 1] }}
               />
             </span>
             <span className="f-n">{row.n.toLocaleString()}</span>
@@ -150,7 +157,7 @@ export function PartyDonut({
 
 function IssueTick({ x = 0, y = 0, payload }: { x?: string | number; y?: string | number; payload?: { value?: string } }) {
   return (
-    <text x={x} y={y} dy={4} textAnchor="end" fill="#2a3142" fontSize={11}>
+    <text x={x} y={y} dy={4} textAnchor="end" fill="#6b7280" fontSize={11}>
       {payload?.value}
     </text>
   );
@@ -175,9 +182,9 @@ export function IssueBars({
         <XAxis type="number" hide />
         <YAxis type="category" dataKey="tag" width={138} tickLine={false} axisLine={false} tick={IssueTick} interval={0} />
         <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
-        <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} label={{ position: "right", fontSize: 11.5, fill: "#5d6576" }} onClick={(entry) => onSelect?.(String((entry as { tag?: string }).tag ?? (entry as { payload?: { tag: string } }).payload?.tag))} style={{ cursor: onSelect ? "pointer" : "default" }}>
+        <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} isAnimationActive={motionOk()} animationDuration={700} label={{ position: "right", fontSize: 11.5, fill: "#6b7280" }} onClick={(entry) => onSelect?.(String((entry as { tag?: string }).tag ?? (entry as { payload?: { tag: string } }).payload?.tag))} style={{ cursor: onSelect ? "pointer" : "default" }}>
           {data.map((row) => (
-            <Cell key={row.tag} fill={selected.includes(row.tag) ? "#5126e8" : "#8b6bff"} fillOpacity={selected.length && !selected.includes(row.tag) ? 0.35 : 1} />
+            <Cell key={row.tag} fill={selected.includes(row.tag) ? "#111827" : "#18181b"} fillOpacity={selected.length && !selected.includes(row.tag) ? 0.35 : 1} />
           ))}
         </Bar>
       </BarChart>
@@ -200,7 +207,7 @@ export function SponsorBarList({
     <div className="barlist">
       {data.map((row, index) => (
         <button key={row.id} type="button" className={`barlist-row ${selected.includes(row.id) ? "on" : ""}`} onClick={() => onSelect?.(row.id)} title={`${row.name}: ${row.n} — click to filter`}>
-          <motion.span className="b-fill" initial={{ width: 0 }} animate={{ width: `${(row.n / max) * 100}%` }} transition={{ duration: 0.55, delay: index * 0.03 }} />
+          <motion.span className="b-fill" initial={{ width: 0 }} animate={{ width: `${(row.n / max) * 100}%` }} transition={{ duration: motionOk() ? 0.55 : 0, delay: motionOk() ? index * 0.03 : 0 }} />
           <span className="b-label">
             <Avatar id={row.id} name={row.name} party={row.party} hasPhoto={row.photo} size="xs" />
             <span className="truncate">{row.name}</span>
@@ -230,21 +237,21 @@ export function SocialVolume({
   if (data.length === 0) return <EmptyState icon={MessageCircle} title="No social posts yet">{emptyText}</EmptyState>;
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+      <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 4 }}>
         <defs>
           {(["positive", "neutral", "mixed", "negative"] as const).map((key) => (
             <linearGradient key={key} id={`g-${key}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={SENTIMENT_COLORS[key]} stopOpacity={0.45} />
-              <stop offset="100%" stopColor={SENTIMENT_COLORS[key]} stopOpacity={0.04} />
+              <stop offset="0%" stopColor={SENTIMENT_COLORS[key]} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={SENTIMENT_COLORS[key]} stopOpacity={0.03} />
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid vertical={false} stroke="#eef0f4" />
-        <XAxis dataKey="day" tickFormatter={shortDay} tickLine={false} axisLine={false} minTickGap={24} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
+        <CartesianGrid vertical={false} stroke="#eef0f3" />
+        <XAxis dataKey="day" tickFormatter={shortDay} tickLine={false} axisLine={false} minTickGap={24} tick={{ fontSize: 11, fill: "#6b7280" }} />
+        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: "#6b7280" }} />
         <Tooltip content={(props) => <GlassTooltip {...(props as object)} title={(_, label) => shortDay(String(label))} />} />
         {(["positive", "neutral", "mixed", "negative"] as const).map((key) => (
-          <Area key={key} type="monotone" dataKey={key} name={key[0].toUpperCase() + key.slice(1)} stackId="s" stroke={SENTIMENT_COLORS[key]} strokeWidth={1.6} fill={`url(#g-${key})`} />
+          <Area key={key} type="monotone" dataKey={key} name={key[0].toUpperCase() + key.slice(1)} stackId="s" stroke={SENTIMENT_COLORS[key]} strokeWidth={1.6} fill={`url(#g-${key})`} isAnimationActive={motionOk()} animationDuration={900} />
         ))}
       </AreaChart>
     </ResponsiveContainer>
@@ -295,22 +302,22 @@ export function DayBars({
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
         data={data}
-        margin={{ top: 14, right: 8, bottom: 0, left: -18 }}
+        margin={{ top: 14, right: 8, bottom: 0, left: 4 }}
         onClick={(state) => {
           const label = (state as { activeLabel?: string | number } | null)?.activeLabel;
           if (label != null) onSelect?.(String(label));
         }}
         style={{ cursor: onSelect ? "pointer" : "default" }}
       >
-        <CartesianGrid vertical={false} stroke="#eef0f4" />
-        <XAxis dataKey="day" tickFormatter={(v) => shortDay(String(v))} tickLine={false} axisLine={false} minTickGap={18} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
+        <CartesianGrid vertical={false} stroke="#eef0f3" />
+        <XAxis dataKey="day" tickFormatter={(v) => shortDay(String(v))} tickLine={false} axisLine={false} minTickGap={18} tick={{ fontSize: 11, fill: "#6b7280" }} />
+        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fontSize: 11, fill: "#6b7280" }} />
         <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} title={(_, label) => shortDay(String(label))} hint={onSelect ? "Click to open this day" : undefined} />} />
         {marks.map((mark) => (
           <ReferenceLine key={mark.day + mark.label} x={mark.day} stroke={mark.color || "#c2410c"} strokeDasharray="3 3" label={{ value: mark.label, position: "top", fontSize: 10.5, fill: mark.color || "#c2410c" }} />
         ))}
         {keys.map((item, index) => (
-          <Bar key={item.key} dataKey={item.key} name={item.name} stackId="d" fill={item.color} radius={index === keys.length - 1 ? [5, 5, 0, 0] : [0, 0, 0, 0]}>
+          <Bar key={item.key} dataKey={item.key} name={item.name} stackId="d" fill={item.color} radius={index === keys.length - 1 ? [5, 5, 0, 0] : [0, 0, 0, 0]} isAnimationActive={motionOk()} animationDuration={700}>
             {data.map((row) => (
               <Cell key={String(row.day)} fillOpacity={selected && row.day !== selected ? 0.35 : 1} />
             ))}

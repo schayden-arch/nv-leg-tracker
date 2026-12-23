@@ -8,7 +8,7 @@ export default async function OfflinePage() {
   const packet = await todayPacket();
   return (
     <>
-      <PageHead eyebrow="Read only" title="Hearing day" icon="calendar" sub={`Saved at ${packet.savedAt}`} />
+      <PageHead eyebrow="Read only" title="Hearing day" icon="calendar" sub={`Saved at ${packet.savedAt}`} actions={<a className="btn btn-primary" href="/calendar">Calendar</a>} />
       {packet.hearings.length === 0 ? <p className="muted">No hearings today. Opening the app while online saves the next hearing day.</p> : packet.hearings.map((hearing) => (
         <section key={hearing.id} className="card">
           <h2><Link href={`/hearings/${hearing.id}`}>{hearing.committee}</Link></h2>
