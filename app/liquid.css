@@ -219,8 +219,7 @@ a.stat:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.88
 .track-legend { gap: 10px 26px; margin-top: 10px; }
 .track-legend strong { font-size: 14px; }
 .track-legend small { font-size: 13px; }
-.funnel-row { padding: 6px 8px; border-radius: 12px; }
-.funnel-row .f-label, .funnel-row .f-n { font-size: 13.5px; }
+.funnel-row > .f-label, .funnel-row .f-n { font-size: 13.5px; }
 .funnel-row .f-track { height: 12px; border-radius: 99px; background: rgba(40, 40, 90, 0.07); }
 .funnel-row .f-bar { border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--accent)) 62%, #fff), var(--c, var(--accent))); }
 .funnel-row .f-label i { margin-top: 6px; }
@@ -368,9 +367,9 @@ button.cal-day:hover { background: rgba(255, 255, 255, 0.75); }
   .desk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .desk-split { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 480px) {
   :root { --tabbar: 66px; }
-  .main { margin: 0; padding: 10px 12px calc(var(--tabbar) + 36px + env(safe-area-inset-bottom)); }
+  .main { margin: 0; padding: 10px max(12px, env(safe-area-inset-right)) calc(var(--tabbar) + 36px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .topbar { top: calc(8px + env(safe-area-inset-top)); height: 54px; padding: 0 6px 0 18px; }
   .filterbar { top: calc(70px + env(safe-area-inset-top)); }
   .content { padding-top: 14px; }
@@ -408,7 +407,11 @@ button.cal-day:hover { background: rgba(255, 255, 255, 0.75); }
   .input, .select, .quick-add input, .quick-add select, .project-new input { min-height: 46px; }
   .page-head h1 { font-size: 34px; }
   .segmented { border-radius: 27px; }
-  .bill-card { gap: 2px; }
+  .bill-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 8px 16px 14px; }
+  .bill-card-number { display: flex; align-items: center; font-size: 16px; }
+  .bill-card-title { grid-row: 2; grid-column: 1 / -1; font-size: 15px; }
+  .bill-card-hearing { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+  .bill-card-position { margin-top: 8px; font-size: 13.5px; font-weight: 600; }
   .view-save > form { flex: 1 0 100%; }
   .view-save > form .input { flex: 1; }
   .card .btn, .bill-hero .btn, .card .btn-sm, .bill-hero .btn-sm, select:not([class]):not([name]) { min-height: 44px; }
@@ -525,9 +528,173 @@ div.session-track .rail-fill { transform-origin: 0 50%; animation: rail-grow 110
 @keyframes hero-away { to { opacity: 0; transform: translateY(28px); } }
 @keyframes read-line { from { transform: scaleX(0); } }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 480px) {
   .tabbar { transition: transform 460ms var(--ease); transform-origin: 50% 100%; }
   :root[data-reading] .tabbar:not(:focus-within) { transform: translateY(6px) scale(0.82); }
+}
+
+/*
+ * Screens between a phone and a laptop, and short ones: iPhone Duo in each pose, small
+ * tablets, split view, and any phone on its side. Rules follow the space there is, never
+ * the device. Safari's sizes on iPhone Duo, for testing: closed 382 x 580, closed on its
+ * side 594 x 368, open 669 x 867, open on its side 951 x 585, two windows 385 x 571.
+ */
+html:has(.login) { background: #1b2440; }
+.crumbs, .crumbs * { overflow-wrap: normal; min-width: min-content; }
+.funnel-row { grid-template-columns: minmax(min-content, 1.1fr) minmax(0, 1.4fr) auto; padding: 6px 8px; border-radius: 12px; }
+.funnel-row .f-label { overflow-wrap: normal; min-width: min-content; }
+@media (min-width: 701px) {
+  .topbar .search-trigger { flex: 0 1 380px; }
+}
+@media (min-width: 740px) and (max-width: 1100px) and (min-height: 481px) {
+  .desk-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .desk-kpis .stat { padding: 14px; }
+}
+@media (min-width: 901px) and (max-height: 700px) and (min-height: 481px) {
+  .suite { padding-bottom: 12px; }
+  .suite-main { padding: 6px 0; }
+  .suite-head h1 { font-size: 44px; }
+  .suite-head p { display: none; }
+  .space-grid { margin-top: 16px; }
+  .space-tile { min-height: 330px; }
+  .suite-credit { margin-top: 10px; }
+}
+
+/* Room beside each other from here up; one column below. */
+@media (max-width: 599px) {
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .desk-split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .people-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .task-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-inner { padding: 84px 20px 48px; }
+  .hero .actions { width: auto; }
+  .page-head { flex-wrap: nowrap; }
+  .page-head .actions { flex: none; }
+  .login { padding-left: max(24px, calc(50vw - 240px)); padding-right: max(24px, calc(50vw - 240px)); }
+  .space-facts { grid-template-columns: repeat(3, auto) minmax(0, 1fr); gap: 12px 26px; }
+}
+@media (min-width: 600px) and (max-width: 700px) {
+  .quick-add { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .quick-add input[name="title"], .quick-add input[name="name"] { grid-column: 1 / -1; }
+  .quick-add input[name="due"] { grid-column: span 2; }
+  .quick-add input[name="reminder"] { grid-column: span 4; }
+  .quick-add select, .quick-add .btn { grid-column: span 2; }
+}
+@media (max-width: 1100px) {
+  .grid-2:has(> .cal-month) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .task-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The sidebar folds to icons, so an open Duo keeps its width for the page. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  :root { --sidebar-w: 68px; }
+  .sidebar { padding: 10px 8px 8px; border-radius: 26px; }
+  .brand { padding: 6px; margin-bottom: 4px; justify-content: center; }
+  .sidebar .brand-text, .brand-chevron, .sidebar .nav-group > .eyebrow, .sidebar .who, .sidebar-foot .avatar { display: none; }
+  .switcher-pop { right: auto; width: 220px; }
+  .nav { gap: 0; align-items: center; overflow: visible; }
+  .nav-group { gap: 2px; }
+  .nav-group + .nav-group { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--glass-hairline); }
+  .nav-link { width: 46px; height: 40px; padding: 0; justify-content: center; font-size: 0; }
+  .nav-link .motion-icon { width: 21px; height: 21px; }
+  .sidebar-foot { justify-content: center; padding: 6px 0 0; }
+  .sidebar-foot .spacer-left { margin: 0; }
+  .sidebar-foot:not(:has(form)) { display: none; }
+}
+
+/* A closed Duo is wide but short. The main action stays on screen. */
+@media (max-width: 700px) and (max-height: 640px) {
+  .login { gap: 14px; padding-top: 14px; padding-bottom: 40px; }
+  .login-lead { display: none; }
+  .login-brand .brand-mark { width: 32px; height: 32px; border-radius: 11px; }
+  .login-card { padding: 20px 18px 18px; gap: 10px; }
+  .login-card h2 { margin: 2px 0 0; font-size: 28px; }
+  .login-field input { height: 48px; }
+  .login-secret button { top: 2px; }
+  .login-go { height: 50px; }
+  .suite-main { padding-top: 14px; }
+  .suite-head h1 { font-size: 32px; }
+  .suite-head p { display: none; }
+  .space-grid { margin-top: 14px; }
+  .space-tile { min-height: 390px; }
+  .space-summary { display: none; }
+  .hero-inner { padding-top: 40px; }
+  .hero h1 { font-size: 30px; }
+  .stat { padding: 11px 14px; }
+  .stat .value { font-size: 26px; margin-top: 5px; }
+  .stat .hint { margin-top: 3px; }
+  .page-head { margin-bottom: 14px; gap: 10px; }
+  .page-head h1 { font-size: 30px; }
+  .page-head p { display: none; }
+  .drawer .nav { gap: 0; }
+  .drawer .nav-group > .eyebrow { display: none; }
+  .drawer .nav-link { min-height: 44px; }
+  .drawer-grab { padding: 12px 0 2px; }
+}
+
+/* Any phone on its side: the tab bar stands up at the edge and gives the height back. */
+@media (max-width: 1000px) and (max-height: 480px) {
+  :root { --tabbar: 0px; --rail: calc(74px + env(safe-area-inset-left)); }
+  .main { padding: 8px max(12px, env(safe-area-inset-right)) 20px var(--rail); }
+  .tabbar { left: calc(8px + env(safe-area-inset-left)); right: auto; top: 50%; bottom: auto; width: 58px; height: min(320px, calc(100dvh - 16px)); margin: 0; transform: translateY(-50%); transform-origin: 0 50%; grid-template: repeat(5, minmax(0, 1fr)) / minmax(0, 1fr); border-radius: 30px; }
+  .tabbar .tab > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root[data-reading] .tabbar:not(:focus-within) { transform: translateY(-50%); }
+  .tab-lens { border-radius: 26px; }
+  .drawer { left: var(--rail); right: auto; top: 8px; bottom: 8px; width: min(440px, calc(100vw - var(--rail) - 12px)); max-height: none; }
+  .drawer .nav { overflow-y: auto; gap: 2px; }
+  .drawer .nav-group > .eyebrow { display: none; }
+  .drawer .sidebar-foot { padding: 4px 6px 0; }
+  .drawer .sidebar-foot .who > span { display: none; }
+  .topbar, .filterbar { position: relative; top: 0; }
+  .topbar { min-height: 0; height: 46px; }
+  .content { padding-top: 10px; }
+  .hero-inner { padding: 26px 16px 34px; }
+  .hero h1 { font-size: 30px; }
+  .hero .actions { width: auto; }
+  .hero-copy { flex-basis: 200px; }
+  .toast { bottom: 14px; }
+  .page-head { flex-direction: row; align-items: center; margin-bottom: 12px; }
+  .page-head h1 { font-size: 28px; }
+  .page-head p, .page-head .eyebrow { display: none; }
+  .page-head .actions { margin-left: auto; }
+  .login { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); align-content: center; gap: 20px; padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); }
+  .login-copy { align-self: stretch; padding-bottom: 34px; }
+  .login-lead { display: block; }
+  .login-lead h1 { font-size: 30px; }
+  .login-lead p { display: none; }
+  .login-card { gap: 7px; padding: 14px 18px; border-radius: 26px; }
+  .login-card .eyebrow { display: none; }
+  .login-card h2 { margin: 0; font-size: 22px; }
+  .login-field > span:first-child { margin-bottom: 3px; }
+  .login-field input { height: 44px; }
+  .login-secret button { top: 0; }
+  .login-keep { min-height: 36px; font-size: 14px; }
+  .login-go { height: 46px; }
+  .login .credit { right: 55%; text-align: left; }
+  .suite { padding: 8px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); }
+  .suite-main { padding-top: 4px; }
+  .suite-head { display: none; }
+  .space-grid { margin-top: 4px; }
+  .space-tile { min-height: min(270px, calc(100dvh - 92px)); padding: 10px; }
+  .space-summary { display: none; }
+  .space-panel { padding: 14px 18px; }
+  .space-facts { grid-template-columns: repeat(3, auto) minmax(0, 1fr); margin-top: 10px; padding-top: 10px; }
+}
+
+/* Partly folded, where the browser says so (a preview in Safari 27.1): keep sheets and
+   dialogs on one side of the crease, never across it. */
+@media (horizontal-viewport-segments: 2) {
+  .sheet-backdrop, .modal-overlay { padding-left: calc(env(viewport-segment-left 1 0) + 12px); }
+  [cmdk-dialog] { left: calc(env(viewport-segment-left 1 0) + env(viewport-segment-width 1 0) / 2); width: calc(env(viewport-segment-width 1 0) - 24px); }
+}
+@media (vertical-viewport-segments: 2) {
+  .sheet-backdrop, .modal-overlay { padding-top: calc(env(viewport-segment-top 0 1) + 12px); }
+  .sheet { max-height: calc(env(viewport-segment-height 0 1) - 24px); }
+  .drawer { max-height: calc(env(viewport-segment-height 0 1) - var(--tabbar) - 40px); }
 }
 
 /* People who ask for less */

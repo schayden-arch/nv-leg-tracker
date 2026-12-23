@@ -326,7 +326,7 @@ function FilterMenu({ name, label, count, open, setOpen, end = false, children }
   );
 }
 
-const CARD_ROW = 215;
+const CARD_ROW = 167;
 const TABLE_ROW = 46;
 
 function useSlice(count: number, rowPx: number, node: RefObject<HTMLElement | null>) {

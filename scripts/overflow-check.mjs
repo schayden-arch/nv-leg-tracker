@@ -4,7 +4,7 @@ import { collectGutters, gutterFaults, startFault } from "./gutters.mjs";
 import { lineCount } from "./single-line.mjs";
 
 const base = process.env.OVERFLOW_BASE || "http://127.0.0.1:3010";
-const widths = process.env.OVERFLOW_WIDTHS ? process.env.OVERFLOW_WIDTHS.split(",").map(Number) : [1440, 1024, 768, 390];
+const widths = process.env.OVERFLOW_WIDTHS ? process.env.OVERFLOW_WIDTHS.split(",").map(Number) : [1440, 1024, 951, 768, 669, 390];
 
 async function extraPaths() {
   const paths = [];

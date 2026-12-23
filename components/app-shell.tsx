@@ -40,7 +40,7 @@ function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[
             }
             const active = isActive(pathname, item.href);
             return (
-              <Link key={item.href} href={item.href} className={`nav-link ${active ? "active" : ""}`} onClick={onNavigate} aria-current={active ? "page" : undefined}>
+              <Link key={item.href} href={item.href} title={item.label} className={`nav-link ${active ? "active" : ""}`} onClick={onNavigate} aria-current={active ? "page" : undefined}>
                 {active ? <motion.span layoutId={layoutId} className="nav-active" transition={{ type: "spring", stiffness: 520, damping: 40 }} /> : null}
                 <MotionIcon name={icon} active={active} />
                 {item.label}
