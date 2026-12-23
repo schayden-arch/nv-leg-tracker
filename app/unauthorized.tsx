@@ -1,18 +1,17 @@
-import { Lock } from "lucide-react";
-import "./globals.css";
+"use client";
 
+import { Lock } from "lucide-react";
+
+/** Shown when a session ends while the app is open. A reload brings up the sign in screen for the same page. */
 export default function Unauthorized() {
   return (
-    <html lang="en">
-      <body>
-        <main className="gate">
-          <div className="card">
-            <span className="empty-icon"><Lock size={18} /></span>
-            <h1>Sign in to make changes.</h1>
-            <p className="muted">This desk can be read without an account. Saving notes, tasks, and other edits needs a signed-in Grok Build viewer.</p>
-          </div>
-        </main>
-      </body>
-    </html>
+    <main className="gate">
+      <div className="card">
+        <span className="empty-icon"><Lock size={18} /></span>
+        <h1>You are signed out</h1>
+        <p className="muted">Sign in again to pick up on this page.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Sign in</button>
+      </div>
+    </main>
   );
 }

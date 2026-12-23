@@ -184,7 +184,7 @@ export function IssueBars({
         <Tooltip cursor={CURSOR} content={(props) => <GlassTooltip {...(props as object)} hint={onSelect ? "Click to filter bills" : undefined} />} />
         <Bar dataKey="n" name="Bills" radius={[0, 6, 6, 0]} isAnimationActive={motionOk()} animationDuration={700} label={{ position: "right", fontSize: 11.5, fill: "#6b7280" }} onClick={(entry) => onSelect?.(String((entry as { tag?: string }).tag ?? (entry as { payload?: { tag: string } }).payload?.tag))} style={{ cursor: onSelect ? "pointer" : "default" }}>
           {data.map((row) => (
-            <Cell key={row.tag} fill={selected.includes(row.tag) ? "#111827" : "#18181b"} fillOpacity={selected.length && !selected.includes(row.tag) ? 0.35 : 1} />
+            <Cell key={row.tag} fill={selected.includes(row.tag) ? "#4327c9" : "#5b3df5"} fillOpacity={selected.length && !selected.includes(row.tag) ? 0.35 : 1} />
           ))}
         </Bar>
       </BarChart>

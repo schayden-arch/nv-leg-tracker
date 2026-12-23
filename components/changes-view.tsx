@@ -10,7 +10,7 @@ import { formatWhen } from "@/lib/format";
 import type { ActivityDay, ActivityItem, ChangeFeedItem } from "@/lib/queries";
 
 const KINDS = [
-  { key: "status", name: "Status", color: "#18181b" },
+  { key: "status", name: "Status", color: "#5b3df5" },
   { key: "hearing", name: "Hearings", color: "#4b5563" },
   { key: "vote", name: "Votes", color: "#6b7280" },
   { key: "news", name: "News", color: "#9ca3af" },

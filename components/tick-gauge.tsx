@@ -69,8 +69,8 @@ export function TickGauge({
       <div className="gauge-center">
         <strong className="num">{Math.round(ratio * 100)}%</strong>
         <span>{label}</span>
-        <small>{detail}</small>
       </div>
+      <p className="gauge-detail">{detail}</p>
       {active != null ? (
         <div className="chart-tooltip gauge-tip">
           <strong>{label}</strong>

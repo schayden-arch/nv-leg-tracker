@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
 import { postgresConfig } from "@/lib/pg-config";
@@ -39,6 +40,10 @@ export async function bootstrapProductionDatabase(): Promise<void> {
     return;
   }
 
+  // The seed scripts take most of a minute. Once a release has run them, later starts skip them.
+  const release = releaseMark(root);
+  if (await alreadyPrepared(root, release)) return;
+
   const migrateScript = path.join(root, "scripts", "migrate.mjs");
   if (existsSync(migrateScript)) {
     runNode(root, [migrateScript], "database migrate");
@@ -48,13 +53,52 @@ export async function bootstrapProductionDatabase(): Promise<void> {
 
   const postScript = path.join(root, "scripts", "post-migrate.mjs");
   if (existsSync(postScript)) {
-    runNode(root, [postScript], "database seed");
+    if (runNode(root, [postScript], "database seed")) await withClient((client) => client.query("insert into schema_migrations (name) values ($1) on conflict do nothing", [release]));
   } else {
     console.error("database bootstrap: post-migrate script is not on this runtime");
   }
 }
 
-function runNode(cwd: string, args: string[], label: string): void {
+const SEED_INPUTS = ["migrations", "seed", "data", "scripts"];
+
+/** Changes when any migration, seed file or script does, so a new release always runs once. */
+export function releaseMark(root: string): string {
+  const hash = createHash("sha256");
+  const add = (file: string) => {
+    if (statSync(file).isDirectory()) for (const name of readdirSync(file).sort()) add(path.join(file, name));
+    else hash.update(path.relative(root, file)).update(readFileSync(file));
+  };
+  for (const name of SEED_INPUTS) if (existsSync(path.join(root, name))) add(path.join(root, name));
+  return `release:${hash.digest("hex").slice(0, 32)}`;
+}
+
+async function withClient<T>(run: (client: pg.Client) => Promise<T>): Promise<T> {
+  const url = process.env.DATABASE_URL_UNPOOLED?.trim() || process.env.DATABASE_URL?.trim() || "";
+  const { connectionString, ssl } = postgresConfig(url);
+  const client = new pg.Client({ connectionString, ssl });
+  await client.connect();
+  try {
+    return await run(client);
+  } finally {
+    await client.end();
+  }
+}
+
+async function alreadyPrepared(root: string, release: string): Promise<boolean> {
+  const dir = path.join(root, "migrations");
+  const files = existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith(".sql")) : [];
+  try {
+    return await withClient(async (client) => {
+      const done = new Set((await client.query("select name from schema_migrations")).rows.map((row) => row.name as string));
+      if (!done.has(release) || files.some((file) => !done.has(file))) return false;
+      return (await client.query("select 1 from bills limit 1")).rows.length > 0;
+    });
+  } catch {
+    return false; // A new database has no tables yet.
+  }
+}
+
+function runNode(cwd: string, args: string[], label: string): boolean {
   const result = spawnSync(process.execPath, args, {
     cwd,
     stdio: "inherit",
@@ -62,11 +106,13 @@ function runNode(cwd: string, args: string[], label: string): void {
   });
   if (result.error) {
     console.error(`${label} failed`, result.error);
-    return;
+    return false;
   }
   if (result.status !== 0) {
     console.error(`${label} failed with status ${result.status ?? "unknown"}`);
+    return false;
   }
+  return true;
 }
 
 async function migrateInProcess(root: string): Promise<void> {

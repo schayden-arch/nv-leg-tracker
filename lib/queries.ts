@@ -1,4 +1,4 @@
-import { requireReader } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import { BILL_ORDER_SQL } from "@/lib/constants";
 import { getPool } from "@/lib/db";
 import { billHref, billLabel, billTextHref, changeSentence, committeeSlug } from "@/lib/format";
@@ -35,7 +35,7 @@ export type ExplorerBill = {
 };
 
 export async function explorerBills(): Promise<ExplorerBill[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query<ExplorerBill>(
     `select b.id, b.bdr_number as bdr, b.bill_number as num, b.title, b.requester, b.house,
             b.requester_type as rtype, b.status, fn.value as fiscal, b.governor_agenda as gov, b.text_posted as text,
@@ -68,7 +68,7 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
 }
 
 export async function insights() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [party, issues, rtypes, topSponsors, volume, sentiment, recent, chamber] = await Promise.all([
     db.query<{ party: string; n: number }>(
@@ -127,7 +127,7 @@ export async function insights() {
 }
 
 export async function search(q: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const term = q.trim();
   const like = `%${term.replace(/[%_]/g, "")}%`;
@@ -229,7 +229,7 @@ export async function search(q: string) {
 }
 
 export async function nextHearing(slug: string | null) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const bill = slug
     ? (await db.query(
@@ -253,7 +253,7 @@ export async function nextHearing(slug: string | null) {
 }
 
 export async function calendarAll() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [hearings, deadlines] = await Promise.all([
     db.query(
@@ -293,7 +293,7 @@ export type TimelineEvent = {
 };
 
 export async function sessionTimeline(): Promise<TimelineEvent[]> {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [deadlines, hearings, statuses, votes] = await Promise.all([
     db.query<{ id: string; day: string; title: string; detail: string | null }>(
@@ -377,7 +377,7 @@ export async function sessionTimeline(): Promise<TimelineEvent[]> {
 export type ActivityDay = { day: string; status: number; hearing: number; vote: number; news: number; notes: number };
 
 export async function changeDays(): Promise<ActivityDay[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query<ActivityDay>(
     `with ev as (
        select (changed_at at time zone 'America/Los_Angeles')::date as day, 'status'::text as kind
@@ -424,7 +424,7 @@ export type ActivityItem = {
 };
 
 export async function changesForDay(day: string): Promise<ActivityItem[]> {
-  await requireReader();
+  await requirePerson();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
   const db = getPool();
   const [status, hearings, votes, news, notes] = await Promise.all([
@@ -543,13 +543,13 @@ export type ChangeFeedItem = {
 };
 
 export async function readLastSeen(): Promise<string | null> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query("select value->>'at' as at from app_state where key = 'last_seen_at'");
   return result.rows[0]?.at || null;
 }
 
 export async function markLastSeen(): Promise<void> {
-  await requireReader();
+  await requirePerson();
   await getPool().query(
     `insert into app_state (key, value, updated_at) values ('last_seen_at', jsonb_build_object('at', now()), now())
      on conflict (key) do update set value = excluded.value, updated_at = now()`,
@@ -557,7 +557,7 @@ export async function markLastSeen(): Promise<void> {
 }
 
 export async function listTrackedChanges(since: string | null, all: boolean): Promise<ChangeFeedItem[]> {
-  await requireReader();
+  await requirePerson();
   const result = await getPool().query(
     `select c.id::text, c.happened_at, c.field, c.summary, b.id as bill_id, b.bill_number, b.bdr_number, b.title
      from change_log c
@@ -590,7 +590,7 @@ export async function listTrackedChanges(since: string | null, all: boolean): Pr
 const YOURS = `(s.priority is not null or s.position is not null or exists (select 1 from watchlist_bills w where w.bill_id = b.id))`;
 
 export async function todayDesk() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [hearings, tasks, deadlines] = await Promise.all([
     db.query(
@@ -661,7 +661,7 @@ function fillDays(rows: Array<{ day: string; n: number }>) {
 }
 
 export async function dashboard() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [status, priority, hearings, deadlines, totals, tasks, activity, history, recent] = await Promise.all([
     db.query<{ status: string; n: number }>("select status, count(*)::int as n from bills group by status"),
@@ -753,7 +753,7 @@ export async function dashboard() {
 }
 
 export async function filterOptions() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [tags, sponsors, committees, watchlists] = await Promise.all([
     db.query<{ id: number; name: string }>("select id, name from issue_tags order by name"),
@@ -773,7 +773,7 @@ export async function filterOptions() {
 }
 
 export async function getBill(slug: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const byNumber = !slug.startsWith("bdr-");
   const key = byNumber ? slug : slug.slice(4).replace(/~/g, " ");
@@ -942,7 +942,7 @@ export async function getBill(slug: string) {
 }
 
 export async function listLegislators() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const result = await db.query(
     `select l.id, l.name, l.house, l.district, l.party, l.leadership_role, l.counties, l.relationship,
@@ -958,7 +958,7 @@ export async function listLegislators() {
 }
 
 export async function getLegislator(id: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const person = await db.query("select * from legislators where id = $1", [id]);
   if (!person.rows[0]) return null;
@@ -1015,7 +1015,7 @@ export async function getLegislator(id: string) {
 }
 
 export async function listCommittees() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const result = await db.query(
     `select c.id, c.name, c.house, c.meeting_days, c.room,
@@ -1036,7 +1036,7 @@ export async function listCommittees() {
 }
 
 export async function getCommittee(slug: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const found = await db.query(
     `select * from committees
@@ -1069,7 +1069,7 @@ export async function getCommittee(slug: string) {
 }
 
 export async function getHearing(id: string) {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const found = await db.query(
     `select h.id, h.starts_at, h.type, h.outcome, c.id as committee_id, c.name as committee, c.room, c.agenda_link
@@ -1150,7 +1150,7 @@ export async function getHearing(id: string) {
 }
 
 export async function calendarExport() {
-  await requireReader();
+  await requirePerson();
   const db = getPool();
   const [hearings, deadlines, tasks] = await Promise.all([
     db.query(

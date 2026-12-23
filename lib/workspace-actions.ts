@@ -55,7 +55,7 @@ async function revalidateOwner(ownerType: string, ownerId: string) {
 async function revalidateTask(links: { bill_id?: string | null; project_id?: string | null }) {
   revalidatePath("/tasks");
   revalidatePath("/projects");
-  revalidatePath("/");
+  revalidatePath("/desk");
   if (links.project_id) revalidatePath(`/projects/${links.project_id}`);
   if (links.bill_id) {
     const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [links.bill_id]);
@@ -198,7 +198,7 @@ export async function setBillBoard(billId: string, field: "position" | "priority
   if (!bill) return;
   revalidatePath("/bills");
   revalidatePath(billHref(bill));
-  revalidatePath("/");
+  revalidatePath("/desk");
   revalidatePath("/changes");
   });
 }
@@ -269,7 +269,7 @@ export async function saveTask(formData: FormData) {
   }
   revalidatePath("/tasks");
   revalidatePath("/projects");
-  revalidatePath("/");
+  revalidatePath("/desk");
   if (projectId) revalidatePath(`/projects/${projectId}`);
   if (billId) {
     const bill = await getPool().query("select bill_number, bdr_number from bills where id = $1", [billId]);

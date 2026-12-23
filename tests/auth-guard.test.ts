@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+let sent = new Headers();
+vi.mock("next/headers", () => ({ headers: async () => sent }));
 
 const props = {
   params: Promise.resolve({ slug: "ab1", id: "00000000-0000-4000-8000-000000000001" }),
@@ -9,6 +10,7 @@ const props = {
 
 const pages = [
   "@/app/page",
+  "@/app/desk/page",
   "@/app/bills/page",
   "@/app/bills/[slug]/page",
   "@/app/bills/[slug]/text/page",
@@ -32,6 +34,9 @@ const previous = {
   NODE_ENV: process.env.NODE_ENV,
   ALLOW_DEV_VIEWER: process.env.ALLOW_DEV_VIEWER,
   DATABASE_URL: process.env.DATABASE_URL,
+  OWNER_EMAIL: process.env.OWNER_EMAIL,
+  OWNER_PASSWORD_HASH: process.env.OWNER_PASSWORD_HASH,
+  SESSION_SECRET: process.env.SESSION_SECRET,
   INTERRUPTS: process.env.__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS,
 };
 
@@ -40,6 +45,11 @@ function setNodeEnv(value: string | undefined) {
 }
 
 afterEach(() => {
+  sent = new Headers();
+  for (const name of ["OWNER_EMAIL", "OWNER_PASSWORD_HASH", "SESSION_SECRET"] as const) {
+    if (previous[name] === undefined) delete process.env[name];
+    else process.env[name] = previous[name];
+  }
   setNodeEnv(previous.NODE_ENV);
   if (previous.ALLOW_DEV_VIEWER === undefined) delete process.env.ALLOW_DEV_VIEWER;
   else process.env.ALLOW_DEV_VIEWER = previous.ALLOW_DEV_VIEWER;
@@ -91,33 +101,31 @@ describe("production access", () => {
     expect(person.name).toBe("Local preview");
   });
 
-  it("lets a public guest read pages and desk data", async () => {
+  it.each(pages)("page %s is closed without a sign in", async (path) => {
     production();
-    process.env.DATABASE_URL = previous.DATABASE_URL || "postgres://nvleg:nvleg@localhost:5432/nvleg";
-    const { requireReader } = await import("@/lib/auth");
-    const guest = await requireReader();
-    expect(guest.kind).toBe("guest");
-    expect(guest.name).toBe("Public preview");
-    const { dashboard, getBill } = await import("@/lib/queries");
-    const { getDocument } = await import("@/lib/workspace");
-    const { newsFeed } = await import("@/lib/news/read");
-    await expect(dashboard()).resolves.toBeTruthy();
-    await expect(getBill("AB104")).resolves.toBeTruthy();
-    await expect(getDocument("bill", "00000000-0000-4000-8000-000000000001")).resolves.toBeTruthy();
-    await expect(newsFeed()).resolves.toBeDefined();
+    const page = await import(path);
+    let digest = "";
+    try {
+      await page.default(props);
+    } catch (error) {
+      digest = String((error as { digest?: string }).digest || "");
+    }
+    expect(digest.endsWith(";401")).toBe(true);
   });
 
-  it.each(pages)("page %s renders for a public guest", async (path) => {
+  it("opens with a signed session, and not with a changed one", async () => {
     production();
-    process.env.DATABASE_URL = previous.DATABASE_URL || "postgres://nvleg:nvleg@localhost:5432/nvleg";
-    const page = await import(path);
-    try {
-      const result = await page.default(props);
-      expect(result).toBeTruthy();
-    } catch (error) {
-      const digest = String((error as { digest?: string }).digest || "");
-      expect(digest.endsWith(";401") || digest.endsWith(";403"), digest || String(error)).toBe(false);
-    }
+    const { hashPassword } = await import("@/lib/password");
+    const { createSession, sessionCookieName } = await import("@/lib/session");
+    process.env.OWNER_EMAIL = "owner@example.com";
+    process.env.OWNER_PASSWORD_HASH = await hashPassword("a long test password");
+    process.env.SESSION_SECRET = "x".repeat(40);
+    const { requirePerson } = await import("@/lib/auth");
+    const token = createSession("owner@example.com", 60);
+    sent = new Headers({ cookie: `${sessionCookieName()}=${token}` });
+    await expect(requirePerson()).resolves.toMatchObject({ via: "password", email: "owner@example.com" });
+    sent = new Headers({ cookie: `${sessionCookieName()}=${token.slice(0, -2)}xx` });
+    await expect(requirePerson()).rejects.toMatchObject({ status: 401 });
   });
 
   it("keeps writes, ingest, and jobs closed without a signed-in viewer", async () => {
@@ -148,9 +156,8 @@ describe("production access", () => {
     await expect(saveTask(form)).resolves.toMatchObject({ ok: false });
   });
 
-  it("lets a public guest call read-only GET routes", async () => {
+  it("keeps every read route closed without a sign in", async () => {
     production();
-    process.env.DATABASE_URL = previous.DATABASE_URL || "postgres://nvleg:nvleg@localhost:5432/nvleg";
     const request = new Request("http://localhost/api/news");
     const reads: Array<() => Promise<Response>> = [
       async () => (await import("@/app/api/files/[id]/route")).GET(request, props),
@@ -164,10 +171,6 @@ describe("production access", () => {
       async () => (await import("@/app/api/export/route")).GET(),
       async () => (await import("@/app/api/bill-text/[id]/route")).GET(request, props),
     ];
-    for (const run of reads) {
-      const response = await run();
-      expect(response.status).not.toBe(401);
-      expect(response.status).not.toBe(403);
-    }
+    for (const run of reads) await expectClosed(run);
   });
 });

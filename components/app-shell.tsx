@@ -3,18 +3,21 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, X } from "lucide-react";
-import { crumbsFor, NAV, type NavGroup } from "@/lib/nav";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
+import { ChevronRight, ChevronsUpDown, Grid2x2, LogOut, X } from "lucide-react";
+import { crumbsFor, NAV, TABS, type NavGroup } from "@/lib/nav";
 import { MotionIcon, motionIconName } from "@/components/motion-icons";
 import { CommandPalette } from "@/components/command-palette";
 import { CrumbProvider, useCrumbRecord } from "@/components/record-crumb";
 import { Toaster } from "@/components/toaster";
+import { Popover } from "@/components/popover";
+import { LiquidMotion } from "@/components/liquid-motion";
+import { signOut } from "@/lib/login-actions";
+import { PROJECTS, projectFor, SUITE } from "@/lib/suite";
 import { initials } from "@/lib/palette";
 import { shortcutFor } from "@/lib/shortcuts";
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -50,22 +53,90 @@ function NavList({ groups, pathname, onNavigate, layoutId }: { groups: NavGroup[
   );
 }
 
-function Brand() {
+const SPRING = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 } as const;
+
+function Mark({ mark, name, tagline }: { mark: string; name: string; tagline: string }) {
   return (
-    <Link href="/" className="brand">
-      <span className="brand-mark">NV</span>
-      <span>
-        <strong>Bill Desk</strong>
-        <span>84th Session · 2027</span>
-      </span>
-    </Link>
+    <>
+      <span className="brand-mark">{mark}</span>
+      <span className="brand-text"><strong>{name}</strong><small>{tagline}</small></span>
+    </>
   );
 }
 
+/** Names the open project and moves between projects. */
+function Switcher({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const current = projectFor(pathname) || PROJECTS[0];
+  useEffect(() => setOpen(false), [pathname]);
+  return (
+    <div className="switcher" ref={box}>
+      <button type="button" className="brand" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <Mark mark={current.mark} name={current.name} tagline={current.tagline} />
+        <ChevronsUpDown className="brand-chevron" />
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} label="Switch project" boundary={box} className="switcher-pop">
+        {PROJECTS.map((project) => (
+          <Link key={project.id} href={project.href} className="menu-item" aria-current={project.id === current.id ? "true" : undefined}><span className="brand-mark sm">{project.mark}</span>{project.name}</Link>
+        ))}
+        <Link href={SUITE.home} className="menu-item"><Grid2x2 />All projects</Link>
+      </Popover>
+    </div>
+  );
+}
+
+/** The offline copies of hearing pages leave the device with you. */
+function forgetOffline() {
+  if ("caches" in window) void caches.delete("bill-desk-packet");
+}
+
+function Account({ viewer, via }: { viewer: string; via: Via }) {
+  return (
+    <div className="sidebar-foot">
+      <span className="avatar sm">{initials(viewer)}</span>
+      <span className="who">
+        <strong className="truncate">{viewer}</strong>
+        <span>{via === "local" ? "Local preview, not signed in" : via === "grok" ? "Signed in with Grok" : "Signed in"}</span>
+      </span>
+      {via === "password" ? (
+        <form action={signOut} onSubmit={forgetOffline} className="spacer-left"><button type="submit" className="btn btn-ghost icon-btn" aria-label="Sign out" title="Sign out"><LogOut /></button></form>
+      ) : null}
+    </div>
+  );
+}
+
+/** Phone navigation. A glass bar with a lens that slides to the open tab. */
+function TabBar({ pathname, moreOpen, onMore }: { pathname: string; moreOpen: boolean; onMore: () => void }) {
+  const current = TABS.find((tab) => isActive(pathname, tab.href));
+  const more = moreOpen || !current;
+  const lens = <motion.span layoutId="tab-lens" className="tab-lens" transition={SPRING} />;
+  return (
+    <nav className="tabbar lg-glass" aria-label="Main" data-lens="">
+      {TABS.map((tab) => {
+        const active = !moreOpen && tab === current;
+        return (
+          <Link key={tab.href} href={tab.href} className={`tab ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}>
+            {active ? lens : null}
+            <MotionIcon name={motionIconName(tab.icon)} active={active} />
+            <span>{tab.label}</span>
+          </Link>
+        );
+      })}
+      <button type="button" className={`tab ${more ? "active" : ""}`} onClick={onMore} aria-haspopup="dialog" aria-expanded={moreOpen}>
+        {more ? lens : null}
+        <MotionIcon name="menu" active={more} />
+        <span>More</span>
+      </button>
+    </nav>
+  );
+}
+
+type Via = "password" | "grok" | "local";
+
 export function AppShell(props: {
   viewer: string;
-  simulated: boolean;
-  readOnly?: boolean;
+  via: Via;
   session: string;
   groups?: NavGroup[];
   children: React.ReactNode;
@@ -73,6 +144,8 @@ export function AppShell(props: {
   return (
     <CrumbProvider>
       <Toaster>
+        <LiquidMotion />
+        <div className="lg-sky" aria-hidden="true"><i /><i /><i /></div>
         <ShellBody {...props} />
       </Toaster>
     </CrumbProvider>
@@ -81,15 +154,13 @@ export function AppShell(props: {
 
 function ShellBody({
   viewer,
-  simulated,
-  readOnly = false,
+  via,
   session,
   groups = NAV,
   children,
 }: {
   viewer: string;
-  simulated: boolean;
-  readOnly?: boolean;
+  via: Via;
   session: string;
   groups?: NavGroup[];
   children: React.ReactNode;
@@ -100,6 +171,7 @@ function ShellBody({
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
+  const sheetDrag = useDragControls();
   const buffer = useRef("");
   const armTimer = useRef<number | null>(null);
   const crumbs = crumbsFor(pathname, record ? {
@@ -162,18 +234,25 @@ function ShellBody({
 
   useEffect(() => setDrawer(false), [pathname]);
 
+  if (pathname === SUITE.home) {
+    return (
+      <div className="suite">
+        <header className="suite-bar">
+          <span className="brand"><Mark mark={SUITE.mark} name={SUITE.name} tagline="Projects" /></span>
+          <Account viewer={viewer} via={via} />
+        </header>
+        <main className="suite-main">{children}</main>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
-      <aside className="sidebar">
-        <Brand />
+      <a className="skip" href="#content">Skip to content</a>
+      <aside className="sidebar lg-glass">
+        <Switcher pathname={pathname} />
         <NavList groups={groups} pathname={pathname} layoutId="nav-active" />
-        <div className="sidebar-foot">
-          <span className="avatar sm">{initials(viewer)}</span>
-          <span className="who">
-            <strong className="truncate">{viewer}</strong>
-            <span>{readOnly ? "Read only" : simulated ? "Local preview, not signed in" : "Signed in with Grok Build"}</span>
-          </span>
-        </div>
+        <Account viewer={viewer} via={via} />
       </aside>
 
       <AnimatePresence>
@@ -181,17 +260,28 @@ function ShellBody({
           <>
             <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
             <motion.aside
-              className="drawer glass-strong"
-              initial={{ x: -320, opacity: 0.6 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -320, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 420, damping: 38 }}
+              className="drawer lg-glass"
+              role="dialog"
+              aria-modal="true"
+              aria-label="All pages"
+              initial={{ y: "105%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "105%" }}
+              transition={SPRING}
+              drag="y"
+              dragControls={sheetDrag}
+              dragListener={false}
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0.04, bottom: 0.9 }}
+              onDragEnd={(_, info) => { if (info.offset.y > 90 || info.velocity.y > 500) setDrawer(false); }}
             >
-              <div className="row pos-rel">
-                <Brand />
+              <div className="drawer-grab" onPointerDown={(event) => sheetDrag.start(event)}>
+                <i />
+                <Link href={SUITE.home} className="btn btn-sm"><Grid2x2 />All projects</Link>
                 <button className="btn btn-ghost icon-btn spacer-left" onClick={() => setDrawer(false)} aria-label="Close menu"><X /></button>
               </div>
               <NavList groups={groups} pathname={pathname} onNavigate={() => setDrawer(false)} layoutId="drawer-active" />
+              <Account viewer={viewer} via={via} />
             </motion.aside>
           </>
         ) : null}
@@ -199,8 +289,7 @@ function ShellBody({
 
       <div className="main">
         <div className="desk-sheet">
-        <header className="topbar">
-          <button className="btn btn-ghost icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><MotionIcon name="menu" /></button>
+        <header className="topbar lg-glass">
           <nav className="crumbs" aria-label="Breadcrumb">
             {crumbs.map((crumb, index) => {
               const last = index === crumbs.length - 1;
@@ -219,9 +308,11 @@ function ShellBody({
           </button>
           <span className="session-chip"><i />{session}</span>
         </header>
-        <main className="content">{children}</main>
+        <main className="content" id="content" tabIndex={-1}>{children}</main>
         </div>
       </div>
+
+      <TabBar pathname={pathname} moreOpen={drawer} onMore={() => setDrawer((open) => !open)} />
 
       {help ? (
         <div className="sheet-backdrop" onClick={() => setHelp(false)}>

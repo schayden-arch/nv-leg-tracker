@@ -29,7 +29,7 @@ async function extraPaths() {
   return paths;
 }
 
-const paths = ["/", "/bills", "/bills/AB104", "/bills/AB104/text", "/bills/AB109", "/bills/SB105/text", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
+const paths = ["/", "/desk", "/bills", "/bills/AB104", "/bills/AB104/text", "/bills/AB109", "/bills/SB105/text", "/calendar", "/legislators", "/committees", "/news", "/tasks", "/projects", "/changes", "/inbox", "/offline", ...(await extraPaths())].filter((path) => !process.env.OVERFLOW_ONLY || process.env.OVERFLOW_ONLY.split(",").includes(path));
 const failures = [];
 
 for (const width of widths) {
@@ -127,7 +127,7 @@ for (const width of widths) {
       }
       if (found.length < 12) {
         for (const parent of document.querySelectorAll("body *")) {
-          const kids = [...parent.children].filter((el) => shown(el) && (directText(el) || el.matches("img, .credit, figcaption, .photo-credit")));
+          const kids = [...parent.children].filter((el) => shown(el) && (directText(el) || el.matches("img:not(.hero-img), .credit, figcaption, .photo-credit")));
           for (let i = 0; i < kids.length; i += 1) {
             for (let j = i + 1; j < kids.length; j += 1) {
               if (kids[i].contains(kids[j]) || kids[j].contains(kids[i])) continue;
@@ -199,7 +199,7 @@ for (const width of widths) {
         return [];
       }));
     }
-    if (path === "/") {
+    if (path === "/desk") {
       problems.push(...await page.evaluate(() => {
         const extra = [];
         const labels = [...document.querySelectorAll(".track-legend strong")].map((el) => (el.textContent || "").trim());
@@ -214,12 +214,12 @@ for (const width of widths) {
         return extra;
       }));
     }
-    if (width <= 700 && path === "/") {
+    if (width <= 700 && path === "/desk") {
       problems.push(...await page.evaluate(() => {
         const extra = [];
-        if (!document.querySelector(".bento-kpis .stat")) extra.push("dashboard is missing KPI cards");
+        if (!document.querySelector(".desk-kpis .stat")) extra.push("dashboard is missing KPI cards");
         if (!document.querySelector(".gauge")) extra.push("dashboard is missing the session gauge");
-        if (!document.querySelector(".page-head h1")) extra.push("dashboard is missing its page title");
+        if (!document.querySelector(".hero h1")) extra.push("dashboard is missing its page title");
         for (const el of document.querySelectorAll(".track-legend strong, .track-legend small, .track-foot span")) {
           const rect = el.getBoundingClientRect();
           const text = (el.textContent || "").replace(/\s+/g, " ").trim();
@@ -273,7 +273,7 @@ for (const width of widths) {
             break;
           }
         }
-        if (current === "/") {
+        if (current === "/desk") {
           const track = document.querySelector(".session-track");
           const legend = document.querySelector(".track-legend");
           if (!track || getComputedStyle(track).display !== "none") extra.push("sine die rail is still horizontal");

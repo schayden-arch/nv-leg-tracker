@@ -1,5 +1,5 @@
 import { IdentityError } from "@/cursor/identity";
-import { requireReader } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { contentDisposition } from "@/lib/storage";
 
@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireReader();
+    await requirePerson();
   } catch (error) {
     if (error instanceof IdentityError) return new Response(null, { status: error.status });
     throw error;

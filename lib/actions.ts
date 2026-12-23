@@ -89,7 +89,7 @@ export async function saveStance(formData: FormData) {
   });
   if (!row) return;
   revalidatePath(billHref(row));
-  revalidatePath("/");
+  revalidatePath("/desk");
   revalidatePath("/bills");
   revalidatePath("/changes");
   });
@@ -141,7 +141,7 @@ export async function setStanceField(billId: string, field: "position" | "priori
   });
   if (!row) return;
   revalidatePath(billHref(row));
-  revalidatePath("/");
+  revalidatePath("/desk");
   revalidatePath("/bills");
   revalidatePath("/changes");
   });

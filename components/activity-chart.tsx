@@ -36,7 +36,7 @@ export function ActivityChart({
           <Tooltip cursor={{ fill: "rgba(17, 24, 39, 0.04)" }} content={(props) => <GlassTooltip {...(props as object)} />} />
           <Bar dataKey="n" name="Bills" radius={[8, 8, 0, 0]} isAnimationActive={animate} animationDuration={700} onMouseEnter={(entry) => setActive(String((entry as { status?: string }).status ?? ""))}>
             {fallback.map((row) => (
-              <Cell key={row.status} fill="#18181b" fillOpacity={active && active !== row.status ? 0.28 : 1} />
+              <Cell key={row.status} fill="#5b3df5" fillOpacity={active && active !== row.status ? 0.28 : 1} />
             ))}
           </Bar>
         </ComposedChart>
@@ -48,8 +48,8 @@ export function ActivityChart({
       <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 4 }} onMouseLeave={() => setActive(null)}>
         <defs>
           <linearGradient id="activity-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#18181b" stopOpacity={0.22} />
-            <stop offset="100%" stopColor="#18181b" stopOpacity={0.02} />
+            <stop offset="0%" stopColor="#5b3df5" stopOpacity={0.22} />
+            <stop offset="100%" stopColor="#5b3df5" stopOpacity={0.02} />
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke="#eef0f3" />
@@ -60,12 +60,12 @@ export function ActivityChart({
           type="monotone"
           dataKey="n"
           name="Updates"
-          stroke="#18181b"
+          stroke="#5b3df5"
           strokeWidth={2}
           fill="url(#activity-fill)"
           isAnimationActive={animate}
           animationDuration={900}
-          activeDot={{ r: 5, fill: "#18181b", stroke: "#fff", strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: "#5b3df5", stroke: "#fff", strokeWidth: 2 }}
           onMouseMove={(state) => {
             const label = (state as { activeLabel?: string } | null)?.activeLabel;
             if (label) setActive(String(label));

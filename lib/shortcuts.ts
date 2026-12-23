@@ -2,7 +2,7 @@ export const GO_KEYS: Record<string, string> = {
   b: "/bills",
   t: "/tasks",
   c: "/calendar",
-  d: "/",
+  d: "/desk",
 };
 
 export type Shortcut =
