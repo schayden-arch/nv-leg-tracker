@@ -1,5 +1,5 @@
 import { getPool } from "@/lib/db";
-import { requirePerson } from "@/lib/auth";
+import { requireReader } from "@/lib/auth";
 import { billHref } from "@/lib/format";
 
 export type PacketBill = { href: string; label: string; title: string; note: string };
@@ -47,7 +47,7 @@ export function renderPacket(savedAt: string, hearings: PacketHearing[]) {
 }
 
 export async function todayPacket() {
-  await requirePerson();
+  await requireReader();
   const db = getPool();
   const savedAt = savedLabel(new Date());
   const rows = await db.query(

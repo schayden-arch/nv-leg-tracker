@@ -5,7 +5,7 @@ import { forbidden, unauthorized } from "next/navigation";
 import { IdentityError } from "@/cursor/identity";
 import { AppShell } from "@/components/app-shell";
 import { Installer } from "@/components/pwa";
-import { requirePerson, viewerLabel } from "@/lib/auth";
+import { isGuest, requireReader, viewerLabel } from "@/lib/auth";
 import { SESSION, daysUntil } from "@/lib/format";
 import "./globals.css";
 
@@ -33,12 +33,12 @@ function sessionLabel(): string {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const fonts = `${GeistSans.variable} ${GeistMono.variable}`;
   try {
-    const identity = await requirePerson();
+    const identity = await requireReader();
     return (
       <html lang="en" className={fonts}>
         <body>
           <Installer registerOnly />
-          <AppShell viewer={viewerLabel(identity)} simulated={identity.simulated} session={sessionLabel()}>
+          <AppShell viewer={viewerLabel(identity)} simulated={identity.simulated} readOnly={isGuest(identity)} session={sessionLabel()}>
             {children}
           </AppShell>
         </body>

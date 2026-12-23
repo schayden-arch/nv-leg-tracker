@@ -1,4 +1,5 @@
 import { Lock } from "lucide-react";
+import "./globals.css";
 
 export default function Unauthorized() {
   return (
@@ -7,8 +8,8 @@ export default function Unauthorized() {
         <main className="gate">
           <div className="card">
             <span className="empty-icon"><Lock size={18} /></span>
-            <h1>This desk is private.</h1>
-            <p className="muted">Sign in with Grok Build to open it. API keys reach the ingest routes, not these pages.</p>
+            <h1>Sign in to make changes.</h1>
+            <p className="muted">This desk can be read without an account. Saving notes, tasks, and other edits needs a signed-in Grok Build viewer.</p>
           </div>
         </main>
       </body>

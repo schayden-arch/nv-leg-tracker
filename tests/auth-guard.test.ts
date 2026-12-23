@@ -91,27 +91,42 @@ describe("production access", () => {
     expect(person.name).toBe("Local preview");
   });
 
-  it.each(pages)("page %s returns 401 before reading data", async (path) => {
+  it("lets a public guest read pages and desk data", async () => {
     production();
-    const page = await import(path);
-    await expectClosed(() => page.default(props));
+    process.env.DATABASE_URL = previous.DATABASE_URL || "postgres://nvleg:nvleg@localhost:5432/nvleg";
+    const { requireReader } = await import("@/lib/auth");
+    const guest = await requireReader();
+    expect(guest.kind).toBe("guest");
+    expect(guest.name).toBe("Public preview");
+    const { dashboard, getBill } = await import("@/lib/queries");
+    const { getDocument } = await import("@/lib/workspace");
+    const { newsFeed } = await import("@/lib/news/read");
+    await expect(dashboard()).resolves.toBeTruthy();
+    await expect(getBill("AB104")).resolves.toBeTruthy();
+    await expect(getDocument("bill", "00000000-0000-4000-8000-000000000001")).resolves.toBeTruthy();
+    await expect(newsFeed()).resolves.toBeDefined();
   });
 
-  it("api routes return 401 or 403 and no data", async () => {
+  it.each(pages)("page %s renders for a public guest", async (path) => {
+    production();
+    process.env.DATABASE_URL = previous.DATABASE_URL || "postgres://nvleg:nvleg@localhost:5432/nvleg";
+    const page = await import(path);
+    try {
+      const result = await page.default(props);
+      expect(result).toBeTruthy();
+    } catch (error) {
+      const digest = String((error as { digest?: string }).digest || "");
+      expect(digest.endsWith(";401") || digest.endsWith(";403"), digest || String(error)).toBe(false);
+    }
+  });
+
+  it("keeps writes, ingest, and jobs closed without a signed-in viewer", async () => {
     production();
     const request = new Request("http://localhost/api/news");
     const routes: Array<() => Promise<unknown>> = [
       async () => (await import("@/app/api/files/route")).POST(request),
-      async () => (await import("@/app/api/files/[id]/route")).GET(request, props),
-      async () => (await import("@/app/api/news/route")).GET(request),
-      async () => (await import("@/app/api/photos/[id]/route")).GET(request, props),
       async () => (await import("@/app/api/push/key/route")).GET(),
       async () => (await import("@/app/api/push/subscribe/route")).POST(request),
-      async () => (await import("@/app/api/reminders/route")).GET(),
-      async () => (await import("@/app/api/search/route")).GET(request),
-      async () => (await import("@/app/api/calendar/route")).GET(),
-      async () => (await import("@/app/api/offline/packet/route")).GET(),
-      async () => (await import("@/app/api/next-hearing/route")).GET(request),
       async () => (await import("@/app/api/ingest/bills/route")).POST(request),
       async () => (await import("@/app/api/ingest/legislators/route")).POST(request),
       async () => (await import("@/app/api/ingest/committees/route")).POST(request),
@@ -121,20 +136,38 @@ describe("production access", () => {
       async () => (await import("@/app/api/ingest/signals/route")).POST(request),
       async () => (await import("@/app/api/ingest/social-posts/route")).POST(request),
       async () => (await import("@/app/api/jobs/fetch-news/route")).POST(request),
-      async () => (await import("@/app/api/export/route")).GET(),
       async () => (await import("@/app/api/jobs/export/route")).POST(request),
       async () => (await import("@/app/api/jobs/reminders/route")).POST(request),
       async () => (await import("@/app/api/jobs/alerts/route")).POST(request),
       async () => (await import("@/app/api/jobs/bill-text/route")).POST(request),
-      async () => (await import("@/app/api/bill-text/[id]/route")).GET(request, props),
     ];
     for (const run of routes) await expectClosed(run);
-    const { dashboard, getBill } = await import("@/lib/queries");
-    const { getDocument } = await import("@/lib/workspace");
-    const { newsFeed } = await import("@/lib/news/read");
-    await expectClosed(() => dashboard());
-    await expectClosed(() => getBill("ab1"));
-    await expectClosed(() => getDocument("bill", "00000000-0000-4000-8000-000000000001"));
-    await expectClosed(() => newsFeed());
+    const { saveTask } = await import("@/lib/workspace-actions");
+    const form = new FormData();
+    form.set("title", "Guest task");
+    await expect(saveTask(form)).resolves.toMatchObject({ ok: false });
+  });
+
+  it("lets a public guest call read-only GET routes", async () => {
+    production();
+    process.env.DATABASE_URL = previous.DATABASE_URL || "postgres://nvleg:nvleg@localhost:5432/nvleg";
+    const request = new Request("http://localhost/api/news");
+    const reads: Array<() => Promise<Response>> = [
+      async () => (await import("@/app/api/files/[id]/route")).GET(request, props),
+      async () => (await import("@/app/api/news/route")).GET(request),
+      async () => (await import("@/app/api/photos/[id]/route")).GET(request, props),
+      async () => (await import("@/app/api/reminders/route")).GET(),
+      async () => (await import("@/app/api/search/route")).GET(request),
+      async () => (await import("@/app/api/calendar/route")).GET(),
+      async () => (await import("@/app/api/offline/packet/route")).GET(),
+      async () => (await import("@/app/api/next-hearing/route")).GET(request),
+      async () => (await import("@/app/api/export/route")).GET(),
+      async () => (await import("@/app/api/bill-text/[id]/route")).GET(request, props),
+    ];
+    for (const run of reads) {
+      const response = await run();
+      expect(response.status).not.toBe(401);
+      expect(response.status).not.toBe(403);
+    }
   });
 });

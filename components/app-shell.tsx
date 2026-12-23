@@ -65,6 +65,7 @@ function Brand() {
 export function AppShell(props: {
   viewer: string;
   simulated: boolean;
+  readOnly?: boolean;
   session: string;
   groups?: NavGroup[];
   children: React.ReactNode;
@@ -81,12 +82,14 @@ export function AppShell(props: {
 function ShellBody({
   viewer,
   simulated,
+  readOnly = false,
   session,
   groups = NAV,
   children,
 }: {
   viewer: string;
   simulated: boolean;
+  readOnly?: boolean;
   session: string;
   groups?: NavGroup[];
   children: React.ReactNode;
@@ -168,7 +171,7 @@ function ShellBody({
           <span className="avatar sm">{initials(viewer)}</span>
           <span className="who">
             <strong className="truncate">{viewer}</strong>
-            <span>{simulated ? "Local preview, not signed in" : "Signed in with Grok Build"}</span>
+            <span>{readOnly ? "Read only" : simulated ? "Local preview, not signed in" : "Signed in with Grok Build"}</span>
           </span>
         </div>
       </aside>
