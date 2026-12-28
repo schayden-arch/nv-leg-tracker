@@ -5,9 +5,7 @@ import { useEffect } from "react";
 /**
  * The motion and glass physics for the whole app, in one place. It listens at the
  * document, so pages need no wiring:
- *   light     a highlight follows the pointer across glass, cards and buttons
- *   reveal    cards below the screen rise in as you reach them
- *   thumb     the pill in a segmented control slides to the choice you make
+ *   thumb     the pill in a segmented control glides to the choice you make
  *   tilt      anything with data-tilt leans toward the pointer
  *   drag      a board column lights up while a card is held over it
  *   scroll    the phone tab bar steps back as you read down and returns as you scroll up
@@ -15,9 +13,6 @@ import { useEffect } from "react";
  * It only animates. If it never runs, everything is still visible and usable.
  */
 
-const LIT = ".card, .stat, .task-card, .project-card, .person-card, .space-tile";
-const RISE = ".card, .person-card, .project-card, .board-col, .task-column";
-const EASE = "cubic-bezier(.22,1,.36,1)";
 
 function lensMap(width: number, height: number, radius: number, rim: number): string {
   // Red moves the backdrop sideways, green up and down. Flat gray in the middle leaves it alone.
@@ -93,13 +88,20 @@ function mountLens(element: HTMLElement, defs: SVGSVGElement): () => void {
   return () => { watch.disconnect(); filter.remove(); element.style.removeProperty("--lens"); };
 }
 
+/** The same spring the stylesheet uses for the sidebar, so everything that glides glides alike. */
+function glide(): { duration: number; easing: string } {
+  const root = getComputedStyle(document.documentElement);
+  const easing = root.getPropertyValue("--glide").trim();
+  return { duration: parseFloat(root.getPropertyValue("--glide-time")) || 400, easing: CSS.supports("animation-timing-function", easing) ? easing : "ease-out" };
+}
+
 export function LiquidMotion() {
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const solid = window.matchMedia("(prefers-reduced-transparency: reduce)");
     const stops: Array<() => void> = [];
 
-    // Light and tilt
+    // Tilt
     let queued: PointerEvent | null = null;
     let tilted: HTMLElement | null = null;
     const settle = () => {
@@ -111,12 +113,6 @@ export function LiquidMotion() {
       const event = queued;
       queued = null;
       if (!event || !(event.target instanceof Element)) return;
-      const lit = event.target.closest<HTMLElement>(LIT);
-      if (lit) {
-        const box = lit.getBoundingClientRect();
-        lit.style.setProperty("--mx", `${Math.round(event.clientX - box.left)}px`);
-        lit.style.setProperty("--my", `${Math.round(event.clientY - box.top)}px`);
-      }
       const lean = event.target.closest<HTMLElement>("[data-tilt]");
       if (tilted && tilted !== lean) settle();
       if (lean && !still.matches) {
@@ -135,18 +131,6 @@ export function LiquidMotion() {
     document.documentElement.addEventListener("pointerleave", settle);
     stops.push(() => { document.removeEventListener("pointermove", onMove); document.documentElement.removeEventListener("pointerleave", settle); });
 
-    // Reveal. Only for cards still below the screen: what is already showing must not blink.
-    const seen = new WeakSet<Element>();
-    const rise = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        rise.unobserve(entry.target);
-        if (still.matches) continue;
-        entry.target.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: EASE });
-      }
-    });
-    stops.push(() => rise.disconnect());
-
     // Lens
     const chromium = "userAgentData" in navigator;
     const defs = document.createElementNS(SVG, "svg");
@@ -157,13 +141,6 @@ export function LiquidMotion() {
     stops.push(() => { for (const stop of lenses.values()) stop(); defs.remove(); });
 
     const scan = () => {
-      for (const node of document.querySelectorAll(RISE)) {
-        if (seen.has(node)) continue;
-        seen.add(node);
-        // Cards inside cards move with their parent, and long lists stay still while you scroll.
-        if (node.matches(".bill-card") || node.parentElement?.closest(RISE)) continue;
-        if (node.getBoundingClientRect().top > window.innerHeight) rise.observe(node);
-      }
       if (!chromium || solid.matches) return;
       for (const [node, stop] of lenses) if (!node.isConnected) { stop(); lenses.delete(node); }
       for (const node of document.querySelectorAll<HTMLElement>("[data-lens]")) if (!lenses.has(node)) lenses.set(node, mountLens(node, defs));
@@ -190,7 +167,7 @@ export function LiquidMotion() {
         if (!from || !to.width) continue;
         next.animate(
           [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scaleX(${from.width / to.width})` }, { transform: "none" }],
-          { duration: 360, easing: EASE, pseudoElement: "::before" },
+          { ...glide(), pseudoElement: "::before" },
         );
       }
     });

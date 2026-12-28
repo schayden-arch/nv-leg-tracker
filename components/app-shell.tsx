@@ -327,7 +327,8 @@ function ShellBody({
 
       <div className="main">
         <div className="desk-sheet">
-        <header className="topbar lg-glass">
+        <header className="topbar">
+          <div className="bar-lead lg-glass" data-lens="">
           {record?.bill ? <BackToList travel={travel} /> : null}
           <nav className="crumbs" aria-label="Breadcrumb">
             {crumbs.map((crumb, index) => {
@@ -345,6 +346,8 @@ function ShellBody({
               );
             })}
           </nav>
+          </div>
+          <div className="bar-tools lg-glass" data-lens="">
           {record?.bill ? <BillPager travel={travel} /> : null}
           <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search bills, people and pages">
             <MotionIcon name="search" />
@@ -352,6 +355,7 @@ function ShellBody({
             <kbd className="kbd">⌘K</kbd>
           </button>
           <span className="session-chip"><i />{session}</span>
+          </div>
         </header>
         <div className="top-fade" aria-hidden="true" />
         <main className="content" id="content" tabIndex={-1}>{children}</main>

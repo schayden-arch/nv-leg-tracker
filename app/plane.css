@@ -1,0 +1,245 @@
+/*
+ * The plane and the glass. Loaded last.
+ *
+ * One rule decides every surface: think of a desk with a sheet of glass on it.
+ *   plane   text, numbers, tables and charts lie flat on one page, like print. Groups are
+ *           made with a thin rule, a shared left edge and space. No box around them.
+ *   coins   things you pick up, drag or open as a whole (a task, a project, a member) are
+ *           separate pieces that sit on the plane.
+ *   glass   only what floats above and lets the page pass beneath: the sidebar, the top bar,
+ *           the filter bar, the tab bar and menus. Buttons that belong together share one
+ *           piece. Glass never sits on glass.
+ *
+ * After the MIT licensed Liquid Glass Design Spec by Duoasa, moved from macOS to the web:
+ * https://github.com/Duoasa/Liquid-Glass-Design-Spec
+ */
+
+:root {
+  --rule: rgba(24, 28, 50, 0.13);
+  --fill-soft: rgba(24, 28, 50, 0.055);
+  --gap: 36px;
+  /* Real springs, sampled: stiffness 170 damping 21, 500 and 34, 160 and 25.3. */
+  --glide: cubic-bezier(0.3, 0.9, 0.35, 1);
+  --glide-time: 620ms;
+  --lift-coin: 0 0 0 0.5px rgba(24, 28, 50, 0.13), 0 1px 2px rgba(24, 28, 50, 0.05), 0 8px 20px -14px rgba(24, 28, 50, 0.3);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --glide: linear(0, 0.0357, 0.1219, 0.2342, 0.3554, 0.4742, 0.5837, 0.68, 0.7617, 0.8287, 0.8822, 0.9236, 0.9546, 0.9772, 0.9928, 1.0031, 1.0094, 1.0127, 1.0139, 1.0138, 1.0128, 1.0113, 1.0096, 1.0079, 1.0064, 1.0049, 1.0037, 1.0027, 1);
+    --spring: linear(0, 0.0339, 0.1171, 0.2273, 0.3483, 0.4685, 0.5808, 0.6807, 0.7661, 0.8368, 0.8934, 0.9371, 0.9696, 0.9928, 1.0084, 1.0181, 1.0233, 1.0252, 1.0249, 1.0231, 1.0204, 1.0174, 1.0144, 1.0114, 1.0088, 1.0065, 1.0046, 1.0031, 1);
+  }
+}
+
+/* The plane */
+.card, .task-column, .board-col, .project-hero {
+  --card-pad: 0px;
+  padding: 18px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid var(--rule);
+}
+.card.flush, .card:has(> .card-head) { padding: 0; }
+.card-head { padding-top: 16px; }
+.card-body { padding: 10px 0 0; }
+.card-body.flush { padding: 6px 0 0; }
+.card h2, .card-head h2, .card-head h3 { font-size: 17px; font-weight: 680; letter-spacing: -0.02em; }
+.page-enter > .card:first-child, .page-enter > .bill-hero, .page-enter > .person-hero, .page-enter > .project-hero, .hero + .card { border-top: 0; padding-top: 0; }
+.grid-2, .detail, .desk-split, .task-columns { column-gap: 44px; }
+.page-head { margin-bottom: 26px; }
+.page-enter > .kicker + * { margin-top: 8px; }
+.list-tools { margin-bottom: 0; }
+.list-tools + .grid-2 { margin-top: 20px; }
+.card-title { font-size: 15px; }
+.view-save { padding-inline: 0; }
+.vtimeline { padding-left: 0; }
+.vtimeline li { gap: 2px; padding: 0 0 16px; }
+.vtimeline li::before { left: 3px; top: 18px; bottom: 4px; }
+.vtimeline li > .faint { flex: 1 0 100%; padding-left: 16px; }
+.section-follow { margin-top: 48px; }
+.quick-add { margin-bottom: 26px; padding: 0; background: none; box-shadow: none; }
+.card .quick-add { margin-bottom: 0; }
+
+/* Rows bleed a little past the text edge, so the text itself stays on the grid. */
+a.list-row, .card > .list > li > a.list-row { width: auto; max-width: none; margin-inline: -12px; padding-inline: 12px !important; border-radius: 12px; }
+a.list-row:hover { background: var(--fill-soft); }
+.list > li:hover, .list > li:hover + li { --line-2: transparent; }
+table.data th, .table-pin thead th { background: rgba(252, 252, 254, 0.97); }
+.table-pin thead th { box-shadow: 0 1px 0 var(--rule); }
+.table-pin tbody tr:not(.v-pad):hover td { background: var(--fill-soft); }
+.table-pin tbody td:first-child, .card.flush > table.data thead th:first-child { border-radius: 12px 0 0 12px; }
+.table-pin tbody td:last-child, .card.flush > table.data thead th:last-child { border-radius: 0 12px 12px 0; }
+table.data th:first-child, table.data td:first-child { padding-left: 10px; }
+.card-head .link { margin-right: 0; padding-right: 0; }
+.card-head .link:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Status is a colored dot and a word. It does not need a box. */
+.pill { height: auto; padding: 0; background: none; border: 0; box-shadow: none; font-size: 13px; font-weight: 550; color: var(--ink-2); }
+.pill::before { width: 8px; height: 8px; }
+.pill.plain { padding: 0; }
+.pill.plain::before { display: block; }
+.priority-high, .priority-medium, .priority-low, .priority-none { color: var(--ink-2); background: none; }
+.priority-high { font-weight: 650; color: var(--ink); }
+.pill.terminal { background: none; }
+.bill-flags { gap: 6px 20px; }
+.tag { height: 24px; padding: 0 9px; border-radius: 8px; font-size: 12.5px; background: var(--fill-soft); }
+
+/* Boxes that used to sit inside boxes */
+.recommend { margin-top: 24px; padding: 2px 0 2px 20px; border-radius: 0; background: none; box-shadow: none; border-left: 3px solid var(--tone, var(--rule)); }
+.recommend[data-tone="Support"], .recommend[data-tone="Oppose"] { background: none; }
+.recommend-split { padding: 0; background: none; font-weight: 600; }
+.person-facts { gap: 0; }
+.person-facts > div { padding: 4px 20px; border-radius: 0; background: none; border-left: 1px solid var(--rule); }
+.fact-strip { column-gap: 44px; }
+.empty { padding: 6px 0 10px; place-items: start; justify-items: start; align-items: flex-start; text-align: left; }
+.empty-icon { display: none; }
+.chart-hold { background: var(--fill-soft); }
+.stepper li { background: none; padding-inline: 0; }
+.stepper li.on { color: var(--accent-700); background: none; font-weight: 650; }
+.stepper li.now { color: #fff; padding-inline: 11px; background: var(--accent); }
+.stepper { gap: 8px 18px; }
+
+/* Coins */
+a.card, .task-card, .board-card, .project-card, .person-card, .member-tile, .bill-card, .comment-card, .bulk-bar {
+  --card-pad: 20px;
+  background: #fff;
+  border: 0;
+  box-shadow: var(--lift-coin);
+  transition: transform 420ms var(--spring), box-shadow 200ms ease;
+}
+a.card, .project-card { padding: var(--card-pad); border-radius: 22px; }
+.bill-card { padding: 14px 16px; border-radius: 20px; }
+.bulk-bar { padding: 10px 14px; border-radius: 20px; }
+.person-card, a.card.person-card { padding: 8px; border-radius: 22px; }
+.person-card .person-photo { border-radius: 14px; }
+.person-card .person-body { padding: 12px 6px 8px; }
+.grid-2:has(> a.card) { gap: 16px; }
+.avatar { box-shadow: inset 0 0 0 1.5px var(--ring); }
+@media (hover: hover) {
+  a.card:hover, a.project-card:hover, .person-card:hover, .member-tile:hover, .task-card:hover, .board-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 0.5px rgba(24, 28, 50, 0.16), 0 14px 28px -16px rgba(24, 28, 50, 0.4); }
+}
+.board-col { padding-top: 10px; }
+.board-col .task-slot { padding: 0; }
+.board-col[data-over] { background: rgba(91, 61, 245, 0.06); border-radius: 18px; box-shadow: 0 0 0 8px rgba(91, 61, 245, 0.06); transform: none; }
+
+/* Controls on the plane are quiet fills. */
+.btn, .chip { background: var(--fill-soft); box-shadow: none; }
+.btn:hover, .chip:hover { background: rgba(24, 28, 50, 0.1); }
+.btn-ghost { background: transparent; }
+.btn-primary, .btn-primary:hover, .login-go, .space-go { color: #fff; background: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+.btn-primary:hover { background: var(--accent-600); }
+/* On is a tint. Solid violet is kept for the one main action on a page. */
+.chip.on { animation: none; }
+.chip.on b { color: inherit; }
+.chip.on .swatch, .chip.on .status-dot { box-shadow: none; }
+.chip.on, .chip.on:hover { color: var(--accent-700); background: rgba(91, 61, 245, 0.13); box-shadow: inset 0 0 0 1px rgba(91, 61, 245, 0.22); }
+.btn:active, .chip:active { transform: scale(0.97); }
+.track-btn { font-weight: 600; }
+.track-btn.on { background: rgba(91, 61, 245, 0.11); }
+.segmented { background: var(--fill-soft); box-shadow: none; }
+.segmented button.on::before, .nav-pill, .nav:not([data-pill]) .nav-link.active { background: #fff; box-shadow: 0 0 0 0.5px rgba(24, 28, 50, 0.16), 0 1px 3px rgba(24, 28, 50, 0.1); }
+.nav-link, .segmented button { transition: color 220ms ease; }
+.nav-link:hover { background: none; color: var(--ink); }
+.input, .select, .textarea, .quick-add input, .quick-add select, .project-new input { background-color: rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 0 1px rgba(24, 28, 50, 0.16); }
+
+/* Two labels in one place, one fading into the other. The button never jumps in width. */
+.swap { display: inline-grid; align-items: center; }
+.swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 200ms ease; }
+.swap > [data-off] { opacity: 0; }
+
+/* The glass. Light catches the top left edge and leaves at the bottom right. */
+:where(.lg-glass) { position: relative; }
+.lg-glass::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, #fff, rgba(255, 255, 255, 0.25) 32%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.lg-glass[data-lens] { -webkit-backdrop-filter: blur(6px) saturate(180%); backdrop-filter: blur(4px) var(--lens,) saturate(180%); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; background: none; pointer-events: none; }
+:root[data-scrolled] .topbar { background: none; box-shadow: none; }
+.bar-lead, .bar-tools { display: flex; align-items: center; gap: 12px; height: 100%; min-width: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.58); box-shadow: 0 0 0 0.5px rgba(24, 28, 50, 0.14), 0 10px 26px -14px rgba(24, 28, 50, 0.4); pointer-events: auto; }
+.bar-lead { flex: none; max-width: 55%; padding: 0 24px; }
+.bar-lead .crumbs, .bar-lead .crumb { min-width: 0; white-space: nowrap; }
+.bar-lead .crumb { display: flex; align-items: center; gap: 8px; }
+.bar-lead .crumb:not(:last-child), .bar-lead .crumb > svg { flex: none; }
+.bar-lead .crumb .truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-lead:has(.round-btn) { padding-left: 8px; }
+.bar-tools { flex: 0 1 auto; padding: 0 8px; gap: 4px; }
+.bar-lead > *, .bar-tools > * { position: relative; z-index: 1; }
+.bar-tools > * + *::before { content: ""; position: absolute; left: -2px; top: 9px; bottom: 9px; width: 1px; background: var(--rule); }
+.bar-lead .round-btn, .bar-tools .round-btn { background: none; box-shadow: none; margin: 0; }
+.bar-lead .round-btn:hover, .bar-tools .round-btn:not(:disabled):hover { background: rgba(24, 28, 50, 0.07); }
+.bar-tools .bill-pager { background: none; padding: 0; }
+.bar-tools .search-trigger { min-width: 0; margin: 0; padding: 0 14px; background: none; box-shadow: none; border-radius: 99px; color: var(--ink-2); }
+.bar-tools .search-trigger:hover { background: rgba(24, 28, 50, 0.06); box-shadow: none; }
+.bar-tools .kbd { background: none; border: 0; box-shadow: none; }
+.session-chip { background: none; color: var(--ink); font-weight: 600; }
+.session-chip i { box-shadow: none; animation: none; }
+/* The page softens as it goes under the bar, but it still goes under it. */
+.top-fade { opacity: 0.9; -webkit-mask-image: linear-gradient(#000 22px, transparent 86px); mask-image: linear-gradient(#000 22px, transparent 86px); }
+.filterbar { box-shadow: 0 0 0 0.5px rgba(24, 28, 50, 0.14), 0 10px 26px -16px rgba(24, 28, 50, 0.4); }
+.filterbar::before { background: rgba(255, 255, 255, 0.74); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); }
+
+/* Glass over a photo is tinted, like sunglasses, so white type reads on any part of it. */
+.desk-kpis {
+  position: relative; gap: 0; border-radius: 24px; color: #fff;
+  background: rgba(14, 17, 34, 0.44); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.6);
+}
+.desk-kpis .stat { padding: 18px 22px; border-radius: 24px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; }
+.desk-kpis .stat::before { display: none; }
+.desk-kpis .stat + .stat { border-left: 0; }
+.desk-kpis .stat + .stat::after { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 1px; background: rgba(255, 255, 255, 0.24); }
+.desk-kpis a.stat:hover { transform: none; color: #fff; background: rgba(255, 255, 255, 0.1); }
+.desk-kpis .stat .label, .desk-kpis .stat .hint { color: rgba(255, 255, 255, 0.9); font-weight: 550; }
+.desk-kpis .stat .label svg { color: #fff; stroke-width: 2.2; }
+.hero .actions .btn:not(.btn-primary) { color: #fff; background: rgba(14, 17, 34, 0.44); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4); -webkit-backdrop-filter: blur(6px) saturate(160%); backdrop-filter: blur(6px) saturate(160%); }
+.hero .actions .btn:not(.btn-primary):hover { background: rgba(14, 17, 34, 0.6); }
+/* A finger or a click makes real glass brighten and spread. */
+.round-btn:active, .search-trigger:active, .hero .btn:active, .tab:active { transform: scale(1.04); transition-duration: 90ms; }
+
+/* Corners that ease into the curve instead of switching to it */
+@supports (corner-shape: squircle) {
+  .hero, a.card, .task-card, .board-card, .project-card, .person-card, .member-tile, .space-tile, .space-photo, .space-panel, .login-card, .sheet, .modal, .cmdk-panel, .popover, .comment-card, .desk-kpis { corner-shape: squircle; }
+  /* A rim has to follow the same curve as the edge it sits on. */
+  .lg-glass::before, .space-photo::after, .hero::after, .desk-kpis .stat, .person-card .person-photo { corner-shape: inherit; }
+}
+
+@media (max-width: 1100px) {
+  :root { --gap: 30px; }
+  .grid-2, .detail, .desk-split, .task-columns { column-gap: 32px; }
+  .desk-kpis .stat:nth-child(3)::after { display: none; }
+}
+@media (min-width: 740px) and (max-width: 1100px) and (min-height: 481px) {
+  .desk-kpis { gap: 0; }
+  .desk-kpis .stat:nth-child(3)::after { display: block; }
+}
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 480px) {
+  .topbar { padding: 0; gap: 8px; }
+  .bar-lead { flex: 0 1 auto; max-width: none; padding: 0 18px; }
+  .bar-lead:has(.round-btn) { padding-left: 5px; }
+  .bar-lead .crumb:last-child .truncate { white-space: normal; overflow: visible; line-height: 1.2; }
+  .bar-tools { flex: none; padding: 0 5px; gap: 0; }
+  .bar-tools > * + *::before { display: none; }
+  .bar-tools .search-trigger { padding: 0; }
+  .bar-tools .search-trigger svg { width: 19px; height: 19px; color: var(--ink); }
+  .bill-cards { gap: 12px; }
+  .bill-lt-wrap { padding-right: 6px; }
+  .bill-outline { flex-wrap: nowrap; max-height: none; margin-right: -12px; padding-right: 12px; scrollbar-width: none; }
+  .bill-outline > * { flex: none; }
+}
+@media (max-width: 599px) {
+  .person-facts > div { padding: 10px 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .person-facts { column-gap: 20px; }
+  .desk-kpis .stat { padding: 14px 16px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .bar-lead, .bar-tools { background: #fff; }
+  .desk-kpis, .hero .actions .btn:not(.btn-primary) { background: #161a30; }
+  .desk-kpis .stat { background: none !important; }
+  .card:not(a) { background: none !important; }
+  .lg-glass::before { display: none; }
+  :root { --rule: rgba(24, 28, 50, 0.4); }
+}

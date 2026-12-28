@@ -11,7 +11,7 @@ export default async function InboxPage() {
   const [alerts, prefs, tags] = await Promise.all([listAlerts(), listAlertPrefs(), billTags()]);
   return (
     <>
-      <PageHead eyebrow="Tracked bills" title="Inbox" icon="bell" sub="Every update on the bills you track." actions={<><Link className="btn btn-primary" href="/changes">What changed</Link><Link className="btn" href="/bills">Bills</Link></>} />
+      <PageHead eyebrow="Tracked bills" title="Inbox" icon="bell" sub="Every update on the bills you track." actions={<><Link className="btn" href="/changes">What changed</Link><Link className="btn" href="/bills">Bills</Link></>} />
       <InboxList alerts={alerts.map((alert) => ({ ...alert, created_at: String(new Date(alert.created_at).toISOString()) }))} tags={tags} />
       <section className="card">
         <h2>What arrives here</h2>

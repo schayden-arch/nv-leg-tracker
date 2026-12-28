@@ -96,8 +96,9 @@ export function collectGutters() {
   };
   const bar = document.querySelector(".filterbar");
   const save = document.querySelector(".view-save");
+  // The bar is glass and floats, so its edge, not its contents, shares the page's left edge.
   if (bar && save && !hidden(bar) && !hidden(save)) {
-    starts.push({ name: "filter row", left: contentStart(bar) }, { name: "save row", left: contentStart(save) });
+    starts.push({ name: "filter row", left: bar.getBoundingClientRect().left }, { name: "save row", left: contentStart(save) });
   }
   return { contentLeft, contentRight, blocks, starts };
 }

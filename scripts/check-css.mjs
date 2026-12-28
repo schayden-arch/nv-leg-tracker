@@ -114,7 +114,7 @@ if (process.argv.includes("--self-test")) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith("check-css.mjs")) {
-  const css = ["app/globals.css", "app/liquid.css"].map((path) => readFileSync(path, "utf8"));
+  const css = ["app/globals.css", "app/liquid.css", "app/plane.css"].map((path) => readFileSync(path, "utf8"));
   const sources = ROOTS.flatMap((dir) => filesIn(dir)).map((path) => ({ path, text: readFileSync(path, "utf8") }));
   const result = audit(css, sources);
   if (result.duplicates.length || result.missing.length) {

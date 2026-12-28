@@ -10,6 +10,7 @@ import { SESSION, daysUntil } from "@/lib/format";
 import { loginConfig } from "@/lib/session";
 import "./globals.css";
 import "./liquid.css";
+import "./plane.css";
 
 export const metadata: Metadata = {
   title: { default: "Bill Desk · Nevada 84th", template: "%s · Bill Desk" },

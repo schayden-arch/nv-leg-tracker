@@ -98,7 +98,7 @@ export function BillControls({
       <div className="control">
       <span className="control-name">Tracking and tags</span>
       <div className="row wrap" ref={box}>
-        <button type="button" className={tracked ? "btn track-btn on" : "btn btn-primary track-btn"} aria-pressed={tracked} title={tracked ? "Updates on this bill go to your Inbox and What changed" : "Get every update on this bill"} onClick={() => void track(!tracked)}>{tracked ? <BellRing /> : <Bell />}{tracked ? "Tracking" : "Track"}</button>
+        <button type="button" className={tracked ? "btn track-btn on" : "btn btn-primary track-btn"} aria-pressed={tracked} title={tracked ? "Updates on this bill go to your Inbox and What changed" : "Get every update on this bill"} onClick={() => void track(!tracked)}><span className="swap"><span aria-hidden={tracked} data-off={tracked ? "" : undefined}><Bell />Track</span><span aria-hidden={!tracked} data-off={tracked ? undefined : ""}><BellRing />Tracking</span></span></button>
         {tags.filter((list) => list.on_list).map((list) => (
           <button key={list.id} type="button" className="chip on watch-chip" aria-label={`Remove the tag ${list.name}`} title="Remove this tag" onClick={() => toggle(list)}><MotionIcon name="star" active />{list.name}</button>
         ))}
