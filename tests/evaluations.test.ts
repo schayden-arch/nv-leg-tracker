@@ -48,7 +48,7 @@ describe("recommended position", () => {
     expect((await run({ bill: "AB13", ai_position: "Oppose", position: "Oppose" })).error).toContain("human-only");
     expect((await run({ bill: "AB999", ai_position: "Oppose" })).error).toBe("bill not found");
     expect(await run({ bill: "AB13", ...npri })).toMatchObject({ ok: true });
-    expect(await getEvaluation(id)).toMatchObject({ aiPosition: "Support", why: "Because.", pointsFor: ["One"], npriPosition: "Oppose" });
+    expect(await getEvaluation({ id, bill_number: "AB13", title: "Test", session: "84" })).toMatchObject({ aiPosition: "Support", why: "Because.", pointsFor: ["One"], npriPosition: "Oppose" });
     expect((await getPool().query("select position from bill_stances where bill_id = $1", [id])).rows[0].position).toBe("Watch");
   });
 });

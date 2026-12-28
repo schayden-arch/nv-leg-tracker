@@ -3,14 +3,18 @@ export type Lean = "Support" | "Oppose" | "Watch" | "Neutral";
 export type Evaluation = {
   aiPosition: Lean | null;
   confidence: "High" | "Medium" | "Low" | null;
-  basedOn: "text" | "title";
+  /** The full bill, the Legislative Counsel's digest of the bill as filed, or only the title. */
+  basedOn: "text" | "digest" | "title";
   why: string | null;
   pointsFor: string[];
   pointsAgainst: string[];
   npriPosition: "Support" | "Oppose" | "Neutral" | null;
   npriUrl: string | null;
   npriNote: string | null;
-  evaluatedAt: string;
+  /** What Nevada Policy has written on the issue. It is not a position on this bill, so it never leads. */
+  issue?: { text: string; url: string } | null;
+  /** Null when the read came straight from the title, which has no date of its own. */
+  evaluatedAt: string | null;
 };
 
 export type Recommendation = { position: Lean; from: "npri" | "ai"; agree: boolean | null };

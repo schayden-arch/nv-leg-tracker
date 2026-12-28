@@ -1,6 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { parseBillNumber } from "@/lib/bill-text/parse";
 import { getPool } from "@/lib/db";
+import { firstRead, withFirstRead } from "@/lib/first-read";
 import { humanFieldsIn } from "@/lib/human";
 import { npriPage, type Evaluation } from "@/lib/recommend";
 
@@ -73,8 +74,7 @@ export async function ingestEvaluations(body: unknown): Promise<{ ok: boolean; s
   return { ok: results.every((row) => row.ok), saved: results.filter((row) => row.ok).length, results };
 }
 
-export async function getEvaluation(billId: string): Promise<Evaluation | null> {
-  await requirePerson();
+async function stored(billId: string): Promise<Evaluation | null> {
   try {
     const result = await getPool().query(
       `select ai_position as "aiPosition", confidence, based_on as "basedOn", why, points_for as "pointsFor", points_against as "pointsAgainst",
@@ -88,4 +88,10 @@ export async function getEvaluation(billId: string): Promise<Evaluation | null> 
     if ((error as { code?: string }).code === "42P01") return null; // Not migrated yet.
     throw error;
   }
+}
+
+/** Every bill gets one. The daily review and Nevada Policy improve it, and neither has to run first. */
+export async function getEvaluation(bill: { id: string; bill_number: string | null; title: string | null; session?: string | number | null }): Promise<Evaluation> {
+  await requirePerson();
+  return withFirstRead(firstRead(bill), await stored(bill.id));
 }

@@ -9,20 +9,18 @@ import { setStanceField } from "@/lib/actions";
 import { formatDay } from "@/lib/format";
 import { recommend, type Evaluation } from "@/lib/recommend";
 
-export function Recommendation({ billId, evaluation, mine }: { billId: string; evaluation: Evaluation | null; mine: string | null }) {
+const BASIS = {
+  text: "Read from the full bill text",
+  digest: "Read from the official digest of the bill as filed",
+  title: "Only the title is out, so this is a first look that will firm up when the text posts",
+};
+
+export function Recommendation({ billId, evaluation, mine }: { billId: string; evaluation: Evaluation; mine: string | null }) {
   const router = useRouter();
   const save = useSave();
   const [busy, setBusy] = useState(false);
   const pick = recommend(evaluation);
-  if (!evaluation || !pick) {
-    return (
-      <div className="recommend" data-empty="">
-        <h3>Recommended position</h3>
-        <p className="muted">Not reviewed yet. The daily review adds one here, and Nevada Policy&apos;s position leads when it has published one.</p>
-      </div>
-    );
-  }
-  const source = pick.from === "npri" ? "Nevada Policy" : "AI review";
+  if (!pick) return null;
   async function use() {
     setBusy(true);
     const result = await save("Position", () => setStanceField(billId, "position", pick!.position));
@@ -42,7 +40,7 @@ export function Recommendation({ billId, evaluation, mine }: { billId: string; e
         <div>
           <dt>Nevada Policy</dt>
           <dd>
-            {evaluation.npriPosition ? <PositionPill value={evaluation.npriPosition} /> : <span className="muted">No published position found</span>}
+            {evaluation.npriPosition ? <PositionPill value={evaluation.npriPosition} /> : <span className="muted">No position on this bill yet</span>}
             {evaluation.npriUrl ? <a href={evaluation.npriUrl} target="_blank" rel="noreferrer">Source<ArrowUpRight /></a> : null}
           </dd>
         </div>
@@ -57,13 +55,14 @@ export function Recommendation({ billId, evaluation, mine }: { billId: string; e
       {pick.agree === false ? <p className="recommend-split">Nevada Policy and the AI review disagree on this bill. {pick.from === "npri" ? "Nevada Policy leads, so read the reasons before you decide." : "Nevada Policy is neutral, so the AI review is shown."}</p> : null}
       {evaluation.npriNote ? <p><b>Nevada Policy:</b> {evaluation.npriNote}</p> : null}
       {evaluation.why ? <p>{evaluation.why}</p> : null}
+      {evaluation.issue ? <p><b>Nevada Policy on the issue:</b> {evaluation.issue.text} <a href={evaluation.issue.url} target="_blank" rel="noreferrer">Read it</a></p> : null}
       {evaluation.pointsFor.length || evaluation.pointsAgainst.length ? (
         <div className="recommend-points">
           {evaluation.pointsFor.length ? <div><h4>For</h4><ul>{evaluation.pointsFor.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
           {evaluation.pointsAgainst.length ? <div><h4>Against</h4><ul>{evaluation.pointsAgainst.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
         </div>
       ) : null}
-      <p className="faint">{source} leads here. {evaluation.basedOn === "text" ? "Read from the full bill text" : "Read from the title only, so treat it as a first look"}, {formatDay(evaluation.evaluatedAt)}. Your own position changes only when you set it.</p>
+      <p className="faint">{BASIS[evaluation.basedOn]}{evaluation.evaluatedAt ? `, ${formatDay(evaluation.evaluatedAt)}` : ""}. Judged from a pro business, limited government view. Your own position changes only when you set it.</p>
     </div>
   );
 }

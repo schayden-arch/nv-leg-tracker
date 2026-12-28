@@ -148,6 +148,8 @@ Send `npri_position` (Support, Oppose or Neutral) only when Nevada Policy, forme
 
 When Nevada Policy supports or opposes a bill, that is the position the desk recommends. The AI position is recommended only when Nevada Policy has none or is neutral.
 
+Every bill already shows a recommendation without this endpoint. Bills filed by December 28, 2026 were each read from the official digest (`data/first-reads.json`), and every other request gets a first look from its title (`lib/title-read.ts`). A saved review replaces that first read, except that a review marked `title` does not replace a read of the digest. So the useful work here is new bills and new versions, read from the text.
+
 ## Social posts
 
 `POST /api/ingest/social-posts`

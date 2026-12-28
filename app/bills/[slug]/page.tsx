@@ -49,7 +49,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
     listTasks(),
     billSpot(bill.id),
     textCheck(bill.id),
-    getEvaluation(bill.id),
+    getEvaluation(bill),
   ]);
   const stepper = stepperState(bill.status, data.history.map((row) => row.status as string));
   const committee = data.committees.find((item) => item.is_current) || null;

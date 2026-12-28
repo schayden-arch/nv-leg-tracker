@@ -934,6 +934,7 @@ select:not(#none):not([multiple]) { appearance: none; padding-right: 32px; backg
 .recommend dl { display: flex; flex-wrap: wrap; gap: 12px 36px; }
 .recommend dt { margin-bottom: 5px; font-size: 13px; color: var(--muted); }
 .recommend dd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; }
+.recommend p a { font-weight: 600; color: var(--accent-700); }
 .recommend dd a { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--accent-700); }
 .recommend dd a svg { width: 14px; height: 14px; }
 .recommend-split { padding: 10px 12px; border-radius: 12px; background: #fff4d6; color: #7a4b00; }
