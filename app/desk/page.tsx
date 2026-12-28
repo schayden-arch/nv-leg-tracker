@@ -30,7 +30,7 @@ export default async function DeskPage() {
   return (
     <>
       <Hero
-        image="legislature"
+        image="tahoe"
         eyebrow="Carson City · 84th Session"
         title={toConvene > 0 ? `${toConvene} ${toConvene === 1 ? "day" : "days"} to session` : "The 2027 session"}
         lead={`${bills.toLocaleString()} bills and BDRs on the desk.${toSos >= 0 ? ` State of the State: ${countdownLabel(toSos).toLowerCase()}.` : ""}`}

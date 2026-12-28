@@ -1,16 +1,24 @@
 export type ImageCredit = {
-  key: "legislature" | "capitol" | "skyline" | "carson-valley";
+  key: "tahoe" | "legislature" | "capitol" | "skyline" | "carson-valley";
   title: string;
   src: string;
   srcSmall: string;
-  author: string;
-  license: string;
-  licenseUrl: string | null;
-  source: string;
+  /** Left out when a photo was supplied without a credit. Then only its title shows. */
+  author?: string;
+  license?: string;
+  licenseUrl?: string | null;
+  source?: string;
   attributionRequired: boolean;
 };
 
 export const IMAGES: Record<ImageCredit["key"], ImageCredit> = {
+  tahoe: {
+    key: "tahoe",
+    title: "Lake Tahoe, Nevada",
+    src: "/images/tahoe-1600.webp",
+    srcSmall: "/images/tahoe-800.webp",
+    attributionRequired: false,
+  },
   legislature: {
     key: "legislature",
     title: "Nevada Legislative Building, Carson City",

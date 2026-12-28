@@ -1,10 +1,10 @@
 # Credits
 
-No image in this app is AI generated.
-
 ## Header photographs
 
-Each file in `public/images/` is a resized WebP copy of the original on Wikimedia Commons. Only size and format were changed. The UI shows the credit line on every banner that uses a photo, with links to the source and the license.
+`tahoe-1600.webp` and `tahoe-800.webp` (Lake Tahoe, Nevada) are on the dashboard and the home screen. The owner supplied the photo. Its photographer and license are not recorded yet. Add them here and in `lib/credits.ts` if a credit is needed.
+
+Every other file in `public/images/` is a resized WebP copy of the original on Wikimedia Commons. Only size and format were changed. The UI shows the credit line on every banner that uses one of these, with links to the source and the license.
 
 | File | Subject | Author | License | Source |
 | --- | --- | --- | --- | --- |

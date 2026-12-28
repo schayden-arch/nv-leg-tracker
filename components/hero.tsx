@@ -1,6 +1,7 @@
 import { IMAGES, type ImageCredit } from "@/lib/credits";
 
 export function Credit({ image }: { image: ImageCredit }) {
+  if (!image.author) return <span className="credit">{image.title}</span>;
   return (
     <span className="credit">
       {image.title}. Photo{" "}

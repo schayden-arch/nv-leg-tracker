@@ -28,7 +28,7 @@ export const PROJECTS: SuiteProject[] = [
     tagline: "84th Session · 2027",
     summary: "Bills, hearings, members and votes for the 2027 Nevada Legislature.",
     href: "/desk",
-    image: "legislature",
+    image: "tahoe",
     routes: ["desk", "bills", "calendar", "changes", "inbox", "legislators", "committees", "tasks", "projects", "pages", "news", "hearings", "offline"],
   },
 ];
