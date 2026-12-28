@@ -13,6 +13,8 @@ import TaskList from "@tiptap/extension-task-list";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { CheckSquare, Heading2, List, ListOrdered, Minus, Table as TableIcon } from "lucide-react";
+import { NoteTimes, showTimes } from "@/components/note-times";
+import { stampLabel, stampLabels, stampNote, withoutStamps, wordsOnly, type Stamp } from "@/lib/note-stamps";
 import { draftKey, noteFingerprint, retryDelay, safeMentionHref } from "@/lib/note-save";
 import { onBeforeMove } from "@/lib/pending-saves";
 import { useSave } from "@/components/toaster";
@@ -123,7 +125,11 @@ export function NoteEditor({
   const [state, setState] = useState<"saved" | "saving" | "retrying" | "idle">(updatedAt ? "saved" : "idle");
   const [when, setWhen] = useState(updatedAt);
   const [history, setHistory] = useState(versions);
-  const saved = useRef(noteFingerprint(initial));
+  const saved = useRef(noteFingerprint(wordsOnly(initial)));
+  // The note with the time of each line. The editor itself holds only the words.
+  const stamped = useRef<unknown>(initial);
+  const gone = useRef(new Map<string, Stamp>());
+  const drawTimes = useRef<number | null>(null);
   const timer = useRef<number | null>(null);
   const pending = useRef<{ fingerprint: string; blocks: unknown; text: string } | null>(null);
   const writing = useRef(Promise.resolve());
@@ -211,18 +217,37 @@ export function NoteEditor({
       TableCell,
       mention,
       Extension.create({ name: "note-owner" }),
+      NoteTimes,
     ],
-    content: { type: "doc", content: Array.isArray(initial) && initial.length ? initial : [{ type: "paragraph" }] },
+    content: { type: "doc", content: Array.isArray(initial) && initial.length ? withoutStamps(initial) as object[] : [{ type: "paragraph" }] },
     editorProps: { attributes: { class: "note-body" } },
     onUpdate: ({ editor: current }) => {
-      const blocks = current.getJSON().content || [];
-      const fingerprint = noteFingerprint(blocks);
+      const blocks = withoutStamps(current.getJSON().content || []);
+      const fingerprint = noteFingerprint(wordsOnly(blocks));
+      stamped.current = stampNote(stamped.current, blocks, new Date(), gone.current);
+      paintSoon();
       if (fingerprint === saved.current) return;
-      queue({ fingerprint, blocks, text: current.getText() });
+      queue({ fingerprint, blocks: stamped.current, text: current.getText() });
     },
   });
 
   flushRef.current = flush;
+
+  function paint() {
+    if (editor && !editor.isDestroyed) showTimes(editor.view, stampLabels(stamped.current));
+  }
+
+  // A time appears once you pause, so nothing moves while you type.
+  function paintSoon() {
+    if (drawTimes.current) window.clearTimeout(drawTimes.current);
+    drawTimes.current = window.setTimeout(paint, 900);
+  }
+
+  useEffect(() => {
+    paint();
+    return () => { if (drawTimes.current) window.clearTimeout(drawTimes.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]);
 
   useEffect(() => onBeforeMove(async () => {
     await flushRef.current();
@@ -251,7 +276,9 @@ export function NoteEditor({
       if (!raw) return;
       const draft = JSON.parse(raw) as { fingerprint?: string; blocks?: unknown; text?: string };
       if (!draft.fingerprint || draft.fingerprint === saved.current || !Array.isArray(draft.blocks)) return;
-      editor.commands.setContent({ type: "doc", content: draft.blocks });
+      stamped.current = draft.blocks;
+      editor.commands.setContent({ type: "doc", content: withoutStamps(draft.blocks) as object[] }, { emitUpdate: false });
+      paint();
       queue({ fingerprint: draft.fingerprint, blocks: draft.blocks, text: draft.text || "" });
       setState("retrying");
     } catch {
@@ -284,8 +311,11 @@ export function NoteEditor({
     const result = await save("Note", () => restoreDocument(ownerType, ownerId, id));
     if (!result.ok) return;
     const blocks = Array.isArray(result.blocks) ? result.blocks : [];
-    editor?.commands.setContent({ type: "doc", content: blocks });
-    saved.current = noteFingerprint(blocks);
+    stamped.current = blocks;
+    gone.current.clear();
+    editor?.commands.setContent({ type: "doc", content: withoutStamps(blocks) as object[] }, { emitUpdate: false });
+    paint();
+    saved.current = noteFingerprint(wordsOnly(blocks));
     pending.current = null;
     forget();
     setWhen(result.updatedAt);
@@ -293,7 +323,7 @@ export function NoteEditor({
     setState("saved");
   }
 
-  const status = state === "saving" ? "Saving" : state === "retrying" ? "Not saved, retrying" : state === "saved" && when ? `Saved ${new Date(when).toLocaleString()}` : "Saves as you type";
+  const status = state === "saving" ? "Saving" : state === "retrying" ? "Not saved, retrying" : state === "saved" && when ? `Saved ${stampLabel(when)}` : "Saves as you type";
 
   return (
     <div className="note-editor">
@@ -312,7 +342,7 @@ export function NoteEditor({
         <div className="note-versions">
           {history.slice(0, 6).map((version) => (
             <span key={version.id || version.savedAt}>
-              {new Date(version.savedAt).toLocaleString()}
+              {stampLabel(version.savedAt)}
               {version.id ? (
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => void restore(version.id as string)}>Restore</button>
               ) : null}

@@ -912,7 +912,7 @@ export async function getBill(slug: string) {
     ),
     db.query(
       `select id, version_id, color, page_start, line_start, page_end, line_end, char_start, char_end,
-              quote, section_label, note, status, new_quote
+              quote, section_label, note, status, new_quote, created_at
        from bill_annotations where bill_id = $1
        order by page_start nulls last, line_start nulls last, created_at`,
       [id],
@@ -961,6 +961,7 @@ export async function getBill(slug: string) {
       note: (mark.note as string | null) ?? null,
       status: String(mark.status || "anchored"),
       newQuote: (mark.new_quote as string | null) ?? null,
+      createdAt: new Date(mark.created_at as string).toISOString(),
     })),
   };
 }

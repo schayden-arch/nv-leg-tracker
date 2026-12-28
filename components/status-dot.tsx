@@ -1,5 +1,5 @@
 import { statusColor } from "@/lib/palette";
 
-export function StatusDot({ status }: { status: string }) {
-  return <i className="status-dot" style={{ ["--c" as string]: statusColor(status) }} aria-hidden />;
+export function StatusDot({ status, color }: { status: string; color?: string }) {
+  return <i className="status-dot" style={{ ["--c" as string]: color ?? statusColor(status) }} aria-hidden />;
 }

@@ -15,7 +15,7 @@ import { Popover } from "@/components/popover";
 import { MotionIcon } from "@/components/motion-icons";
 import { TagFilter } from "@/components/tag-filter";
 import { useSave } from "@/components/toaster";
-import { STATUS_COLORS } from "@/lib/palette";
+import { POSITION_COLORS, PRIORITY_COLORS, STATUS_COLORS } from "@/lib/palette";
 import type { ExplorerBill, TimelineEvent } from "@/lib/queries";
 import { loadTimeline } from "@/lib/actions";
 import { POSITIONS as STORED_POSITIONS, PRIORITIES as STORED_PRIORITIES } from "@/lib/constants";
@@ -558,7 +558,7 @@ function BillBoard({ rows, field, openCols, onField, onShow, onMove }: { rows: E
           const shown = openCols[column] ? all : all.slice(0, 30);
           return (
             <section key={column} className="board-col" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const id = event.dataTransfer.getData("text/plain"); if (id) void onMove(id, field, column === UNSET ? "" : column); }}>
-              <header><StatusDot status="BDR" /><strong>{column}</strong><span className="count">{all.length}</span></header>
+              <header><StatusDot status={column} color={field === "position" ? POSITION_COLORS[column] : field === "priority" ? PRIORITY_COLORS[column] : undefined} /><strong>{column}</strong><span className="count">{all.length}</span></header>
               {shown.map((bill) => (
                 <article key={bill.id} data-bill={href(bill)} className="board-card" draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", bill.id)}>
                   <a href={href(bill)} className="num">{billLabel({ bill_number: bill.num, bdr_number: bill.bdr })}</a>

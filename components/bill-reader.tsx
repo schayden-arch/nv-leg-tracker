@@ -1,5 +1,6 @@
 "use client";
 
+import { stampLabel } from "@/lib/note-stamps";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -41,6 +42,7 @@ export type ReaderMark = {
   note: string | null;
   status: string;
   newQuote: string | null;
+  createdAt?: string | null;
 };
 
 const COLORS = [
@@ -219,7 +221,7 @@ export function BillReader({
 
   async function add(target: Span, color: string | null, note: string | null): Promise<boolean> {
     const temp = `new-${Date.now()}`;
-    const mark: ReaderMark = { id: temp, versionId: version.id, color, ...where(target), charStart: target.start, charEnd: target.end, quote: textOf(lines, target), note, status: "anchored", newQuote: null };
+    const mark: ReaderMark = { id: temp, versionId: version.id, color, ...where(target), charStart: target.start, charEnd: target.end, quote: textOf(lines, target), note, status: "anchored", newQuote: null, createdAt: new Date().toISOString() };
     setAdded((list) => [...list, mark]);
     const result = await save(note ? "Comment" : "Highlight", () => saveHighlight({ billId, versionId: version.id, color, charStart: target.start, charEnd: target.end, note }));
     setAdded((list) => (result.ok ? list.map((item) => (item.id === temp ? { ...item, id: result.id } : item)) : list.filter((item) => item.id !== temp)));
@@ -428,7 +430,7 @@ export function BillReader({
     const target = mark ? { start: mark.charStart!, end: mark.charEnd! } : draft!.span;
     return (
       <article key={item.key} className="comment-card" data-line={lineAt(lines, item.at)} data-active={writing || active === mark?.id ? "" : undefined} data-color={mark?.color || (mark ? undefined : "yellow")} onClick={() => { if (mark && !writing) goTo(mark); }}>
-        <header><span>{referenceLabel(where(target))}</span></header>
+        <header><span>{referenceLabel(where(target))}</span>{mark?.createdAt && !writing ? <time dateTime={mark.createdAt} suppressHydrationWarning>{stampLabel(mark.createdAt)}</time> : null}</header>
         {writing ? (
           <CommentBox value={writing.text} onChange={(value) => setDraft({ ...writing, text: value })} onSave={() => void writeDraft.current()} onCancel={() => { setDraft(null); setSpan(null); }} />
         ) : mark ? (
