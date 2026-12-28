@@ -2,11 +2,12 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { getPool } from "@/lib/db";
 import { mapLimited } from "@/lib/news/pool";
+import { bundledLogo } from "@/lib/news/outlet-logos";
 import { cleanDomain, knownOutlet } from "@/lib/news/outlets";
 import { CONFIG } from "@/lib/news/sources";
 
 /**
- * Outlet logos. The server takes each outlet's own site icon once, keeps a small copy in
+ * Logos for outlets that do not ship with the app. The server takes the outlet's own site icon once, keeps a small copy in
  * app_state, and serves that. The browser never contacts an outlet or an icon service.
  */
 export type Logo = { bytes: Buffer; fetchedAt: Date };
@@ -70,7 +71,7 @@ async function get(url: string, accept: string, options: Options, until: number,
       return { bytes: Buffer.concat(chunks).subarray(0, limit), type: response.headers.get("content-type") || "", url: current };
     }
   } catch {
-    /* an outlet that does not answer keeps its initial */
+    /* an outlet that does not answer shows its name alone */
   }
   return null;
 }
@@ -168,9 +169,9 @@ export async function warmLogos(limit = 8, options: Options = {}): Promise<numbe
     `select regexp_replace(source_domain, '^www\\.', '') as domain from news_items
      where relevant and source_domain is not null
        and not exists (select 1 from app_state s where s.key = 'outlet_logo:' || regexp_replace(source_domain, '^www\\.', ''))
-     group by 1 order by max(published_at) desc nulls last limit $1`,
-    [limit],
+     group by 1 order by max(published_at) desc nulls last limit 200`,
   );
-  await mapLimited(missing.rows, 4, async (row) => { await outletLogo(row.domain, options).catch(() => null); });
-  return missing.rows.length;
+  const due = missing.rows.filter((row) => !bundledLogo(row.domain)).slice(0, limit);
+  await mapLimited(due, 4, async (row) => { await outletLogo(row.domain, options).catch(() => null); });
+  return due.length;
 }

@@ -1,3 +1,5 @@
+import { bundledLogo } from "@/lib/news/outlet-logos";
+
 /**
  * What the news feed says about an outlet: whether it is local or national, and which way it leans.
  *
@@ -9,6 +11,8 @@
 export type Lean = "D" | "R" | "Center";
 export type Scope = "Local" | "National";
 export type Outlet = { scope: Scope | null; lean: Lean | null; leanText: string | null; leanNote: string | null };
+/** `logo` is a file that ships with the app, or null when the outlet's icon has to be fetched. */
+export type LabeledOutlet = Outlet & { logo: string | null };
 
 const RATERS = { M: "Media Bias/Fact Check", A: "AllSides" } as const;
 type Rater = keyof typeof RATERS;
@@ -37,7 +41,7 @@ const LOCAL: Line[] = [
   ["nevadapolicy.org", "Right", "M"],
   ["thenevadannews.com", "Left", "M"],
   ["northnevadanews.com", "Right-Center", "M"],
-  ["thisisreno.com"], ["nevadanewsandviews.com"], ["culinaryunion226.org"], ["aclunv.org"], ["battlebornprogress.org"],
+  ["thisisreno.com"], ["culinaryunion226.org"], ["aclunv.org"], ["battlebornprogress.org"],
   ["2news.com"], ["foxreno.com"], ["carsonnow.org"], ["recordcourier.com"], ["pvtimes.com"], ["mesquitelocalnews.com"],
   ["nv.gov"], ["leg.state.nv.us"], ["state.nv.us"],
 ];
@@ -67,6 +71,11 @@ const NATIONAL: Line[] = [
 /** A caucus site is a party speaking for itself, so no outside rating is needed. */
 const CAUCUS: Record<string, Lean> = { "nvsenatedems.com": "D", "nvasmdems.com": "D", "nvsenaterepublicans.com": "R", "nvasmgop.com": "R" };
 
+/** An outlet that states its own side in its masthead. */
+const STATED: Record<string, { lean: Lean; note: string }> = {
+  "nevadanewsandviews.com": { lean: "R", note: "Its logo reads: Nevada's #1 conservative news source." },
+};
+
 /** Local outlets that are not on the list still say so in their name. */
 const NEVADA_NAME = /nevada|vegas|henderson|\breno\b|carson city|\belko\b|tahoe|mesquite|pahrump/i;
 
@@ -86,6 +95,7 @@ const KNOWN = new Map<string, Outlet>([
   ...LOCAL.map((line): [string, Outlet] => [line[0], entry(line, "Local")]),
   ...NATIONAL.map((line): [string, Outlet] => [line[0], entry(line, "National")]),
   ...Object.entries(CAUCUS).map(([domain, lean]): [string, Outlet] => [domain, { scope: "Local", lean, leanText: lean === "D" ? "Democrats" : "Republicans", leanNote: "This is a party caucus site." }]),
+  ...Object.entries(STATED).map(([domain, own]): [string, Outlet] => [domain, { scope: "Local", lean: own.lean, leanText: `Leans ${own.lean}`, leanNote: own.note }]),
 ]);
 
 export function cleanDomain(raw: string | null | undefined): string | null {
@@ -93,14 +103,14 @@ export function cleanDomain(raw: string | null | undefined): string | null {
   return host || null;
 }
 
-export function outletFor(raw: string | null | undefined, name: string | null | undefined, sourceType = "news"): Outlet {
-  const none: Outlet = { scope: null, lean: null, leanText: null, leanNote: null };
-  if (sourceType === "social") return none;
+export function outletFor(raw: string | null | undefined, name: string | null | undefined, sourceType = "news"): LabeledOutlet {
   const domain = cleanDomain(raw);
+  const none: LabeledOutlet = { scope: null, lean: null, leanText: null, leanNote: null, logo: domain ? bundledLogo(domain) : null };
+  if (sourceType === "social") return none;
   // An outlet's subdomains count as the outlet: news.example.com is example.com.
   for (let host = domain; host && host.includes("."); host = host.slice(host.indexOf(".") + 1)) {
     const found = KNOWN.get(host);
-    if (found) return found;
+    if (found) return { ...found, logo: none.logo ?? bundledLogo(host) };
   }
   if (NEVADA_NAME.test(`${(domain || "").replace(/nevada|vegas/g, " $& ")} ${name || ""}`)) return { ...none, scope: "Local" };
   return none;

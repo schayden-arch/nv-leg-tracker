@@ -19,16 +19,17 @@ const READ_KEY = "bill-desk-news-read";
 const OUTLETS: Array<[OutletFilter, string]> = [["", "All outlets"], ["Local", "Local"], ["National", "National"], ["D", "Leans D"], ["R", "Leans R"], ["Center", "Center"]];
 const LEAN_COLORS: Record<Lean, string> = { D: "var(--dem)", R: "var(--rep)", Center: "#64748b" };
 
-/** The outlet's own logo. Its initial sits underneath and shows if no logo can be had. */
-function Mark({ domain, name }: { domain: string | null; name: string }) {
+/** The outlet's own logo. An outlet whose logo cannot be had shows its name alone, never a stand in. */
+function Mark({ domain, logo }: { domain: string | null; logo: string | null }) {
   const [ready, setReady] = useState(false);
   const host = (domain || "").toLowerCase().replace(/^www\./, "");
   // The picture can finish before this page wakes up, so a finished one is checked by hand.
   const seen = useCallback((image: HTMLImageElement | null) => { if (image?.complete && image.naturalWidth > 0) setReady(true); }, []);
+  if (logo) return <span className="outlet-mark" aria-hidden="true"><img alt="" src={logo} width={36} height={36} decoding="async" /></span>;
+  if (!host) return null;
   return (
-    <span className="outlet-mark" aria-hidden="true">
-      {name.replace(/^the\s+|^@/i, "").slice(0, 1).toUpperCase() || "N"}
-      {host ? <img key={host} ref={seen} alt="" src={`/api/outlet-logo/${host}`} data-ready={ready ? "" : undefined} decoding="async" onLoad={() => setReady(true)} onError={() => setReady(false)} /> : null}
+    <span className="outlet-mark" aria-hidden="true" hidden={!ready}>
+      <img key={host} ref={seen} alt="" src={`/api/outlet-logo/${host}`} width={36} height={36} decoding="async" onLoad={() => setReady(true)} onError={() => setReady(false)} />
     </span>
   );
 }
@@ -178,7 +179,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
               <li key={item.id} className={`news-card${readIds.includes(item.id) ? " is-read" : ""}`}>
                 <div className="news-byline">
                   <div className="news-source">
-                    <Mark domain={item.domain} name={item.sourceName} />
+                    <Mark domain={item.domain} logo={item.outlet.logo} />
                     <span className="main-text">
                       <span className="outlet-line">
                         <strong>{item.sourceName}</strong>

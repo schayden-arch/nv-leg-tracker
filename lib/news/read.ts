@@ -2,7 +2,7 @@ import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { collapseWire } from "@/lib/news/dedupe";
 import { independentBoost, rankScore, type MatchKind } from "@/lib/news/rank";
-import { outletFor, type Outlet } from "@/lib/news/outlets";
+import { outletFor, type LabeledOutlet } from "@/lib/news/outlets";
 import { CONFIG } from "@/lib/news/sources";
 
 export type FeedCard = {
@@ -22,7 +22,7 @@ export type FeedCard = {
   match: string | null;
   recordId: string;
   alsoIn: string[];
-  outlet: Outlet;
+  outlet: LabeledOutlet;
 };
 
 const SOCIAL_SENTIMENT: Record<string, string> = { positive: "support", negative: "oppose", neutral: "neutral", mixed: "mixed" };

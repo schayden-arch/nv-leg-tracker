@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getPool } from "@/lib/db";
 import { iconLinks, outletLogo, privateAddress } from "@/lib/news/logos";
 import { knownOutlet, outletFor } from "@/lib/news/outlets";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { enabledSources } from "@/lib/news/sources";
 import { visibleCards } from "@/lib/news/view";
 
@@ -27,6 +28,20 @@ describe("outlet labels", () => {
 
   it("knows whether every outlet this desk reads is local", () => {
     for (const source of enabledSources()) if (!source.aggregator || source.domain) expect(outletFor(source.domain, source.name).scope, source.name).toBe("Local");
+  });
+
+  it("ships a real logo for every outlet this desk reads", () => {
+    for (const source of enabledSources()) {
+      if (source.aggregator && !source.domain) continue;
+      const { logo } = outletFor(source.domain, source.name);
+      expect(logo, source.name).not.toBeNull();
+    }
+    for (const file of readdirSync("public/outlets")) expect(outletFor(file.replace(/\.webp$/, ""), "").logo).toBe(`/outlets/${file}`);
+    expect(outletFor("www.gov.nv.gov", "Governor").logo).toBe("/outlets/nv.gov.webp");
+    expect(outletFor("x.com", "@reporter", "social").logo).toBe("/outlets/x.com.webp");
+    expect(existsSync(`public${outletFor("msnbc.com", "MSNBC").logo}`)).toBe(true);
+    expect(outletFor("idahostatesman.com", "Idaho Statesman").logo).toBeNull();
+    expect(readFileSync("components/news-feed.tsx", "utf8")).not.toMatch(/slice\(0, 1\)/);
   });
 
   it("filters by scope or lean", () => {

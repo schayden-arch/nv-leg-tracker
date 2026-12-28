@@ -23,7 +23,7 @@ Photos are credited in the UI as "Photo: Nevada Legislature". They are used here
 
 ## Outlet logos and labels
 
-Logos in the news feed are each outlet's own site icon and belong to the outlet. The server fetches them once and keeps a small copy. They are used only to show who published a story in a private tracker for one user.
+Logos in the news feed are each outlet's own site icon and belong to the outlet. The common ones are in `public/outlets`, saved December 28, 2026. The server fetches any other outlet's icon once and keeps a small copy. They are used only to show who published a story in a private tracker for one user.
 
 Lean labels are copied from Media Bias/Fact Check and AllSides. The list, with the rater for each outlet, is in `lib/news/outlets.ts`.
 
