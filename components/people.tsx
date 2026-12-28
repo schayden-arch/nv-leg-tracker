@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { PersonPhoto } from "@/components/avatar";
 import { Popover } from "@/components/popover";
+import { SideTicker } from "@/components/side-ticker";
 import { PartyBadge } from "@/components/ui";
 import { plural } from "@/lib/format";
 import { usePhone } from "@/lib/mobile";
@@ -17,6 +18,8 @@ export type PersonCard = {
   photo: boolean;
   leadership_role: string | null;
   sponsored: number;
+  support: number;
+  oppose: number;
   chairs: string | null;
   relationship: string | null;
 };
@@ -64,18 +67,19 @@ export function PeopleGrid({ people }: { people: PersonCard[] }) {
       </div>
       <div className="people-grid">
         {shown.map((person) => (
-          <Link key={person.id} href={`/legislators/${person.id}`} className={`person-card card${person.party ? ` party-${person.party}` : ""}`}>
+          <article key={person.id} className={`person-card card${person.party ? ` party-${person.party}` : ""}`}>
             <div className="person-photo"><PersonPhoto id={person.id} name={person.name} hasPhoto={person.photo} priority={person.district != null && person.district <= 8} /></div>
             <div className="person-body">
               <div className="person-name">
                 <PartyBadge party={person.party} />
                 {person.relationship ? <span className="pill">{person.relationship}</span> : null}
-                <strong title={person.name}>{person.name}</strong>
+                <strong title={person.name}><Link className="person-open" href={`/legislators/${person.id}`}>{person.name}</Link></strong>
               </div>
               <span className="meta" title={`${person.house || "Member"} · District ${person.district ?? "not set"}`}>{person.house || "Member"} · District {person.district ?? "not set"}</span>
               <span className="role" title={person.leadership_role || person.chairs || plural(person.sponsored, "request")}>{person.leadership_role || person.chairs || plural(person.sponsored, "request")}</span>
+              <SideTicker id={person.id} name={person.name} support={person.support} oppose={person.oppose} />
             </div>
-          </Link>
+          </article>
         ))}
       </div>
     </div>

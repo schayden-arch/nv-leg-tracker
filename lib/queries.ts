@@ -976,6 +976,8 @@ export async function listLegislators() {
     `select l.id, l.name, l.house, l.district, l.party, l.leadership_role, l.counties, l.relationship,
             (l.photo_source_url is not null) as photo,
             (select count(*)::int from sponsorships sp where sp.legislator_id = l.id) as sponsored,
+            (select count(*)::int from sponsorships sp join bill_stances s on s.bill_id = sp.bill_id where sp.legislator_id = l.id and s.position = 'Support') as support,
+            (select count(*)::int from sponsorships sp join bill_stances s on s.bill_id = sp.bill_id where sp.legislator_id = l.id and s.position = 'Oppose') as oppose,
             (select count(*)::int from committee_memberships m where m.legislator_id = l.id) as seats,
             (select string_agg(c.name, ', ' order by c.name) from committee_memberships m join committees c on c.id = m.committee_id
               where m.legislator_id = l.id and m.role = 'chair') as chairs
@@ -992,9 +994,10 @@ export async function getLegislator(id: string) {
   if (!person.rows[0]) return null;
   const [bills, seats, votes, interactions] = await Promise.all([
     db.query(
-      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, sp.role,
+      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, b.session, sp.role, s.position,
               exists (select 1 from watchlist_bills w where w.bill_id = b.id) as on_list
        from sponsorships sp join bills b on b.id = sp.bill_id
+       left join bill_stances s on s.bill_id = b.id
        where sp.legislator_id = $1
        order by exists (select 1 from watchlist_bills w where w.bill_id = b.id) desc,
               case when b.bill_number is null then 1 else 0 end,
@@ -1033,9 +1036,10 @@ export async function getLegislator(id: string) {
       [id],
     ),
   ]);
+  const recs = await recommendedPositions(bills.rows);
   return {
     person: person.rows[0],
-    bills: bills.rows,
+    bills: bills.rows.map((row) => ({ ...row, rec: recs.get(row.id) ?? null })),
     seats: seats.rows.map((row) => ({ ...row, slug: committeeSlug(row.name as string) })),
     votes: votes.rows,
     interactions: interactions.rows,

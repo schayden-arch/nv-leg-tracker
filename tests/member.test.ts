@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { databaseUrl, dropDatabase, recreateDatabase } from "./db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { voteAgainst, yourBillFirst } from "@/lib/member";
+import { onSide, sides, sideView, voteAgainst, yourBillFirst } from "@/lib/member";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -30,6 +30,16 @@ describe("legislator relationships", () => {
       { onList: true, label: "AB9" },
     ]);
     expect(sorted.map((row) => row.label)).toEqual(["AB9", "AB2"]);
+  });
+
+  it("tallies the sides you took as shares that add up to 100", () => {
+    expect(sides(3, 2)).toEqual({ taken: 5, supportPct: 60, opposePct: 40 });
+    expect(sides(1, 2)).toEqual({ taken: 3, supportPct: 33, opposePct: 67 });
+    expect(sides(0, 0)).toEqual({ taken: 0, supportPct: 0, opposePct: 0 });
+    expect(sides(300, 1)).toMatchObject({ supportPct: 99, opposePct: 1 });
+    expect(sides(0, 4)).toMatchObject({ supportPct: 0, opposePct: 100 });
+    expect([sideView("Oppose"), sideView("nope"), sideView(undefined)]).toEqual(["Oppose", "All", "All"]);
+    expect([onSide("Watch", "All"), onSide(null, "Unmarked"), onSide("Undecided", "Unmarked"), onSide("Watch", "Unmarked"), onSide("Support", "Oppose")]).toEqual([true, true, true, false, false]);
   });
 
   it("saves a human profile, a dated interaction, and votes on your bills", async () => {
@@ -63,5 +73,8 @@ describe("legislator relationships", () => {
     expect(data?.votes[0].vote).toBe("nay");
     expect(data?.interactions[0].summary).toBe("Left a message");
     expect(data?.interactions[0].bill_number).toBe("AB2");
+    expect(data?.bills.map((bill: { position: string | null; rec: string | null }) => [bill.position, Boolean(bill.rec)])).toEqual([[null, true], ["Support", true]]);
+    const { listLegislators } = await import("@/lib/queries");
+    expect((await listLegislators()).find((row) => row.id === member)).toMatchObject({ sponsored: 2, support: 1, oppose: 0 });
   });
 });

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChevronDown, NotebookPen } from "lucide-react";
 import type { TextStatus } from "@/lib/bill-text/auto";
 import { BillTextFetch } from "@/components/bill-text-fetch";
 import { BillReader, type ReaderMark, type ReaderVersion } from "@/components/bill-reader";
-import { sentenceCase, versionPostedLabel } from "@/lib/format";
+import { plural, sentenceCase, versionPostedLabel } from "@/lib/format";
 
 export type BillTextVersion = ReaderVersion & {
   versionN: number | null;
@@ -15,6 +16,10 @@ type PdfViewport = { width: number; height: number };
 type PdfPage = { getViewport: (params: { scale: number }) => PdfViewport; render: (params: { canvasContext: CanvasRenderingContext2D; viewport: PdfViewport }) => { promise: Promise<void> } };
 type PdfDocument = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy?: () => Promise<void> };
 type PdfTask = { promise: Promise<PdfDocument>; destroy: () => Promise<void> };
+
+const SHOWN = "bill-text-shown";
+/** A link to a line of the bill, like #p3-l12. */
+const LINE_LINK = /^#p\d+-[lx]\d+$/;
 
 function pageLabel(count: number | null): string {
   if (!count) return "PDF";
@@ -49,10 +54,36 @@ export function BillText({
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const host = useRef<HTMLDivElement>(null);
+  // Folded away until asked for, so the notes stay close. It remembers how you left it.
+  const [shown, setShown] = useState(Boolean(query) || initialView === "pdf");
+  const section = useRef<HTMLElement>(null);
+  const folding = useRef(false);
+  useEffect(() => {
+    const toLine = () => { if (LINE_LINK.test(window.location.hash)) setShown(true); };
+    try {
+      if (window.localStorage.getItem(SHOWN) === "yes") setShown(true);
+    } catch { /* without storage it starts folded */ }
+    toLine();
+    window.addEventListener("hashchange", toLine);
+    return () => window.removeEventListener("hashchange", toLine);
+  }, []);
+  function toggleShown() {
+    folding.current = shown;
+    setShown(!shown);
+    try {
+      window.localStorage.setItem(SHOWN, shown ? "no" : "yes");
+    } catch { /* the choice lasts for this page only */ }
+  }
+  // Folding from deep in the bill would leave the page somewhere unrelated, so it returns to this heading.
+  useLayoutEffect(() => {
+    if (shown || !folding.current) return;
+    folding.current = false;
+    if ((section.current?.getBoundingClientRect().top ?? 0) < 0) section.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [shown]);
   const current = versions.find((version) => version.id === versionId) ?? versions[0];
 
   useEffect(() => {
-    if (mode !== "pdf" || !current) return;
+    if (mode !== "pdf" || !current || !shown) return;
     const node = host.current;
     if (!node) return;
     let cancel = false;
@@ -101,7 +132,7 @@ export function BillText({
     };
   // The same PDF is not drawn again when the page refreshes around it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, current?.id]);
+  }, [mode, current?.id, shown]);
 
   if (!current) {
     return (
@@ -112,10 +143,18 @@ export function BillText({
     );
   }
 
+  const comments = annotations.filter((mark) => mark.note).length;
+  const marks = annotations.length - comments;
   return (
-    <section className="card" id="bill-text">
+    <section className="card" id="bill-text" ref={section}>
       <h2>Bill text</h2>
+      <div className={shown ? "text-dock lg-glass" : "text-dock"}>
+        {shown ? <a className="btn btn-ghost btn-sm" href="#bill-note"><NotebookPen size={15} />Notes</a> : null}
+        <button type="button" className="btn btn-sm" aria-expanded={shown} aria-controls="bill-text-body" onClick={toggleShown}>{shown ? "Hide text" : "Show text"}<ChevronDown className="fold-mark" size={15} /></button>
+      </div>
       <BillTextFetch billId={billId} due={due} last={last} stored numbered={numbered} nelisUrl={nelisUrl} />
+      {shown ? null : <p className="muted">{[pageLabel(current.pageCount), sentenceCase(current.kind), comments ? plural(comments, "comment") : "", marks ? plural(marks, "highlight") : ""].filter(Boolean).join(" · ")}</p>}
+      {shown ? <div className="text-fold" id="bill-text-body">
       <div className="bill-text-tools">
         <div className="segmented" role="group" aria-label="Bill text view">
           <button type="button" className={mode === "pdf" ? "on" : ""} onClick={() => setMode("pdf")}>PDF</button>
@@ -155,6 +194,7 @@ export function BillText({
           <div className="bill-pdf" ref={host} data-bill-pdf={current.id} />
         </>
       )}
+      </div> : null}
     </section>
   );
 }

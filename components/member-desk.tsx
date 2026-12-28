@@ -6,19 +6,34 @@ import { useRouter } from "next/navigation";
 import { useSave } from "@/components/toaster";
 import { addInteraction, saveLegislator } from "@/lib/actions";
 import { billHref, billLabel, formatDay, formatWhen } from "@/lib/format";
-import { RELATIONSHIPS, voteAgainst } from "@/lib/member";
+import { onSide, RELATIONSHIPS, SIDE_VIEWS, voteAgainst, type SideView } from "@/lib/member";
 import { BillTrailList } from "@/components/bill-trail-list";
-import { EmptyState, StatusPill } from "@/components/ui";
+import { EmptyState, PositionPill, StatusPill } from "@/components/ui";
 
 type Person = { id: string; name: string; relationship: string | null; staff_contact: string | null; notes: string | null };
-type Bill = { id: string; bill_number: string | null; bdr_number: string; title: string | null; status: string; role: string; on_list: boolean };
+type Bill = { id: string; bill_number: string | null; bdr_number: string; title: string | null; status: string; role: string; on_list: boolean; position: string | null; rec: string | null };
 type Vote = { id: string; taken_at: string | null; vote: string; bill_number: string | null; bdr_number: string; title: string | null; position: string | null };
 type Interaction = { id: string; happened_at: string; kind: string; summary: string; bill_number: string | null; bdr_number: string | null };
 
-export function MemberDesk({ person, bills, votes, interactions, children }: { children?: ReactNode; person: Person; bills: Bill[]; votes: Vote[]; interactions: Interaction[] }) {
+export function MemberDesk({ person, bills, votes, interactions, side: asked, children }: { children?: ReactNode; side: SideView; person: Person; bills: Bill[]; votes: Vote[]; interactions: Interaction[] }) {
   const router = useRouter();
   const report = useSave();
   const [tab, setTab] = useState<"bills" | "votes" | "contact">("bills");
+  const [side, setSide] = useState<SideView>(asked);
+  // The ticker at the top of the page links here with a side picked.
+  useEffect(() => {
+    setSide(asked);
+    if (asked === "All") return;
+    setTab("bills");
+    if (window.location.hash !== "#member-bills") return;
+    const timer = window.setTimeout(() => document.getElementById("member-bills")?.scrollIntoView({ block: "start" }), 60);
+    return () => window.clearTimeout(timer);
+  }, [asked]);
+  const shown = bills.filter((bill) => onSide(bill.position, side));
+  function pick(next: SideView) {
+    setSide(next);
+    window.history.replaceState(null, "", next === "All" ? window.location.pathname : `${window.location.pathname}?side=${next}`);
+  }
   const [relationship, setRelationship] = useState(person.relationship || "");
   const [staff, setStaff] = useState(person.staff_contact || "");
   const [notes, setNotes] = useState(person.notes || "");
@@ -70,7 +85,7 @@ export function MemberDesk({ person, bills, votes, interactions, children }: { c
         </section>
         {children}
       </aside>
-      <div className="detail-main">
+      <div className="detail-main" id="member-bills">
       <div className="segmented" role="tablist" aria-label="Member">
         <button type="button" className={tab === "bills" ? "on" : ""} onClick={() => setTab("bills")}>Bills <span className="count">{bills.length}</span></button>
         <button type="button" className={tab === "votes" ? "on" : ""} onClick={() => setTab("votes")}>Votes</button>
@@ -79,14 +94,20 @@ export function MemberDesk({ person, bills, votes, interactions, children }: { c
       {tab === "bills" ? (
         <section className="card flush">
           {bills.length === 0 ? <EmptyState title="No bills yet">Requests from this member show here.</EmptyState> : (
-            <BillTrailList label={person.name} className="trail-list wide-id">
+            <BillTrailList label={side === "All" ? person.name : `${person.name}, ${side}`} className="trail-list wide-id">
+              <div className="row wrap side-filter" role="group" aria-label="Filter by your position">
+                {SIDE_VIEWS.map((item) => (
+                  <button key={item} type="button" className={side === item ? "chip on" : "chip"} aria-pressed={side === item} onClick={() => pick(item)}>{item} <b>{bills.filter((bill) => onSide(bill.position, item)).length}</b></button>
+                ))}
+              </div>
+              {shown.length === 0 ? <p className="muted">None here yet. Set your position on a bill and it shows up.</p> : null}
               <ul className="list">
-                {bills.map((bill) => (
+                {shown.map((bill) => (
                   <li key={bill.id}>
                     <Link className="list-row" href={billHref(bill)}>
                       <span className="id">{billLabel(bill)}</span>
                       <span className="main-text"><strong>{bill.title || "Untitled"}</strong></span>
-                      <span className="end">{bill.on_list ? <span className="flag accent">On a list</span> : null}<StatusPill status={bill.status} /></span>
+                      <span className="end">{bill.on_list ? <span className="flag accent">On a list</span> : null}{bill.position ? <PositionPill value={bill.position} /> : bill.rec ? <span className="faint">Recommended {bill.rec}</span> : null}<StatusPill status={bill.status} /></span>
                     </Link>
                   </li>
                 ))}
