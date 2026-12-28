@@ -21,6 +21,12 @@ Member photos are the official portraits the Nevada Legislature posts on each me
 
 Photos are credited in the UI as "Photo: Nevada Legislature". They are used here to identify members in a private tracker for one user.
 
+## Outlet logos and labels
+
+Logos in the news feed are each outlet's own site icon and belong to the outlet. The server fetches them once and keeps a small copy. They are used only to show who published a story in a private tracker for one user.
+
+Lean labels are copied from Media Bias/Fact Check and AllSides. The list, with the rater for each outlet, is in `lib/news/outlets.ts`.
+
 ## Fonts and libraries
 
 - Geist Sans and Geist Mono, by Vercel, SIL Open Font License 1.1, bundled through the `geist` npm package.

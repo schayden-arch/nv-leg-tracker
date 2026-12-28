@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Newspaper, RefreshCw } from "lucide-react";
 import { Popover } from "@/components/popover";
 import { NEWS_LANDED } from "@/components/desk-filler";
@@ -9,17 +9,28 @@ import { EmptyState } from "@/components/ui";
 import { attachNewsToBill, dismissNewsLink, pinNewsLink } from "@/lib/news/actions";
 import { formatWhen, sentenceCase } from "@/lib/format";
 import { SENTIMENT_COLORS } from "@/lib/palette";
+import type { Lean } from "@/lib/news/outlets";
 import type { FeedCard } from "@/lib/news/read";
-import { shouldRefresh, visibleCards } from "@/lib/news/view";
+import { shouldRefresh, visibleCards, type OutletFilter } from "@/lib/news/view";
 
 const TYPES = ["news", "press_release", "op_ed", "social"] as const;
 const READ_KEY = "bill-desk-news-read";
 
-function Mark({ domain }: { domain: string | null }) {
-  const [off, setOff] = useState(false);
+const OUTLETS: Array<[OutletFilter, string]> = [["", "All outlets"], ["Local", "Local"], ["National", "National"], ["D", "Leans D"], ["R", "Leans R"], ["Center", "Center"]];
+const LEAN_COLORS: Record<Lean, string> = { D: "var(--dem)", R: "var(--rep)", Center: "#64748b" };
+
+/** The outlet's own logo. Its initial sits underneath and shows if no logo can be had. */
+function Mark({ domain, name }: { domain: string | null; name: string }) {
+  const [ready, setReady] = useState(false);
   const host = (domain || "").toLowerCase().replace(/^www\./, "");
-  if (!host || off) return <span className="favicon-fallback" aria-hidden="true">{(host || "N").slice(0, 1).toUpperCase()}</span>;
-  return <img className="favicon" alt="" src={`/favicons/${host}.svg`} onError={() => setOff(true)} />;
+  // The picture can finish before this page wakes up, so a finished one is checked by hand.
+  const seen = useCallback((image: HTMLImageElement | null) => { if (image?.complete && image.naturalWidth > 0) setReady(true); }, []);
+  return (
+    <span className="outlet-mark" aria-hidden="true">
+      {name.replace(/^the\s+|^@/i, "").slice(0, 1).toUpperCase() || "N"}
+      {host ? <img key={host} ref={seen} alt="" src={`/api/outlet-logo/${host}`} data-ready={ready ? "" : undefined} decoding="async" onLoad={() => setReady(true)} onError={() => setReady(false)} /> : null}
+    </span>
+  );
 }
 
 function AttachBill({ recordId, sourceName }: { recordId: string; sourceName: string }) {
@@ -59,6 +70,7 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
   const [type, setType] = useState("");
   const [source, setSource] = useState("");
   const [query, setQuery] = useState("");
+  const [outlet, setOutlet] = useState<OutletFilter>("");
   const [sentiment, setSentiment] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [readIds, setReadIds] = useState<string[]>([]);
@@ -123,8 +135,8 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
   const sentiments = useMemo(() => [...new Set(items.map((item) => item.sentiment).filter((item): item is string => Boolean(item)))], [items]);
   const sources = useMemo(() => [...new Set(items.map((item) => item.sourceName))].sort((a, b) => a.localeCompare(b)), [items]);
   const shown = useMemo(
-    () => visibleCards(items, { type, source, query, sentiment, unreadOnly, readIds }),
-    [items, type, source, query, sentiment, unreadOnly, readIds],
+    () => visibleCards(items, { type, source, query, sentiment, unreadOnly, readIds, outlet }),
+    [items, type, source, query, sentiment, unreadOnly, readIds, outlet],
   );
 
   return (
@@ -140,6 +152,9 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
         <select className="select" value={source} onChange={(event) => setSource(event.target.value)} aria-label="Source">
           <option value="">All sources</option>
           {sources.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <select className="select" value={outlet} onChange={(event) => setOutlet(event.target.value as OutletFilter)} aria-label="Outlet type">
+          {OUTLETS.map(([value, label]) => <option key={label} value={value}>{label}</option>)}
         </select>
         <button type="button" className={`chip ${unreadOnly ? "on" : ""}`} onClick={() => setUnreadOnly((value) => !value)}>Unread</button>
       </div>
@@ -163,9 +178,13 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
               <li key={item.id} className={`news-card${readIds.includes(item.id) ? " is-read" : ""}`}>
                 <div className="news-byline">
                   <div className="news-source">
-                    <Mark domain={item.domain} />
+                    <Mark domain={item.domain} name={item.sourceName} />
                     <span className="main-text">
-                      <strong>{item.sourceName}</strong>
+                      <span className="outlet-line">
+                        <strong>{item.sourceName}</strong>
+                        {item.outlet.scope ? <span className="tag">{item.outlet.scope}</span> : null}
+                        {item.outlet.lean ? <span className="pill" data-single-line title={item.outlet.leanNote || undefined} style={{ ["--c" as string]: LEAN_COLORS[item.outlet.lean] }}>{item.outlet.leanText}</span> : null}
+                      </span>
                       <small>{sentenceCase(item.sourceType)}{item.author ? ` · ${item.author}` : ""} · {formatWhen(item.publishedAt)}</small>
                     </span>
                   </div>
@@ -204,6 +223,9 @@ export function NewsFeed({ initial, billId, title = "Coverage" }: { initial: Fee
           })}
         </ul>
       )}
+      {shown.some((item) => item.outlet.lean) ? (
+        <p className="outlet-note">Lean labels are for the outlet, not the story. Ratings come from <a href="https://mediabiasfactcheck.com/" target="_blank" rel="noreferrer">Media Bias/Fact Check</a> and <a href="https://www.allsides.com/media-bias" target="_blank" rel="noreferrer">AllSides</a>.</p>
+      ) : null}
     </div>
   );
 }

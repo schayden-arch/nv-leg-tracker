@@ -2,6 +2,7 @@ import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { collapseWire } from "@/lib/news/dedupe";
 import { independentBoost, rankScore, type MatchKind } from "@/lib/news/rank";
+import { outletFor, type Outlet } from "@/lib/news/outlets";
 import { CONFIG } from "@/lib/news/sources";
 
 export type FeedCard = {
@@ -21,6 +22,7 @@ export type FeedCard = {
   match: string | null;
   recordId: string;
   alsoIn: string[];
+  outlet: Outlet;
 };
 
 const SOCIAL_SENTIMENT: Record<string, string> = { positive: "support", negative: "oppose", neutral: "neutral", mixed: "mixed" };
@@ -93,6 +95,7 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
       rank: rankOf({ publishedAt, weight: Number(row.source_weight), match, engagement: row.engagement, domain: row.source_domain, sourceName: row.source_name }, now),
       recordId: row.id,
       alsoIn: [],
+      outlet: outletFor(row.source_domain, row.source_name, row.source_type),
     });
   }
   for (const row of posts.rows) {
@@ -115,6 +118,7 @@ export async function newsFeed(options: { billId?: string; limit?: number } = {}
       rank: rankOf({ publishedAt, weight: CONFIG.settings.ingestDefaultWeight, match: options.billId ? "bill_number" : null, engagement, domain: "x.com", sourceName: row.author_handle ? `@${row.author_handle}` : "X" }, now),
       recordId: row.id,
       alsoIn: [],
+      outlet: outletFor("x.com", null, "social"),
     });
   }
   return collapseWire(cards).sort(byRank).slice(0, limit);

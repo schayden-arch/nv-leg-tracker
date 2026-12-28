@@ -1,6 +1,7 @@
 import { requirePerson } from "@/lib/auth";
 import { getPool } from "@/lib/db";
 import { runNewsFetch } from "@/lib/news/fetch";
+import { warmLogos } from "@/lib/news/logos";
 import { CONFIG } from "@/lib/news/sources";
 
 /**
@@ -36,5 +37,6 @@ export async function fillNews(options: Options = {}): Promise<{ ran: boolean; m
       [ROW, more ? 0 : CONFIG.settings.pollMinutes * 60],
     );
   }
+  if (!options.fetchImpl) await warmLogos().catch(() => 0);
   return { ran: true, more, feeds };
 }

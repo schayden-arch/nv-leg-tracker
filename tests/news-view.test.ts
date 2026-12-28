@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { shouldRefresh, visibleCards } from "@/lib/news/view";
 
@@ -23,18 +23,15 @@ describe("news feed view", () => {
     expect(shouldRefresh("prerender")).toBe(false);
   });
 
-  it("links every card, hides the rank, and uses local favicons", () => {
+  it("links every card, hides the rank, and asks only this app for logos", () => {
     const source = readFileSync("components/news-feed.tsx", "utf8");
     expect(source).not.toMatch(/google\.com/);
-    expect(source).toContain("/favicons/");
+    expect(source).toContain("/api/outlet-logo/");
     expect(source).toContain("Possible match");
     expect(source).toContain("Not this bill");
     expect(source).toContain("Attach to bill");
     expect(source).toContain("shouldRefresh(document.visibilityState)");
     expect(source).not.toMatch(/rank \{/);
     expect(source).toContain("item.url");
-    expect(existsSync("public/favicons/thenevadaindependent.com.svg")).toBe(true);
-    expect(existsSync("public/favicons/x.com.svg")).toBe(true);
-    expect(readFileSync("public/favicons/thenevadaindependent.com.svg", "utf8")).toContain("<svg");
   });
 });

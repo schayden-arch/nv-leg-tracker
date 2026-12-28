@@ -101,6 +101,19 @@ table.data th:first-child, table.data td:first-child { padding-left: 10px; }
 .stepper li.now { color: #fff; padding-inline: 11px; background: var(--accent); }
 .stepper { gap: 8px 18px; }
 
+/* Who is speaking. The logo's corner follows the page's other small tiles. */
+.outlet-mark { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; overflow: hidden; background: var(--fill-soft); color: var(--ink-2); font-size: 15px; font-weight: 680; }
+.outlet-mark::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(24, 28, 50, 0.1); }
+.outlet-mark img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 200ms ease; }
+.outlet-mark img[data-ready] { opacity: 1; }
+.outlet-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.outlet-line .tag { height: 21px; padding: 0 8px; font-size: 12px; }
+.outlet-line .pill { font-size: 12.5px; }
+.news-source { gap: 12px; }
+.news-head > .motion-refresh, .news-head > .motion-refresh:hover { padding-inline: 0; background: none; }
+.outlet-note { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); }
+.outlet-note a { text-decoration: underline; text-underline-offset: 3px; }
+
 /* Coins */
 a.card, .task-card, .board-card, .project-card, .person-card, .member-tile, .bill-card, .comment-card, .bulk-bar {
   --card-pad: 20px;
