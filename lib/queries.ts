@@ -1,4 +1,5 @@
 import { compareBills, type FilterBill } from "@/lib/bill-filters";
+import { recommendedPositions } from "@/lib/evaluations";
 import type { BillSpot } from "@/lib/bill-trail";
 import { requirePerson } from "@/lib/auth";
 import { BILL_ORDER_SQL } from "@/lib/constants";
@@ -23,6 +24,7 @@ export type ExplorerBill = {
   changed: string | null;
   priority: string | null;
   position: string | null;
+  rec: string | null;
   sponsorId: string | null;
   sponsor: string | null;
   party: string | null;
@@ -38,8 +40,8 @@ export type ExplorerBill = {
 
 export async function explorerBills(): Promise<ExplorerBill[]> {
   await requirePerson();
-  const result = await getPool().query<ExplorerBill>(
-    `select b.id, b.bdr_number as bdr, b.bill_number as num, b.title, b.requester, b.house,
+  const result = await getPool().query<ExplorerBill & { session: string | null }>(
+    `select b.id, b.session, b.bdr_number as bdr, b.bill_number as num, b.title, b.requester, b.house,
             b.requester_type as rtype, b.status, fn.value as fiscal, b.governor_agenda as gov, b.text_posted as text,
             b.date_requested::text as requested, b.last_checked::text as checked,
             (select max(changed_at)::text from status_history sh where sh.bill_id = b.id) as changed,
@@ -66,7 +68,8 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
      ) cm on true
      order by ${BILL_ORDER_SQL}`,
   );
-  return result.rows;
+  const recs = await recommendedPositions(result.rows.map((row) => ({ id: row.id, bill_number: row.num, title: row.title, session: row.session })));
+  return result.rows.map(({ session: _session, ...row }) => ({ ...row, rec: recs.get(row.id) ?? null }));
 }
 
 export async function insights() {

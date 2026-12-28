@@ -24,8 +24,9 @@ import { FILTER_DEBOUNCE_MS, visibleWindow } from "@/lib/window-rows";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
 type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
-const GROUP_NAMES: Record<string, string> = { tag: "issue", rtype: "requester", fiscal: "fiscal note" };
+const GROUP_NAMES: Record<string, string> = { tag: "issue", rtype: "requester", fiscal: "fiscal note", rec: "recommendation" };
 const POSITIONS = [...STORED_POSITIONS, UNSET];
+const RECOMMENDED = ["Support", "Oppose", "Watch", "Neutral"];
 const PRIORITIES = [...STORED_PRIORITIES, UNSET];
 
 function href(bill: ExplorerBill) {
@@ -132,6 +133,7 @@ export function BillsExplorer({
   const rows = useMemo(() => sortBills(applyFilters(live, filters), sort, dir), [live, filters, sort, dir]);
   const statusCounts = countBy(applyFilters(live, filters, "status"), "status");
   const partyCounts = countBy(applyFilters(live, filters, "party"), "party");
+  const recCounts = countBy(applyFilters(live, filters, "rec"), "rec");
   const tagCounts = countBy(applyFilters(live, filters, "tag"), "tag");
   const statusData = STATUS_ORDER.map((status) => ({ status, n: statusCounts.get(status) || 0 })).filter((item) => item.n);
   const partyData = [...partyCounts.entries()].map(([party, n]) => ({ party, n }));
@@ -236,7 +238,7 @@ export function BillsExplorer({
             {STATUS_ORDER.map((item) => <Check key={`sheet-${item}`} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
             <p className="faint">Group</p>
             <select className="select" aria-label="Group" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
+              {(["none", "status", "party", "house", "committee", "priority", "position", "rec", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
             </select>
             <div className="segmented">
               <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
@@ -277,7 +279,7 @@ export function BillsExplorer({
           <label className="field">
             <span className="sr">Group</span>
             <select className="select" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-              {(["none", "status", "party", "house", "committee", "priority", "position", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
+              {(["none", "status", "party", "house", "committee", "priority", "position", "rec", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
             </select>
           </label>
           <div className="segmented spacer-left">
@@ -287,6 +289,14 @@ export function BillsExplorer({
             <button type="button" className={view === "timeline" ? "on" : ""} onClick={() => chooseView("timeline")}><GanttChart size={14} />Timeline</button>
           </div>
         </div>
+      </div>
+      <div className="row wrap rec-filter" role="group" aria-label="Filter by recommended position">
+        <span className="muted">Recommended</span>
+        {RECOMMENDED.map((item) => (
+          <button key={item} type="button" className={filters.rec.includes(item) ? "chip on" : "chip"} aria-pressed={filters.rec.includes(item)} onClick={() => toggle("rec", item)}>
+            <StatusDot status={item} color={POSITION_COLORS[item]} />{item} <b>{(recCounts.get(item) || 0).toLocaleString()}</b>
+          </button>
+        ))}
       </div>
       <div className="row wrap view-save">
         <TagFilter tags={watchlists} value={filters.list} all="" onChange={(id) => update({ ...filters, list: id })} />

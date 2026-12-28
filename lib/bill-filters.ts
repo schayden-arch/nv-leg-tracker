@@ -16,6 +16,8 @@ export type FilterBill = {
   checked?: string | null;
   priority: string | null;
   position: string | null;
+  /** The recommended position. Never the owner's own. */
+  rec?: string | null;
   sponsorId: string | null;
   sponsor: string | null;
   party: string | null;
@@ -27,7 +29,7 @@ export type FilterBill = {
   hearings?: string[];
 };
 
-export const MULTI_KEYS = ["status", "party", "sponsor", "tag", "house", "committee", "priority", "position", "fiscal", "rtype"] as const;
+export const MULTI_KEYS = ["status", "party", "sponsor", "tag", "house", "committee", "priority", "position", "rec", "fiscal", "rtype"] as const;
 export type MultiKey = (typeof MULTI_KEYS)[number];
 export type BillFilters = Record<MultiKey, string[]> & { q: string; gov: string; list: string };
 export type FilterKey = MultiKey | "q" | "gov" | "list";
@@ -36,7 +38,7 @@ export const NO_SPONSOR = "No member sponsor";
 export const UNSET = "Unset";
 
 export function emptyFilters(): BillFilters {
-  return { q: "", gov: "", list: "", status: [], party: [], sponsor: [], tag: [], house: [], committee: [], priority: [], position: [], fiscal: [], rtype: [] };
+  return { q: "", gov: "", list: "", status: [], party: [], sponsor: [], tag: [], house: [], committee: [], priority: [], position: [], rec: [], fiscal: [], rtype: [] };
 }
 
 export function partyOf(bill: FilterBill): string {
@@ -66,6 +68,7 @@ export function valueOf(bill: FilterBill, key: MultiKey): string | string[] {
     case "committee": return bill.committeeId || "None";
     case "priority": return bill.priority || UNSET;
     case "position": return bill.position || UNSET;
+    case "rec": return bill.rec || UNSET;
     case "fiscal": return bill.fiscal || "Unknown";
     case "rtype": return bill.rtype || "Unknown";
   }
@@ -204,7 +207,7 @@ export function parseExplorerView(params: URLSearchParams | Record<string, strin
     return Array.isArray(value) ? value[0] || "" : value || "";
   };
   const sorts: SortKey[] = ["number", "title", "status", "sponsor", "committee", "requested", "changed", "hearing", "priority", "position"];
-  const groups: GroupKey[] = ["none", "status", "party", "house", "committee", "priority", "position", "stage", "fiscal", "rtype", "tag", "sponsor"];
+  const groups: GroupKey[] = ["none", "status", "party", "house", "committee", "priority", "position", "rec", "stage", "fiscal", "rtype", "tag", "sponsor"];
   const view = VIEWS.includes(get("view") as ExplorerView) ? get("view") as ExplorerView : "table";
   const sort = sorts.includes(get("sort") as SortKey) ? get("sort") as SortKey : "number";
   const dir = get("dir") === "desc" ? "desc" : "asc";
@@ -217,7 +220,7 @@ export function sortBills<T extends FilterBill>(bills: T[], key: SortKey, dir: S
   return dir === "desc" ? sorted.reverse() : sorted;
 }
 
-export type GroupKey = "none" | "status" | "party" | "house" | "committee" | "priority" | "position" | "stage" | "fiscal" | "rtype" | "tag" | "sponsor";
+export type GroupKey = "none" | "status" | "party" | "house" | "committee" | "priority" | "position" | "rec" | "stage" | "fiscal" | "rtype" | "tag" | "sponsor";
 
 export function groupBills<T extends FilterBill>(bills: T[], key: GroupKey, labels: Record<string, string> = {}): Array<{ key: string; label: string; rows: T[] }> {
   if (key === "none") return [{ key: "all", label: "All", rows: bills }];
@@ -231,7 +234,7 @@ export function groupBills<T extends FilterBill>(bills: T[], key: GroupKey, labe
       groups.set(item, list);
     }
   }
-  const order = key === "status" ? [...STATUS_ORDER] as string[] : key === "priority" ? ["High", "Medium", "Low", "None", UNSET] : key === "position" ? ["Support", "Oppose", "Watch", "Undecided", "Neutral", UNSET] : null;
+  const order = key === "status" ? [...STATUS_ORDER] as string[] : key === "priority" ? ["High", "Medium", "Low", "None", UNSET] : key === "position" || key === "rec" ? ["Support", "Oppose", "Watch", "Undecided", "Neutral", UNSET] : null;
   const entries = [...groups.entries()];
   entries.sort((a, b) => {
     if (order) return (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99);

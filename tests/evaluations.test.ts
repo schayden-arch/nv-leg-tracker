@@ -50,6 +50,11 @@ describe("recommended position", () => {
     expect(await run({ bill: "AB13", ...npri })).toMatchObject({ ok: true });
     expect(await getEvaluation({ id, bill_number: "AB13", title: "Test", session: "84" })).toMatchObject({ aiPosition: "Support", why: "Because.", pointsFor: ["One"], npriPosition: "Oppose" });
     expect((await getPool().query("select position from bill_stances where bill_id = $1", [id])).rows[0].position).toBe("Watch");
+    const { explorerBills } = await import("@/lib/queries");
+    const plain = (await getPool().query("insert into bills (bdr_number, status, title) values ('9 99', 'BDR', 'Limits the maximum rate of interest that may be charged for certain loans.') returning id")).rows[0].id;
+    const recs = new Map((await explorerBills()).map((row) => [row.id, [row.rec, row.position]]));
+    expect(recs.get(id)).toEqual(["Oppose", "Watch"]); // Nevada Policy leads, and the owner's own stays apart.
+    expect(recs.get(plain)).toEqual(["Oppose", null]);
   });
 });
 

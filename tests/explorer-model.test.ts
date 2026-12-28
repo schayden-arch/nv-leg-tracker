@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardColumns, boardGroup, boardValue, compareBills, nextHearing, parseExplorerView, type FilterBill } from "../lib/bill-filters";
+import { applyFilters, boardColumns, boardGroup, boardValue, compareBills, nextHearing, filtersToQuery, parseExplorerView, parseFilters, type FilterBill } from "../lib/bill-filters";
 
 function bill(patch: Partial<FilterBill> = {}): FilterBill {
   return {
@@ -33,5 +33,14 @@ describe("bills explorer model", () => {
     const parsed = parseExplorerView(new URLSearchParams("view=kanban&sort=hearing&dir=desc&group=stage"));
     expect(parsed).toEqual({ view: "kanban", sort: "hearing", dir: "desc", group: "stage" });
     expect(parseExplorerView({ view: "nope", sort: "nope" }).view).toBe("table");
+  });
+
+  it("filters by the recommended position apart from the owner's own", () => {
+    const rows = [bill({ id: "a", rec: "Oppose" }), bill({ id: "b", rec: "Support", position: "Oppose" }), bill({ id: "c", rec: "Watch" })];
+    const ids = (query: string) => applyFilters(rows, parseFilters(new URLSearchParams(query))).map((row) => row.id);
+    expect(ids("rec=Oppose")).toEqual(["a"]);
+    expect(ids("rec=Oppose,Support")).toEqual(["a", "b"]);
+    expect(ids("position=Oppose")).toEqual(["b"]);
+    expect(filtersToQuery(parseFilters(new URLSearchParams("rec=Oppose")))).toBe("rec=Oppose");
   });
 });

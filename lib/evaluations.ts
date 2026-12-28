@@ -1,9 +1,9 @@
 import { requirePerson } from "@/lib/auth";
 import { parseBillNumber } from "@/lib/bill-text/parse";
 import { getPool } from "@/lib/db";
-import { firstRead, withFirstRead } from "@/lib/first-read";
+import { firstRead, withFirstRead, type ReadableBill } from "@/lib/first-read";
 import { humanFieldsIn } from "@/lib/human";
-import { npriPage, type Evaluation } from "@/lib/recommend";
+import { npriPage, recommend, type Evaluation, type Lean } from "@/lib/recommend";
 
 const LEANS = ["Support", "Oppose", "Watch", "Neutral"];
 const SESSION = "84th2027";
@@ -74,24 +74,32 @@ export async function ingestEvaluations(body: unknown): Promise<{ ok: boolean; s
   return { ok: results.every((row) => row.ok), saved: results.filter((row) => row.ok).length, results };
 }
 
-async function stored(billId: string): Promise<Evaluation | null> {
+/** Saved reviews by bill id. All of them when no id is given. */
+async function stored(billId: string | null): Promise<Map<string, Evaluation>> {
   try {
-    const result = await getPool().query(
-      `select ai_position as "aiPosition", confidence, based_on as "basedOn", why, points_for as "pointsFor", points_against as "pointsAgainst",
+    const result = await getPool().query<Evaluation & { billId: string }>(
+      `select bill_id as "billId", ai_position as "aiPosition", confidence, based_on as "basedOn", why, points_for as "pointsFor", points_against as "pointsAgainst",
               npri_position as "npriPosition", npri_url as "npriUrl", npri_note as "npriNote",
               to_char(evaluated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "evaluatedAt"
-       from bill_evaluations where bill_id = $1`,
+       from bill_evaluations where $1::uuid is null or bill_id = $1::uuid`,
       [billId],
     );
-    return (result.rows[0] as Evaluation | undefined) ?? null;
+    return new Map(result.rows.map(({ billId: id, ...row }) => [id, row]));
   } catch (error) {
-    if ((error as { code?: string }).code === "42P01") return null; // Not migrated yet.
+    if ((error as { code?: string }).code === "42P01") return new Map(); // Not migrated yet.
     throw error;
   }
 }
 
 /** Every bill gets one. The daily review and Nevada Policy improve it, and neither has to run first. */
-export async function getEvaluation(bill: { id: string; bill_number: string | null; title: string | null; session?: string | number | null }): Promise<Evaluation> {
+export async function getEvaluation(bill: ReadableBill & { id: string }): Promise<Evaluation> {
   await requirePerson();
-  return withFirstRead(firstRead(bill), await stored(bill.id));
+  return withFirstRead(firstRead(bill), (await stored(bill.id)).get(bill.id) ?? null);
+}
+
+/** The recommended position for a whole list, worked out the same way as on each bill's page. */
+export async function recommendedPositions(bills: Array<ReadableBill & { id: string }>): Promise<Map<string, Lean | null>> {
+  await requirePerson();
+  const saved = await stored(null);
+  return new Map(bills.map((bill) => [bill.id, recommend(withFirstRead(firstRead(bill), saved.get(bill.id) ?? null))?.position ?? null]));
 }

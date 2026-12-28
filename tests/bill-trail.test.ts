@@ -10,6 +10,7 @@ describe("bill trail", () => {
     expect(trailLabel({ ...emptyFilters(), tag: ["Education"], status: ["Prefiled"] })).toBe("Education, Prefiled");
     expect(trailLabel({ ...emptyFilters(), tag: ["Education", "Labor"], status: ["Prefiled"] })).toBe("Education and 2 more");
     expect(trailLabel({ ...emptyFilters(), committee: ["c1"] }, { c1: "Assembly Judiciary" })).toBe("Assembly Judiciary");
+    expect(trailLabel({ ...emptyFilters(), rec: ["Oppose"] })).toBe("Recommended Oppose");
     expect(trailLabel({ ...emptyFilters(), list: "w" }, {}, "Clinics")).toBe("Clinics");
   });
   it("finds the neighbors and stops at both ends", () => {

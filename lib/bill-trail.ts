@@ -16,6 +16,7 @@ export function trailLabel(filters: BillFilters, names: Record<string, string> =
     ...filters.party,
     ...filters.house,
     ...filters.position.map((item) => (item === "Unset" ? "No position" : item)),
+    ...filters.rec.map((item) => `Recommended ${item}`),
     ...filters.priority.map((item) => (item === "Unset" ? "No priority" : `${item} priority`)),
     ...filters.fiscal.map((item) => `Fiscal ${item}`),
     ...filters.rtype,
