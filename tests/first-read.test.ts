@@ -49,11 +49,12 @@ describe("first read", () => {
     expect(readTitle("Revises provisions relating to the Public Employees' Retirement System.").why).toContain("government");
   });
 
-  it("shows what Nevada Policy wrote on an issue without calling it a position on the bill", () => {
+  it("shows where Nevada Policy's record points without calling it a position on the bill", () => {
     const read = firstRead(bill("SB31", "Revises provisions relating to trade practices."));
-    expect(read.issue?.url).toMatch(/^https:\/\/nevadapolicy\.org\//);
+    expect(read.forecast).toMatchObject({ issue: "price-controls", lean: "Oppose" });
     expect(read.npriPosition).toBeNull();
     expect(recommend(read)?.from).toBe("ai");
+    expect(firstRead(bill("SB31", "Test", "85")).forecast).toBeNull();
   });
 
   it("lets a better review and Nevada Policy replace it, but not a title over a digest", () => {

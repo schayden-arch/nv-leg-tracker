@@ -24,9 +24,10 @@ import { FILTER_DEBOUNCE_MS, visibleWindow } from "@/lib/window-rows";
 import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-actions";
 
 type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
-const GROUP_NAMES: Record<string, string> = { tag: "issue", rtype: "requester", fiscal: "fiscal note", rec: "recommendation" };
+const GROUP_NAMES: Record<string, string> = { tag: "issue", rtype: "requester", fiscal: "fiscal note", rec: "recommendation", past: "earlier version" };
 const POSITIONS = [...STORED_POSITIONS, UNSET];
 const RECOMMENDED = ["Support", "Oppose", "Watch", "Neutral"];
+const PAST_KINDS = ["Filed again", "Reworked", "Updates a law"];
 const PRIORITIES = [...STORED_PRIORITIES, UNSET];
 
 function href(bill: ExplorerBill) {
@@ -134,6 +135,7 @@ export function BillsExplorer({
   const statusCounts = countBy(applyFilters(live, filters, "status"), "status");
   const partyCounts = countBy(applyFilters(live, filters, "party"), "party");
   const recCounts = countBy(applyFilters(live, filters, "rec"), "rec");
+  const pastCounts = countBy(applyFilters(live, filters, "past"), "past");
   const tagCounts = countBy(applyFilters(live, filters, "tag"), "tag");
   const statusData = STATUS_ORDER.map((status) => ({ status, n: statusCounts.get(status) || 0 })).filter((item) => item.n);
   const partyData = [...partyCounts.entries()].map(([party, n]) => ({ party, n }));
@@ -238,7 +240,7 @@ export function BillsExplorer({
             {STATUS_ORDER.map((item) => <Check key={`sheet-${item}`} label={item} checked={filters.status.includes(item)} onChange={() => toggle("status", item)} />)}
             <p className="faint">Group</p>
             <select className="select" aria-label="Group" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-              {(["none", "status", "party", "house", "committee", "priority", "position", "rec", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
+              {(["none", "status", "party", "house", "committee", "priority", "position", "rec", "past", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
             </select>
             <div className="segmented">
               <button type="button" className={view === "table" ? "on" : ""} onClick={() => chooseView("table")}><Table2 size={14} />Table</button>
@@ -279,7 +281,7 @@ export function BillsExplorer({
           <label className="field">
             <span className="sr">Group</span>
             <select className="select" value={group} onChange={(event) => { const next = event.target.value as GroupKey; setGroup(next); write(filters, view, sort, dir, next); }}>
-              {(["none", "status", "party", "house", "committee", "priority", "position", "rec", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
+              {(["none", "status", "party", "house", "committee", "priority", "position", "rec", "past", "fiscal", "rtype", "tag", "sponsor"] as GroupKey[]).map((item) => <option key={item} value={item}>{item === "none" ? "No grouping" : `Group by ${GROUP_NAMES[item] || item}`}</option>)}
             </select>
           </label>
           <div className="segmented spacer-left">
@@ -295,6 +297,14 @@ export function BillsExplorer({
         {RECOMMENDED.map((item) => (
           <button key={item} type="button" className={filters.rec.includes(item) ? "chip on" : "chip"} aria-pressed={filters.rec.includes(item)} onClick={() => toggle("rec", item)}>
             <StatusDot status={item} color={POSITION_COLORS[item]} />{item} <b>{(recCounts.get(item) || 0).toLocaleString()}</b>
+          </button>
+        ))}
+      </div>
+      <div className="row wrap rec-filter" role="group" aria-label="Filter by earlier version">
+        <span className="muted">Past sessions</span>
+        {PAST_KINDS.map((item) => (
+          <button key={item} type="button" className={filters.past.includes(item) ? "chip on" : "chip"} aria-pressed={filters.past.includes(item)} onClick={() => toggle("past", item)}>
+            {item} <b>{(pastCounts.get(item) || 0).toLocaleString()}</b>
           </button>
         ))}
       </div>
@@ -507,7 +517,7 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
           return (
             <li key={bill.id} data-row={bill.id} data-bill={href(bill)} className="card bill-card">
               <a className="bill-card-number" href={href(bill)}>{card.number}</a>
-              <p className="bill-card-title">{card.title}</p>
+              <p className="bill-card-title">{card.title}{bill.pastFrom ? <small className="past-tag">{bill.past}, {bill.pastFrom}</small> : null}</p>
               <p className="bill-card-status"><StatusPill status={card.status} /></p>
               <p className="bill-card-hearing">{nextHearing(bill) ? `Next hearing ${card.nextHearing}` : "No hearing set"}</p>
               {position ? <p className="bill-card-position">{position}</p> : null}
@@ -535,7 +545,7 @@ function BillTable({ rows, group, labels, sort, dir, selected, onSort, onToggle,
               <tr key={line.key} data-row={line.key} data-bill={href(line.bill)}>
                 <td className="check-cell"><input type="checkbox" aria-label={`Select ${billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}`} checked={selected.includes(line.bill.id)} onChange={() => onToggle(line.bill.id)} /></td>
                 <td className="num"><a className="row-link" href={href(line.bill)}>{billLabel({ bill_number: line.bill.num, bdr_number: line.bill.bdr })}</a></td>
-                <td>{line.bill.title || "Untitled"}</td>
+                <td>{line.bill.title || "Untitled"}{line.bill.pastFrom ? <small className="past-tag">{line.bill.past}, {line.bill.pastFrom}</small> : null}</td>
                 <td><StatusPill status={line.bill.status} /></td>
                 <td>{line.bill.sponsor ? <span className="row"><Avatar id={line.bill.sponsorId} name={line.bill.sponsor} party={line.bill.party} hasPhoto={line.bill.photo} size="sm" /><span>{line.bill.sponsor}</span></span> : null}</td>
                 <td>{line.bill.committee}</td>

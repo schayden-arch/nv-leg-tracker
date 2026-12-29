@@ -29,7 +29,7 @@ export const PROJECTS: SuiteProject[] = [
     summary: "Bills, hearings, members and votes for the 2027 Nevada Legislature.",
     href: "/desk",
     image: "tahoe",
-    routes: ["desk", "bills", "calendar", "changes", "inbox", "legislators", "committees", "tasks", "projects", "pages", "news", "hearings", "offline"],
+    routes: ["desk", "bills", "calendar", "changes", "inbox", "legislators", "committees", "tasks", "projects", "pages", "news", "playbook", "carryovers", "hearings", "offline"],
   },
 ];
 

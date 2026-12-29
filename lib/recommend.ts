@@ -1,3 +1,5 @@
+import type { Forecast } from "@/lib/nevada-policy";
+
 export type Lean = "Support" | "Oppose" | "Watch" | "Neutral";
 
 export type Evaluation = {
@@ -11,8 +13,8 @@ export type Evaluation = {
   npriPosition: "Support" | "Oppose" | "Neutral" | null;
   npriUrl: string | null;
   npriNote: string | null;
-  /** What Nevada Policy has written on the issue. It is not a position on this bill, so it never leads. */
-  issue?: { text: string; url: string } | null;
+  /** Where Nevada Policy's record points. It is not a position on this bill, and it is never called one. */
+  forecast?: Forecast | null;
   /** Null when the read came straight from the title, which has no date of its own. */
   evaluatedAt: string | null;
 };

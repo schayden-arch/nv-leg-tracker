@@ -7,6 +7,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/desk", label: "Dashboard", icon: "layout" },
       { href: "/bills", label: "Bills", icon: "scroll" },
+      { href: "/carryovers", label: "Carryovers", icon: "return" },
       { href: "/calendar", label: "Calendar", icon: "calendar" },
       { href: "/changes", label: "What changed", icon: "history" },
       { href: "/inbox", label: "Inbox", icon: "bell" },
@@ -25,6 +26,7 @@ export const NAV: NavGroup[] = [
       { href: "/tasks", label: "My tasks", icon: "check" },
       { href: "/projects", label: "Projects", icon: "folder" },
       { href: "/news", label: "News", icon: "news" },
+      { href: "/playbook", label: "Policy playbook", icon: "pages" },
     ],
   },
 ];
@@ -50,6 +52,8 @@ const SECTIONS: Record<string, { label: string; href: string }> = {
   projects: { label: "Projects", href: "/projects" },
   pages: { label: "Projects", href: "/projects" },
   news: { label: "News", href: "/news" },
+  carryovers: { label: "Carryovers", href: "/carryovers" },
+  playbook: { label: "Policy playbook", href: "/playbook" },
   hearings: { label: "Calendar", href: "/calendar" },
   offline: { label: "Hearing day", href: "/offline" },
 };

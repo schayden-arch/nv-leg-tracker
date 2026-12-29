@@ -148,7 +148,22 @@ Send `npri_position` (Support, Oppose or Neutral) only when Nevada Policy, forme
 
 When Nevada Policy supports or opposes a bill, that is the position the desk recommends. The AI position is recommended only when Nevada Policy has none or is neutral.
 
-Every bill already shows a recommendation without this endpoint. Bills filed by December 28, 2026 were each read from the official digest (`data/first-reads.json`), and every other request gets a first look from its title (`lib/title-read.ts`). A saved review replaces that first read, except that a review marked `title` does not replace a read of the digest. So the useful work here is new bills and new versions, read from the text.
+Every bill already shows a recommendation without this endpoint. Bills filed by December 28, 2026 were each read from the official digest and weighed against Nevada Policy's record (`data/first-reads.json`). Every other request gets a first look from its title, the record on that subject and who asked for it (`lib/first-read.ts`). A saved review replaces that first read, except that a review marked `title` does not replace a read of the digest. So the useful work here is new bills and new versions, read from the text.
+
+### How to decide `ai_position`
+
+The owner's view almost always matches Nevada Policy, so judge each bill the way it would. `data/nevada-policy.json` holds its view, what it backs, what it fights and its past bills for every subject, each with a link. The app shows the same thing at `/playbook`.
+
+1. Match the bill to a subject in that file and to the closest past bill. If a past bill did the same thing, take the same side with High confidence and name that bill and its year in `why`.
+2. With no close match, ask these in order. Does it widen or narrow what people and businesses may do? Did government cause the problem it wants to fix? Is it lower cost for everyone, or a deal for a few? Does it open or close public records, meetings and money? Is the money one time or permanent?
+3. Pro market is not the same as pro business. Nevada Policy opposes film credits, targeted abatements, stadium money and grants to named groups even when a business gains.
+4. New taxes, fees, licenses, mandates on employers, price or rent limits, coverage mandates and wider public bargaining are Oppose. Lower fees, fewer licenses, license compacts, school choice, open government, limits on agency rules and freer building are Support.
+5. A bill that does some of each is Watch, with the part to split out named in `why`. Pure housekeeping is Neutral.
+6. Read the amendment before keeping an old side. Nevada Policy moves when a bill changes.
+
+7. Check whether the bill was tried before. `data/past-bills.json` has the earlier versions found by December 29, 2026, with votes and outcomes. For a newer bill, search its title in the 2025 and 2023 bill lists on NELIS. If it matches, say so in `why` with the old number, the year, the floor votes and how it ended.
+
+A past position is context, not a position on a 2027 bill. Put it in `why`, never in `npri_position`.
 
 ## Social posts
 

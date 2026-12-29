@@ -11,6 +11,7 @@ export const MOTION_ICONS = [
   "check",
   "folder",
   "news",
+  "return",
   "pages",
   "star",
   "settings",
@@ -70,6 +71,13 @@ function Glyph({ name }: { name: MotionIconName }) {
           <path className={stroke()} d="M5.2 12a6.8 6.8 0 1 0 2-4.8" />
           <path className={stroke()} d="M5 4.8v3.4h3.4" />
           <path className={accent("mi-sweep")} d="M12 12V8.4" />
+        </>
+      );
+    case "return":
+      return (
+        <>
+          <path className={stroke()} d="M6 9.4h8.2a4.4 4.4 0 0 1 0 8.8H9.4" />
+          <path className={accent("mi-sweep")} d="M9.4 5.8 5.8 9.4l3.6 3.6" />
         </>
       );
     case "bell":

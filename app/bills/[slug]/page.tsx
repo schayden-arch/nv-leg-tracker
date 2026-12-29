@@ -11,11 +11,13 @@ import { NewsFeed } from "@/components/news-feed";
 import { RecordCrumb } from "@/components/record-crumb";
 import { StatusPill } from "@/components/ui";
 import { billHref, billLabel, billSlug, billTextHref, formatDay, formatWhen, sentenceCase, stepperState } from "@/lib/format";
+import { earlierVersions, KIND_LABEL } from "@/lib/past-bills";
+import { EarlierVersions } from "@/components/earlier-versions";
 import { Recommendation } from "@/components/recommendation";
 import { getEvaluation } from "@/lib/evaluations";
 import { textCheck } from "@/lib/bill-text/auto";
 import { newsFeed } from "@/lib/news/read";
-import { billSpot, getBill } from "@/lib/queries";
+import { memberNames, billSpot, getBill } from "@/lib/queries";
 import { fileStore } from "@/lib/storage";
 import { getDocument, listTasks } from "@/lib/workspace";
 
@@ -51,6 +53,8 @@ export default async function BillPage({ params, searchParams }: { params: Promi
     textCheck(bill.id),
     getEvaluation(bill),
   ]);
+  const earlier = earlierVersions(bill);
+  const roster = earlier ? await memberNames() : [];
   const stepper = stepperState(bill.status, data.history.map((row) => row.status as string));
   const committee = data.committees.find((item) => item.is_current) || null;
   return (
@@ -71,6 +75,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
           {committee ? <span className="pill">{committee.name}</span> : null}
           <span className="pill">Fiscal {bill.fiscal_value || "Unknown"}</span>
           {bill.text_posted ? <span className="pill">Text posted</span> : null}
+          {earlier ? <a className="pill" href="#earlier">{KIND_LABEL[earlier.kind]}, {earlier.past[0].bill} of {earlier.past[0].year}</a> : null}
           {bill.governor_agenda ? <span className="pill">Governor agenda</span> : null}
           {stepper.terminal ? <span className="pill terminal">{stepper.terminal}</span> : null}
         </div>
@@ -96,6 +101,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
             <div className="row wrap">{data.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
             <Recommendation billId={bill.id} evaluation={evaluation} mine={bill.position} />
           </section>
+          <EarlierVersions earlier={earlier} roster={roster} />
           <BillText key={`text-${bill.id}`} name={label} due={check.due} last={check.last} numbered={Boolean(bill.bill_number)} nelisUrl={bill.nelis_link || null} billId={String(bill.id)} versions={data.texts} annotations={data.annotations} query={query.q || ""} initialView={query.view === "pdf" ? "pdf" : "text"} />
           <section className="card" id="bill-note" tabIndex={-1}>
             <h2>Notes</h2>

@@ -18,6 +18,9 @@ export type FilterBill = {
   position: string | null;
   /** The recommended position. Never the owner's own. */
   rec?: string | null;
+  /** How it relates to a bill from an earlier session, and which one. */
+  past?: string | null;
+  pastFrom?: string | null;
   sponsorId: string | null;
   sponsor: string | null;
   party: string | null;
@@ -29,16 +32,17 @@ export type FilterBill = {
   hearings?: string[];
 };
 
-export const MULTI_KEYS = ["status", "party", "sponsor", "tag", "house", "committee", "priority", "position", "rec", "fiscal", "rtype"] as const;
+export const MULTI_KEYS = ["status", "party", "sponsor", "tag", "house", "committee", "priority", "position", "rec", "past", "fiscal", "rtype"] as const;
 export type MultiKey = (typeof MULTI_KEYS)[number];
 export type BillFilters = Record<MultiKey, string[]> & { q: string; gov: string; list: string };
 export type FilterKey = MultiKey | "q" | "gov" | "list";
 
 export const NO_SPONSOR = "No member sponsor";
 export const UNSET = "Unset";
+export const NEW_BILL = "No earlier version found";
 
 export function emptyFilters(): BillFilters {
-  return { q: "", gov: "", list: "", status: [], party: [], sponsor: [], tag: [], house: [], committee: [], priority: [], position: [], rec: [], fiscal: [], rtype: [] };
+  return { q: "", gov: "", list: "", status: [], party: [], sponsor: [], tag: [], house: [], committee: [], priority: [], position: [], rec: [], past: [], fiscal: [], rtype: [] };
 }
 
 export function partyOf(bill: FilterBill): string {
@@ -69,6 +73,7 @@ export function valueOf(bill: FilterBill, key: MultiKey): string | string[] {
     case "priority": return bill.priority || UNSET;
     case "position": return bill.position || UNSET;
     case "rec": return bill.rec || UNSET;
+    case "past": return bill.past || NEW_BILL;
     case "fiscal": return bill.fiscal || "Unknown";
     case "rtype": return bill.rtype || "Unknown";
   }
@@ -207,7 +212,7 @@ export function parseExplorerView(params: URLSearchParams | Record<string, strin
     return Array.isArray(value) ? value[0] || "" : value || "";
   };
   const sorts: SortKey[] = ["number", "title", "status", "sponsor", "committee", "requested", "changed", "hearing", "priority", "position"];
-  const groups: GroupKey[] = ["none", "status", "party", "house", "committee", "priority", "position", "rec", "stage", "fiscal", "rtype", "tag", "sponsor"];
+  const groups: GroupKey[] = ["none", "status", "party", "house", "committee", "priority", "position", "rec", "past", "stage", "fiscal", "rtype", "tag", "sponsor"];
   const view = VIEWS.includes(get("view") as ExplorerView) ? get("view") as ExplorerView : "table";
   const sort = sorts.includes(get("sort") as SortKey) ? get("sort") as SortKey : "number";
   const dir = get("dir") === "desc" ? "desc" : "asc";
@@ -220,7 +225,7 @@ export function sortBills<T extends FilterBill>(bills: T[], key: SortKey, dir: S
   return dir === "desc" ? sorted.reverse() : sorted;
 }
 
-export type GroupKey = "none" | "status" | "party" | "house" | "committee" | "priority" | "position" | "rec" | "stage" | "fiscal" | "rtype" | "tag" | "sponsor";
+export type GroupKey = "none" | "status" | "party" | "house" | "committee" | "priority" | "position" | "rec" | "past" | "stage" | "fiscal" | "rtype" | "tag" | "sponsor";
 
 export function groupBills<T extends FilterBill>(bills: T[], key: GroupKey, labels: Record<string, string> = {}): Array<{ key: string; label: string; rows: T[] }> {
   if (key === "none") return [{ key: "all", label: "All", rows: bills }];

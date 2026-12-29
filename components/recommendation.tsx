@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { useSave } from "@/components/toaster";
 import { PositionPill } from "@/components/ui";
 import { setStanceField } from "@/lib/actions";
 import { formatDay } from "@/lib/format";
+import type { Forecast } from "@/lib/nevada-policy";
 import { recommend, type Evaluation } from "@/lib/recommend";
 
 const BASIS = {
@@ -14,6 +16,25 @@ const BASIS = {
   digest: "Read from the official digest of the bill as filed",
   title: "Only the title is out, so this is a first look that will firm up when the text posts",
 };
+
+/** Its past, in its own column of facts. Nothing here says Nevada Policy took a side on this bill. */
+function PolicyRecord({ forecast }: { forecast: Forecast }) {
+  return (
+    <section className="recommend-record">
+      <h4>Nevada Policy on {forecast.name}</h4>
+      <p>{forecast.view} <a href={forecast.url} target="_blank" rel="noreferrer">Read it</a></p>
+      {forecast.lean ? null : <p><b>It would back:</b> {forecast.supports}. <b>It would fight:</b> {forecast.opposes}.</p>}
+      {forecast.past.length ? (
+        <ul>
+          {forecast.past.map((past) => (
+            <li key={`${past.bill}${past.year}`}>{past.side === "Support" ? "Backed" : "Fought"} <a href={past.url} target="_blank" rel="noreferrer">{past.bill} in {past.year}</a>, {past.about}</li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="faint">This is its record on the subject, not a position on this bill. <Link href={`/playbook#${forecast.issue}`}>See the playbook</Link></p>
+    </section>
+  );
+}
 
 export function Recommendation({ billId, evaluation, mine }: { billId: string; evaluation: Evaluation; mine: string | null }) {
   const router = useRouter();
@@ -44,6 +65,12 @@ export function Recommendation({ billId, evaluation, mine }: { billId: string; e
             {evaluation.npriUrl ? <a href={evaluation.npriUrl} target="_blank" rel="noreferrer">Source<ArrowUpRight /></a> : null}
           </dd>
         </div>
+        {evaluation.forecast && !evaluation.npriPosition ? (
+          <div>
+            <dt>Its record points to</dt>
+            <dd>{evaluation.forecast.lean ? <PositionPill value={evaluation.forecast.lean} /> : <span className="muted">Depends on the text</span>}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>AI review</dt>
           <dd>
@@ -55,14 +82,14 @@ export function Recommendation({ billId, evaluation, mine }: { billId: string; e
       {pick.agree === false ? <p className="recommend-split">Nevada Policy and the AI review disagree on this bill. {pick.from === "npri" ? "Nevada Policy leads, so read the reasons before you decide." : "Nevada Policy is neutral, so the AI review is shown."}</p> : null}
       {evaluation.npriNote ? <p><b>Nevada Policy:</b> {evaluation.npriNote}</p> : null}
       {evaluation.why ? <p>{evaluation.why}</p> : null}
-      {evaluation.issue ? <p><b>Nevada Policy on the issue:</b> {evaluation.issue.text} <a href={evaluation.issue.url} target="_blank" rel="noreferrer">Read it</a></p> : null}
       {evaluation.pointsFor.length || evaluation.pointsAgainst.length ? (
         <div className="recommend-points">
           {evaluation.pointsFor.length ? <div><h4>For</h4><ul>{evaluation.pointsFor.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
           {evaluation.pointsAgainst.length ? <div><h4>Against</h4><ul>{evaluation.pointsAgainst.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
         </div>
       ) : null}
-      <p className="faint">{BASIS[evaluation.basedOn]}{evaluation.evaluatedAt ? `, ${formatDay(evaluation.evaluatedAt)}` : ""}. Judged from a pro business, limited government view. Your own position changes only when you set it.</p>
+      {evaluation.forecast ? <PolicyRecord forecast={evaluation.forecast} /> : null}
+      <p className="faint">{BASIS[evaluation.basedOn]}{evaluation.evaluatedAt ? `, ${formatDay(evaluation.evaluatedAt)}` : ""}. Judged from a free market, limited government view. Your own position changes only when you set it.</p>
     </div>
   );
 }

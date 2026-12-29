@@ -942,6 +942,57 @@ select:not(#none):not([multiple]) { appearance: none; padding-right: 32px; backg
 .recommend h4 { margin-bottom: 4px; font-size: 13.5px; }
 .recommend ul { margin: 0; padding-left: 18px; list-style: disc; }
 .recommend li { margin: 3px 0; font-size: 14px; line-height: 1.45; }
+.recommend-record { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(24, 28, 50, 0.09); }
+.recommend-record li a { font-weight: 600; color: var(--accent-700); }
+
+/* Earlier versions of a bill: how it ended, who voted, and every step. */
+.past-card > p, .past-bill p, .past-bill h3, .past-bill dl, .past-bill dd { margin: 0; }
+.past-bills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); column-gap: 40px; }
+.past-bill { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 18px 0; border-bottom: 1px solid rgba(24, 28, 50, 0.09); line-height: 1.5; }
+.past-card .past-bill:last-child { border-bottom: 0; padding-bottom: 0; }
+.past-bill h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 16px; }
+.past-bill [data-past="law"] { --c: #0e9f6e; }
+.past-bill [data-past="vetoed"] { --c: #e11d48; }
+.past-bill [data-past="died"] { --c: #94a3b8; }
+.past-bill a, .past-tag { color: var(--accent-700); font-weight: 600; }
+.past-bill dl { display: grid; gap: 8px; font-size: 14px; }
+.past-vote { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; }
+.past-vote dt { color: var(--muted); }
+.past-vote dd > .faint { display: block; font-size: 13px; }
+.past-vote details p { margin: 4px 0; }
+.past-bill summary { width: fit-content; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--accent-700); cursor: pointer; }
+.past-bill ol { display: grid; gap: 7px; margin: 6px 0 10px; padding: 0; list-style: none; font-size: 14px; }
+.past-bill ol li { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
+.past-bill time { color: var(--muted); }
+.past-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+.past-links a { display: inline-flex; align-items: center; gap: 3px; }
+.past-links svg { width: 14px; height: 14px; }
+.past-tag { display: block; margin-top: 3px; font-size: 12.5px; }
+.past-page { display: grid; gap: 22px; }
+.past-page > p { margin: 0; max-width: 76ch; line-height: 1.5; }
+.past-page h2 { margin: 0; font-size: 20px; letter-spacing: -0.015em; }
+
+/* The Nevada Policy playbook. Flat text on one sheet, split by thin rules. */
+.playbook { display: grid; gap: 14px; }
+.playbook h2, .playbook h3, .playbook p, .playbook dl, .playbook dd { margin: 0; }
+.playbook a:not(.chip) { font-weight: 600; color: var(--accent-700); }
+.playbook-tests { display: grid; gap: 7px; margin: 0; padding-left: 18px; list-style: disc; max-width: 76ch; line-height: 1.5; }
+.playbook-jump { gap: 8px; }
+.playbook-group { padding-top: 22px; scroll-margin-top: 84px; }
+.playbook-group > h2 { font-size: 20px; letter-spacing: -0.015em; }
+.playbook-group > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); column-gap: 40px; }
+.playbook-subject { display: grid; align-content: start; gap: 8px; padding: 18px 0; border-bottom: 1px solid rgba(24, 28, 50, 0.09); scroll-margin-top: 84px; line-height: 1.5; }
+.playbook-subject:target { box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; }
+.playbook-subject h3 { font-size: 16px; }
+.playbook-subject h3::first-letter { text-transform: uppercase; }
+.playbook-subject dl { display: grid; gap: 6px; font-size: 14px; }
+.playbook-subject dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+.playbook-subject dt { color: var(--muted); }
+.playbook-subject [data-side="Support"] > dt { color: #0b7a55; }
+.playbook-subject [data-side="Oppose"] > dt { color: #be123c; }
+.playbook-bills { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.playbook .playbook-bills a[data-side="Support"] { color: #0b7a55; }
+.playbook .playbook-bills a[data-side="Oppose"] { color: #be123c; }
 
 /* Tracking */
 .track-btn svg { width: 17px; height: 17px; }

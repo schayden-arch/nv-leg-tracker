@@ -1,5 +1,6 @@
 import { compareBills, type FilterBill } from "@/lib/bill-filters";
 import { recommendedPositions } from "@/lib/evaluations";
+import { earlierVersions, KIND_LABEL } from "@/lib/past-bills";
 import type { BillSpot } from "@/lib/bill-trail";
 import { requirePerson } from "@/lib/auth";
 import { BILL_ORDER_SQL } from "@/lib/constants";
@@ -25,6 +26,8 @@ export type ExplorerBill = {
   priority: string | null;
   position: string | null;
   rec: string | null;
+  past: string | null;
+  pastFrom: string | null;
   sponsorId: string | null;
   sponsor: string | null;
   party: string | null;
@@ -68,8 +71,11 @@ export async function explorerBills(): Promise<ExplorerBill[]> {
      ) cm on true
      order by ${BILL_ORDER_SQL}`,
   );
-  const recs = await recommendedPositions(result.rows.map((row) => ({ id: row.id, bill_number: row.num, title: row.title, session: row.session })));
-  return result.rows.map(({ session: _session, ...row }) => ({ ...row, rec: recs.get(row.id) ?? null }));
+  const recs = await recommendedPositions(result.rows.map((row) => ({ id: row.id, bill_number: row.num, title: row.title, session: row.session, requester: row.requester })));
+  return result.rows.map(({ session, ...row }) => {
+    const earlier = earlierVersions({ bill_number: row.num, title: row.title, session });
+    return { ...row, rec: recs.get(row.id) ?? null, past: earlier ? KIND_LABEL[earlier.kind] : null, pastFrom: earlier ? `${earlier.past[0].bill} of ${earlier.past[0].year}` : null };
+  });
 }
 
 export async function insights() {
@@ -987,6 +993,13 @@ export async function listLegislators() {
   return result.rows;
 }
 
+/** Everyone serving this session, to tell who from an old roll call is still here. */
+export async function memberNames(): Promise<string[]> {
+  await requirePerson();
+  const result = await getPool().query<{ name: string }>("select name from legislators where party is distinct from 'Vacant' order by name");
+  return result.rows.map((row) => row.name);
+}
+
 export async function getLegislator(id: string) {
   await requirePerson();
   const db = getPool();
@@ -994,7 +1007,7 @@ export async function getLegislator(id: string) {
   if (!person.rows[0]) return null;
   const [bills, seats, votes, interactions] = await Promise.all([
     db.query(
-      `select b.id, b.bill_number, b.bdr_number, b.title, b.status, b.session, sp.role, s.position,
+      `select b.id, b.bill_number, b.bdr_number, b.title, b.requester, b.status, b.session, sp.role, s.position,
               exists (select 1 from watchlist_bills w where w.bill_id = b.id) as on_list
        from sponsorships sp join bills b on b.id = sp.bill_id
        left join bill_stances s on s.bill_id = b.id
