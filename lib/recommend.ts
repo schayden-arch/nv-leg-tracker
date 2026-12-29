@@ -1,6 +1,6 @@
 import type { Forecast } from "@/lib/nevada-policy";
 
-export type Lean = "Support" | "Oppose" | "Watch" | "Neutral";
+export type Lean = "Support" | "Oppose" | "Watch" | "Neutral" | "Too early";
 
 export type Evaluation = {
   aiPosition: Lean | null;

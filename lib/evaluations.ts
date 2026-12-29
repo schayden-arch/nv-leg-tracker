@@ -3,6 +3,7 @@ import { parseBillNumber } from "@/lib/bill-text/parse";
 import { getPool } from "@/lib/db";
 import { firstRead, withFirstRead, type ReadableBill } from "@/lib/first-read";
 import { humanFieldsIn } from "@/lib/human";
+import { forecastSubject, isPastBill, ISSUES } from "@/lib/nevada-policy";
 import { npriPage, recommend, type Evaluation, type Lean } from "@/lib/recommend";
 
 const LEANS = ["Support", "Oppose", "Watch", "Neutral"];
@@ -10,6 +11,9 @@ const SESSION = "84th2027";
 const LIMIT = 1500;
 
 type Row = Record<string, unknown>;
+/** The app writes without dashes, so a review is cleaned the same way. */
+const plain = (value: unknown, max: number) => words(value, max)?.replace(/\s*[\u2013\u2014]\s*|\s+-+\s+/g, ", ").replace(/(\w)-(?=\w)/g, "$1 ") ?? null;
+
 type Outcome = { bill: string; ok: boolean; error?: string };
 
 const words = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) || null : null);
@@ -39,6 +43,23 @@ async function store(raw: unknown): Promise<Outcome> {
     // Bill numbers start over each session, so an old AB13 is a different bill.
     if (item.npri_session !== SESSION) return { bill, ok: false, error: `npri_position needs npri_session "${SESSION}"` };
   }
+  const from = item.based_on === "text" ? "text" : item.based_on === "digest" ? "digest" : "title";
+  const why = plain(item.why, 900);
+  const pro = list(item.points_for).map((point) => plain(point, 240)!);
+  const con = list(item.points_against).map((point) => plain(point, 240)!);
+  const subject = words(item.subject, 60);
+  const past = list(item.past);
+  const confidence = pick(item.confidence, ["High", "Medium", "Low"]);
+  // One standard for every bill, so a new one is held to what the first reads were.
+  if (ai) {
+    if (from === "title") return { bill, ok: false, error: "the app reads titles itself. Send ai_position with based_on digest once the bill has text" };
+    if (!why || !confidence) return { bill, ok: false, error: "why and confidence are required with ai_position" };
+    if (ai !== "Neutral" && !(pro.length && con.length)) return { bill, ok: false, error: "points_for and points_against each need one point" };
+    if (!subject || (subject !== "none" && !ISSUES[subject])) return { bill, ok: false, error: "subject must be an id from GET /api/ingest/evaluations, or none" };
+    const unknown = past.find((key) => !isPastBill(key));
+    if (unknown) return { bill, ok: false, error: `past bill is not in the playbook: ${unknown}` };
+  }
+  const side = pick(item.record_points_to, ["Support", "Oppose"]);
   if (!ai && !npri) return { bill, ok: false, error: "ai_position or npri_position is required" };
   const found = await getPool().query<{ id: string }>(
     number
@@ -48,8 +69,10 @@ async function store(raw: unknown): Promise<Outcome> {
   );
   if (!found.rows[0]) return { bill, ok: false, error: "bill not found" };
   await getPool().query(
-    `insert into bill_evaluations (bill_id, ai_position, confidence, based_on, why, points_for, points_against, npri_position, npri_url, npri_note, evaluated_at)
-     values ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, now())
+    `insert into bill_evaluations (bill_id, ai_position, confidence, based_on, why, points_for, points_against, npri_position, npri_url, npri_note, evaluated_at, subject, record_side, record_past, read_version)
+     values ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, now(), $11, $12, $13::jsonb,
+       coalesce($14, (select x.content_hash from bill_texts x where x.bill_id = $1 and x.kind <> 'amendment'
+         order by case x.kind when 'enrolled' then 3 when 'reprint' then 2 else 1 end desc, x.version_n desc nulls last, x.fetched_at desc limit 1)))
      on conflict (bill_id) do update set
        ai_position = coalesce(excluded.ai_position, bill_evaluations.ai_position),
        confidence = case when excluded.ai_position is null then bill_evaluations.confidence else excluded.confidence end,
@@ -57,11 +80,15 @@ async function store(raw: unknown): Promise<Outcome> {
        why = case when excluded.ai_position is null then bill_evaluations.why else excluded.why end,
        points_for = case when excluded.ai_position is null then bill_evaluations.points_for else excluded.points_for end,
        points_against = case when excluded.ai_position is null then bill_evaluations.points_against else excluded.points_against end,
+       subject = case when excluded.ai_position is null then bill_evaluations.subject else excluded.subject end,
+       record_side = case when excluded.ai_position is null then bill_evaluations.record_side else excluded.record_side end,
+       record_past = case when excluded.ai_position is null then bill_evaluations.record_past else excluded.record_past end,
+       read_version = case when excluded.ai_position is null then bill_evaluations.read_version else excluded.read_version end,
        npri_position = coalesce(excluded.npri_position, bill_evaluations.npri_position),
        npri_url = coalesce(excluded.npri_url, bill_evaluations.npri_url),
        npri_note = case when excluded.npri_position is null then bill_evaluations.npri_note else excluded.npri_note end,
-       evaluated_at = now()`,
-    [found.rows[0].id, ai, pick(item.confidence, ["High", "Medium", "Low"]), item.based_on === "text" ? "text" : "title", words(item.why, 900), JSON.stringify(list(item.points_for)), JSON.stringify(list(item.points_against)), npri, url, words(item.npri_note, 400)],
+       evaluated_at = case when excluded.ai_position is null then bill_evaluations.evaluated_at else now() end`,
+    [found.rows[0].id, ai, confidence, from, why, JSON.stringify(pro), JSON.stringify(con), npri, url, plain(item.npri_note, 400), subject === "none" ? null : subject, side, JSON.stringify(past), ai ? words(item.read_version, 80) : null],
   );
   return { bill, ok: true };
 }
@@ -77,16 +104,17 @@ export async function ingestEvaluations(body: unknown): Promise<{ ok: boolean; s
 /** Saved reviews by bill id. All of them when no id is given. */
 async function stored(billId: string | null): Promise<Map<string, Evaluation>> {
   try {
-    const result = await getPool().query<Evaluation & { billId: string }>(
+    const result = await getPool().query<Evaluation & { billId: string; subject: string | null; side: "Support" | "Oppose" | null; past: string[] }>(
       `select bill_id as "billId", ai_position as "aiPosition", confidence, based_on as "basedOn", why, points_for as "pointsFor", points_against as "pointsAgainst",
               npri_position as "npriPosition", npri_url as "npriUrl", npri_note as "npriNote",
+              subject, record_side as side, record_past as past,
               to_char(evaluated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as "evaluatedAt"
        from bill_evaluations where $1::uuid is null or bill_id = $1::uuid`,
       [billId],
     );
-    return new Map(result.rows.map(({ billId: id, ...row }) => [id, row]));
+    return new Map(result.rows.map(({ billId: id, subject, side, past, ...row }) => [id, { ...row, forecast: forecastSubject(subject, side, past) }]));
   } catch (error) {
-    if ((error as { code?: string }).code === "42P01") return new Map(); // Not migrated yet.
+    if ((error as { code?: string }).code?.match(/^42(P01|703)$/)) return new Map(); // Not migrated yet.
     throw error;
   }
 }

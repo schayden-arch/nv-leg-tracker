@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { PageHead } from "@/components/ui";
 import { requirePage } from "@/lib/auth";
+import { formatDay } from "@/lib/format";
 import { billsOn, GROUPS, ISSUES, pastUrl, PRINCIPLES, SCORECARD } from "@/lib/nevada-policy";
+import { reviewStatus } from "@/lib/review-queue";
 
 const anchor = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "_");
 
@@ -34,11 +36,19 @@ function Subject({ id }: { id: string }) {
 
 export default async function PlaybookPage() {
   await requirePage();
+  const reviews = await reviewStatus();
+  const ahead = reviews.waiting.slice(0, 12);
   return (
     <>
       <PageHead eyebrow="Nevada Policy" title="Policy playbook" icon="pages" sub="How Nevada Policy decides, and where its record points on this session's bills." actions={<Link className="btn" href="/bills">Bills</Link>} />
       <section className="card">
         <div className="card-body playbook">
+          <h2>Reviews</h2>
+          <p>
+            {reviews.waiting.length ? <>{reviews.filed - reviews.waiting.length} of {reviews.filed} filed bills have been read from their digest. Next in line: {ahead.map((bill, index) => <span key={bill}>{index ? ", " : ""}<Link href={`/bills/${bill}`}>{bill}</Link></span>)}{reviews.waiting.length > ahead.length ? ` and ${reviews.waiting.length - ahead.length} more` : ""}.</> : <>All {reviews.filed} filed bills have been read from their digest.</>}
+            {" "}{reviews.last ? `The last daily read came in on ${formatDay(reviews.last)}.` : "No daily read has come in yet."}
+          </p>
+          <p className="muted">New bills and new versions join the line by themselves and are judged by the same rules as the rest.</p>
           <h2>How it decides</h2>
           <ul className="playbook-tests">
             {PRINCIPLES.map((item) => <li key={item.text}>{item.text} <a href={item.url} target="_blank" rel="noreferrer">Source</a></li>)}

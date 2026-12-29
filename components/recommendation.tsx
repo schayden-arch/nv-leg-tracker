@@ -13,8 +13,8 @@ import { recommend, type Evaluation } from "@/lib/recommend";
 
 const BASIS = {
   text: "Read from the full bill text",
-  digest: "Read from the official digest of the bill as filed",
-  title: "Only the title is out, so this is a first look that will firm up when the text posts",
+  digest: "Read from the official digest of the bill",
+  title: "Read from the title only, so this is a first look. The digest is read next, once it is out",
 };
 
 /** Its past, in its own column of facts. Nothing here says Nevada Policy took a side on this bill. */
@@ -53,7 +53,7 @@ export function Recommendation({ billId, evaluation, mine }: { billId: string; e
       <header>
         <h3>Recommended position</h3>
         <strong>{pick.position}</strong>
-        {mine === pick.position ? <span className="faint">Matches yours</span> : (
+        {pick.position === "Too early" ? null : mine === pick.position ? <span className="faint">Matches yours</span> : (
           <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void use()}>Use this position</button>
         )}
       </header>

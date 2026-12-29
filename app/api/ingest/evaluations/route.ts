@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { ingestEvaluations } from "@/lib/evaluations";
 import { authorized } from "@/lib/ingest";
+import { reviewQueue } from "@/lib/review-queue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+export const maxDuration = 120;
+
+/** The bills that need a read, with their digests, the rules and the playbook. Call it until done is true. */
+export async function GET(request: Request) {
+  if (!authorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.json(await reviewQueue(), { headers: { "cache-control": "private, no-store" } });
+}
 
 export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

@@ -24,7 +24,9 @@ describe("earlier versions", () => {
     expect(earlierVersions({ bill_number: "SB 84", title: "x", session: "84" })).toMatchObject({ kind: "same", past: [{ bill: "SB240", year: 2025 }] });
     expect(earlierVersions({ bill_number: "SB84", title: "x", session: "85" })).toBeNull();
     expect(earlierVersions({ bill_number: null, title: "Prescribes certain rights for agricultural workers.", session: "84" })?.past[0].bill).toBe("SB172");
-    expect(earlierVersions({ bill_number: "AB999", title: "Prescribes certain rights for agricultural workers.", session: "84" })).toBeNull();
+    // A request keeps its match once it is filed and gets a number.
+    expect(earlierVersions({ bill_number: "AB999", title: "Prescribes certain rights for agricultural workers.", session: "84" })?.past[0].bill).toBe("SB172");
+    expect(earlierVersions({ bill_number: "SB1", title: "Prescribes certain rights for agricultural workers.", session: "84" })).toBeNull();
     expect(earlierVersions({ bill_number: null, title: "Revises provisions relating to education.", session: "84" })).toBeNull();
   });
 

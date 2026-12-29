@@ -40,6 +40,7 @@ export const POSITION_COLORS: Record<string, string> = {
   Watch: "#5b3df5",
   Neutral: "#64748b",
   Undecided: "#d97706",
+  "Too early": "#b6bfcc",
   Unset: "#cbd5e1",
 };
 

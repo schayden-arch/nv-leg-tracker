@@ -42,6 +42,16 @@ describe("first read", () => {
     }
   });
 
+  it("keeps Watch for titles worth reading and never guesses at a placeholder", () => {
+    const at = (title: string) => firstRead(bill(null, title)).aiPosition;
+    expect(at("Revises provisions relating to education.")).toBe("Too early");
+    expect(at("Revises provisions relating to economic development.")).toBe("Too early");
+    expect(at("Revises provisions relating to hospice.")).toBe("Neutral");
+    expect(at("Revises provisions relating to data centers.")).toBe("Watch");
+    expect(at("Revises provisions relating to firearms.")).toBe("Watch");
+    expect(firstRead(bill(null, "Revises provisions relating to parole.")).why).toContain("Nevada Policy has a record");
+  });
+
   it("matches whole words, so one subject is not mistaken for another", () => {
     expect(readTitle("Provides for the creation of the Nevada Robotic Competition Grant Program.").why).toContain("education");
     expect(readTitle("Revises provisions relating to identification cards.").why).toContain("transportation");
@@ -55,6 +65,11 @@ describe("first read", () => {
     expect(read.npriPosition).toBeNull();
     expect(recommend(read)?.from).toBe("ai");
     expect(firstRead(bill("SB31", "Test", "85")).forecast).toBeNull();
+  });
+
+  it("does not let a review of the title replace the app's own read of it", () => {
+    const first = firstRead(bill(null, "Revises provisions relating to education."));
+    expect(withFirstRead(first, saved({ aiPosition: "Support", basedOn: "title" })).aiPosition).toBe("Too early");
   });
 
   it("lets a better review and Nevada Policy replace it, but not a title over a digest", () => {

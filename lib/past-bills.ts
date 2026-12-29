@@ -1,5 +1,6 @@
 import data from "@/data/past-bills.json";
 import { parseBillNumber } from "@/lib/bill-text/parse";
+import { hasDigestRead } from "@/lib/first-read";
 import { normalizePersonName } from "@/lib/names";
 
 /**
@@ -42,7 +43,8 @@ export type Findable = { bill_number: string | null; title: string | null; sessi
 export function earlierVersions(bill: Findable): Earlier | null {
   if (bill.session != null && !String(bill.session).startsWith(data.session)) return null;
   const number = parseBillNumber(bill.bill_number || "")?.compact;
-  const row = (number ? BY_BILL.get(number) : null) ?? (number ? null : BY_TITLE.find(({ pattern }) => pattern.test((bill.title || "").trim()))?.row) ?? null;
+  // Bills filed by the first pass were matched by hand. A newer one keeps the match its request had.
+  const row = (number ? BY_BILL.get(number) : null) ?? (number && hasDigestRead(bill) ? null : BY_TITLE.find(({ pattern }) => pattern.test((bill.title || "").trim()))?.row) ?? null;
   return row ? { kind: row.kind, note: row.note ?? null, past: row.past.map((key) => PAST[key]) } : null;
 }
 

@@ -239,7 +239,7 @@ export function groupBills<T extends FilterBill>(bills: T[], key: GroupKey, labe
       groups.set(item, list);
     }
   }
-  const order = key === "status" ? [...STATUS_ORDER] as string[] : key === "priority" ? ["High", "Medium", "Low", "None", UNSET] : key === "position" || key === "rec" ? ["Support", "Oppose", "Watch", "Undecided", "Neutral", UNSET] : null;
+  const order = key === "status" ? [...STATUS_ORDER] as string[] : key === "priority" ? ["High", "Medium", "Low", "None", UNSET] : key === "position" || key === "rec" ? ["Support", "Oppose", "Watch", "Undecided", "Neutral", "Too early", UNSET] : null;
   const entries = [...groups.entries()];
   entries.sort((a, b) => {
     if (order) return (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99);

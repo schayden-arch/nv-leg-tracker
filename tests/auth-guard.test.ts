@@ -152,6 +152,7 @@ describe("production access", () => {
       async () => (await import("@/app/api/ingest/news/route")).POST(request),
       async () => (await import("@/app/api/ingest/signals/route")).POST(request),
       async () => (await import("@/app/api/ingest/evaluations/route")).POST(request),
+      async () => (await import("@/app/api/ingest/evaluations/route")).GET(request),
       async () => (await import("@/app/api/ingest/social-posts/route")).POST(request),
       async () => (await import("@/app/api/jobs/fetch-news/route")).POST(request),
       async () => (await import("@/app/api/jobs/export/route")).POST(request),

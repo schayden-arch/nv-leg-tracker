@@ -97,9 +97,18 @@ export async function fetchBillText(billId: string, options: Options & { force?:
   return fetchBill(bill, options);
 }
 
-/** One short round over the bills that are due, the ones with no text first. */
-export async function fillBillTexts(options: Options & { batchMs?: number } = {}): Promise<{ stored: number; left: number; unreachable: boolean }> {
+type Round = { stored: number; left: number; unreachable: boolean };
+
+export async function fillBillTexts(options: Options & { batchMs?: number } = {}): Promise<Round> {
   await requirePerson();
+  return fillRound(options);
+}
+
+/** The same round for the daily review, which signs in with the scan token instead of a person. */
+export const fillTextsForReview = (options: Options & { batchMs?: number } = {}): Promise<Round> => fillRound(options);
+
+/** One short round over the bills that are due, the ones with no text first. */
+async function fillRound(options: Options & { batchMs?: number }): Promise<Round> {
   const due = await getPool().query<BillRow>(
     `select b.id, b.bill_number, b.bdr_number
      from bills b left join app_state s on s.key = 'bill_text_check:' || b.id

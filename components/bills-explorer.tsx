@@ -26,7 +26,7 @@ import { bulkBills, deleteView, saveView, setBillBoard } from "@/lib/workspace-a
 type SavedConfig = { filters?: BillFilters; view?: ExplorerView; sort?: SortKey; dir?: SortDir; group?: GroupKey };
 const GROUP_NAMES: Record<string, string> = { tag: "issue", rtype: "requester", fiscal: "fiscal note", rec: "recommendation", past: "earlier version" };
 const POSITIONS = [...STORED_POSITIONS, UNSET];
-const RECOMMENDED = ["Support", "Oppose", "Watch", "Neutral"];
+const RECOMMENDED = ["Support", "Oppose", "Watch", "Neutral", "Too early"];
 const PAST_KINDS = ["Filed again", "Reworked", "Updates a law"];
 const PRIORITIES = [...STORED_PRIORITIES, UNSET];
 

@@ -65,6 +65,15 @@ export function forecastBill(number: string): Forecast | null {
   return mapped ? build(mapped.issue, mapped.lean ?? null, mapped.past) : null;
 }
 
+/** For a bill the daily review read, from the subject and past bills it named. */
+export function forecastSubject(id: string | null, lean: Forecast["lean"], past: string[]): Forecast | null {
+  if (!id || !ISSUES[id]) return null;
+  const known = past.filter((key) => ALL_PAST.has(key));
+  return build(id, lean, known.length ? known : undefined);
+}
+
+export const isPastBill = (key: string) => ALL_PAST.has(key);
+
 export type TitleForecast = Forecast & { confidence: Issue["confidence"]; why: string | null };
 
 /** For a request with only a title. It takes a side only when the record and the sponsor point one way. */

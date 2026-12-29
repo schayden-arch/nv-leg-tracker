@@ -37,7 +37,8 @@ const RULES: Rule[] = [
 
   // Days, names, plates and other small matters.
   [/victims of communism|heritage month|license plates|coordinate system|law librar|youth legislature|cemetery|charter of mesquite|day of observance|state symbol/i, "Neutral", "Medium", "It looks like a symbolic, local or housekeeping measure with little effect on business."],
-  [/^\(?makes? (an )?appropriations?|^makes an appropriation|^provides for the issuance of bonds/i, "Watch", "Low", "It would spend state money on a single purpose. Check the amount, whether it is in the Governor's budget and whether it comes back every session."],
+  [/^\(?makes? (an )?appropriations?|^makes an appropriation/i, "Oppose", "Low", "It would send state money to a single purpose or group. Nevada Policy usually fights these, whatever the cause. Check the amount and whether it is already in the Governor's budget."],
+  [/^provides for the issuance of bonds/i, "Watch", "Low", "It would borrow money for a single purpose. Check the amount and who pays it back."],
   [/^(_?(ajr|sjr|acr|scr|ar|sr|cr|jr)):.*(taxation of real property)/i, "Watch", "Medium", "It would change how the Constitution handles property tax. That affects every property owner and business, and it is very hard to undo."],
   [/^_?(ajr|sjr|acr|scr|ar|sr|cr|jr):.*(constitution)/i, "Watch", "Low", "It would change the Nevada Constitution, which is very hard to undo. Read the exact words when they come out."],
   [/^_?(ajr|sjr|acr|scr|ar|sr|cr|jr):/i, "Watch", "Low", "It is a resolution, so it states a view and does not change the law. The wording will decide whether to weigh in."],

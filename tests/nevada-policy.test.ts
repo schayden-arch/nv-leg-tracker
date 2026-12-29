@@ -51,8 +51,8 @@ describe("Nevada Policy playbook", () => {
 
   it("does not use the sponsor where the record is mixed", () => {
     expect(request("Revises provisions relating to business licenses.", "Senator Pazina").aiPosition).toBe("Watch");
-    expect(request("Revises provisions relating to education.", "Senator Daly").aiPosition).toBe("Watch");
-    expect(request("Revises provisions relating to housing.", "Senator Doñate").aiPosition).toBe("Watch");
+    expect(request("Revises provisions relating to education.", "Senator Daly").aiPosition).toBe("Too early");
+    expect(request("Revises provisions relating to housing.", "Senator Doñate").aiPosition).toBe("Too early");
     expect(request("Revises provisions relating to housing.", "Senator Neal")).toMatchObject({ aiPosition: "Oppose", forecast: { issue: "corporate-homes" } });
   });
 

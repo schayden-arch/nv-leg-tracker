@@ -124,46 +124,42 @@ Upsert by `url`.
 
 `POST /api/ingest/evaluations`
 
-One object, a list, or `{ "evaluations": [...] }`, up to 1,500 at a time. This is a recommendation only. It never changes the owner's own position, and human-only fields are rejected.
+This runs on its own every day. New bills and new versions join the line by themselves, and every bill is judged by the same rules.
+
+1. `GET /api/ingest/evaluations` with the usual token. It fetches any bill text that is due, then returns up to 8 filed bills that still need a read, each with its digest, plus `rules`, `principles`, `subjects` and four finished `examples`.
+2. Read each bill and decide by `rules`. They are the same rules used for the 228 bills that were read first.
+3. `POST /api/ingest/evaluations` with one object, a list, or `{ "evaluations": [...] }`.
+4. Repeat until `done` is true, or until a round brings back only bills with no digest and no PDF. Wait 30 seconds between rounds, and stop after 60 rounds.
+
+If `textSiteDown` is true, the app could not reach the Legislature this round. Carry on with the PDFs, and it tries again next time.
+
+A bill is in line when it has a number and no read of its digest, or when a newer version is out than the one that was read. If `digest` is null, open `pdf` and read it there.
 
 ```json
 {
-  "bill": "AB13",
+  "bill": "AB130",
+  "read_version": "the readVersion from the GET",
+  "based_on": "digest",
   "ai_position": "Oppose",
   "confidence": "Medium",
-  "based_on": "text",
-  "why": "Two or three plain sentences on what the bill does and why this position fits a pro business, limited government view.",
+  "subject": "new-taxes",
+  "past": ["AB530 2025"],
+  "record_points_to": "Oppose",
+  "why": "Two or three plain sentences on what the bill does and why this position fits.",
   "points_for": ["Short point"],
-  "points_against": ["Short point"],
-  "npri_position": "Oppose",
-  "npri_url": "https://nevadapolicy.org/the-page-that-states-it",
-  "npri_session": "84th2027",
-  "npri_note": "One sentence, in your own words, on their reason."
+  "points_against": ["Short point"]
 }
 ```
 
-`ai_position` is Support, Oppose, Watch or Neutral. `confidence` is High, Medium or Low. `based_on` is `text` when the bill text was read, otherwise `title`. Use `bdr` in place of `bill` for a request with no number.
+- This is a recommendation only. It never changes the owner's own position, and human-only fields are rejected.
+- `ai_position` is Support, Oppose, Watch or Neutral. `confidence` is High, Medium or Low.
+- `based_on` is `digest`, or `text` when the whole bill was read. A position from a title is rejected, because the app reads every title itself by one set of rules (`lib/first-read.ts`).
+- `why`, `confidence` and `subject` are required. `subject` is an id from the GET, or `none`. Support, Oppose and Watch also need a point on each side.
+- `past` lists the keys of past bills from the GET that did the same thing. `record_points_to` is the side Nevada Policy's record points to, and is left out when it is unclear.
 
-Send `npri_position` (Support, Oppose or Neutral) only when Nevada Policy, formerly the Nevada Policy Research Institute, has published a position on this exact bill in the 2027 session. It needs `npri_url` on nevadapolicy.org and `npri_session` set to `84th2027`, because bill numbers start over every session. Leave it out when there is none. Never infer it.
+Also send `npri_position` (Support, Oppose or Neutral) when Nevada Policy, formerly the Nevada Policy Research Institute, has published a position on this exact bill in the 2027 session. It needs `npri_url` on nevadapolicy.org and `npri_session` set to `84th2027`, because bill numbers start over every session. It can be sent alone, for a request too, with `bdr` in place of `bill`. Leave it out when there is none. Never infer it. `npri_note` is one sentence, in your own words, on its reason. When Nevada Policy supports or opposes a bill, that is the position the desk recommends.
 
-When Nevada Policy supports or opposes a bill, that is the position the desk recommends. The AI position is recommended only when Nevada Policy has none or is neutral.
-
-Every bill already shows a recommendation without this endpoint. Bills filed by December 28, 2026 were each read from the official digest and weighed against Nevada Policy's record (`data/first-reads.json`). Every other request gets a first look from its title, the record on that subject and who asked for it (`lib/first-read.ts`). A saved review replaces that first read, except that a review marked `title` does not replace a read of the digest. So the useful work here is new bills and new versions, read from the text.
-
-### How to decide `ai_position`
-
-The owner's view almost always matches Nevada Policy, so judge each bill the way it would. `data/nevada-policy.json` holds its view, what it backs, what it fights and its past bills for every subject, each with a link. The app shows the same thing at `/playbook`.
-
-1. Match the bill to a subject in that file and to the closest past bill. If a past bill did the same thing, take the same side with High confidence and name that bill and its year in `why`.
-2. With no close match, ask these in order. Does it widen or narrow what people and businesses may do? Did government cause the problem it wants to fix? Is it lower cost for everyone, or a deal for a few? Does it open or close public records, meetings and money? Is the money one time or permanent?
-3. Pro market is not the same as pro business. Nevada Policy opposes film credits, targeted abatements, stadium money and grants to named groups even when a business gains.
-4. New taxes, fees, licenses, mandates on employers, price or rent limits, coverage mandates and wider public bargaining are Oppose. Lower fees, fewer licenses, license compacts, school choice, open government, limits on agency rules and freer building are Support.
-5. A bill that does some of each is Watch, with the part to split out named in `why`. Pure housekeeping is Neutral.
-6. Read the amendment before keeping an old side. Nevada Policy moves when a bill changes.
-
-7. Check whether the bill was tried before. `data/past-bills.json` has the earlier versions found by December 29, 2026, with votes and outcomes. For a newer bill, search its title in the 2025 and 2023 bill lists on NELIS. If it matches, say so in `why` with the old number, the year, the floor votes and how it ended.
-
-A past position is context, not a position on a 2027 bill. Put it in `why`, never in `npri_position`.
+A past position is context, not a position on a 2027 bill. Put it in `why` and `past`, never in `npri_position`.
 
 ## Social posts
 
